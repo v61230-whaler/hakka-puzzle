@@ -2773,16 +2773,28 @@ function taihoTemple(p, x, z, s=1){
     for(let k=0;k<3;k++){ const a = k*Math.PI*2/3; add(h,new THREE.CylinderGeometry(0.02,0.02,0.1,4),mat(0x2E3440),Math.cos(a)*0.1,0.05,Math.sin(a)*0.1); }
     add(h,new THREE.CylinderGeometry(0.15,0.12,0.15,10),mat(0x2E3440),0,0.17,0); add(h,new THREE.TorusGeometry(0.15,0.02,5,12).rotateX(Math.PI/2),mat(GOLD),0,0.245,0);
     add(h,new THREE.CylinderGeometry(0.03,0.03,0.18,6),mat(0x2E3440),0,0.33,0); add(h,new THREE.ConeGeometry(0.09,0.12,8),mat(0x2E3440),0,0.47,0); add(h,new THREE.SphereGeometry(0.035,6,5),mat(0xE8402E),0,0.55,0); }
-  /* 燒金紙的金爐亭（教師 2026-11-30）：在廟埕左前方、左側橫屋前。依實景相片（鏡週刊 2025 義民祭報導照）：深色銅爐身、獸足，
-     上面四根細柱撐起兩層六角寶塔頂 */
-  { const k = new THREE.Group(); k.position.set(-1.08,0,1.72); g.add(k); const BR = 0x3B3833, BRL = 0x55504A;
-    add(k,new THREE.CylinderGeometry(0.3,0.32,0.05,12),mat(0x8E8A82),0,0.025,0);                              /* 石座 */
-    for(let i=0;i<3;i++){ const a = i*Math.PI*2/3+0.5; add(k,new THREE.CylinderGeometry(0.03,0.04,0.12,5),mat(BR),Math.cos(a)*0.16,0.11,Math.sin(a)*0.16); }
-    add(k,new THREE.SphereGeometry(0.22,12,8,0,Math.PI*2,Math.PI*0.35,Math.PI*0.65),mat(BR),0,0.4,0);       /* 圓肚爐身 */
-    add(k,new THREE.TorusGeometry(0.17,0.025,6,14).rotateX(Math.PI/2),mat(BRL),0,0.42,0);
-    for(let i=0;i<4;i++){ const a = i*Math.PI/2+Math.PI/4; add(k,new THREE.CylinderGeometry(0.018,0.018,0.34,5),mat(BR),Math.cos(a)*0.15,0.6,Math.sin(a)*0.15); }
-    add(k,new THREE.ConeGeometry(0.34,0.12,6),mat(BR),0,0.83,0); add(k,new THREE.CylinderGeometry(0.06,0.08,0.1,6),mat(BRL),0,0.93,0);
-    add(k,new THREE.ConeGeometry(0.22,0.1,6),mat(BR),0,1.02,0); add(k,new THREE.SphereGeometry(0.035,6,5),mat(BRL),0,1.1,0); add(k,new THREE.ConeGeometry(0.025,0.08,5),mat(BRL),0,1.16,0); }
+  /* 燒金紙的金爐（教師 2026-11-30，依教師提供的實景照片）：在廟埕左前方、左側橫屋前。六角兩層塔：橘色馬賽克磚身、暗紅磚邊，
+     中層正面黑鐵爐口、旁邊灰色小鐵箱；兩層紅瓦屋簷、簷角有橘色鰲魚裝飾；頂上橘色圓頂加黑色煙囪、銀色煙囪帽 */
+  { const k = new THREE.Group(); k.position.set(-1.08,0,1.72); g.add(k);
+    const OR = 0xE9A03E, DR = 0x8E2A22, RT = 0xC0453A, RD = 0x7A3B38, FISH = 0xE58A2C;
+    const hex = (rt,rb,h,y,c)=>add(k,new THREE.CylinderGeometry(rt,rb,h,6).rotateY(Math.PI/6),mat(c),0,y,0);
+    hex(0.31,0.32,0.04,0.02,DR);                                    /* 地座 */
+    hex(0.27,0.27,0.3,0.19,OR); hex(0.275,0.275,0.025,0.05,DR);      /* 下層磚身與底邊 */
+    hex(0.31,0.31,0.03,0.355,DR);                                   /* 中間平台 */
+    hex(0.24,0.24,0.27,0.505,OR);                                   /* 中層磚身 */
+    const fz = 0.24*Math.cos(Math.PI/6)+0.006;
+    add(k,new THREE.BoxGeometry(0.12,0.14,0.01),mat(0x1C1C1C),0.03,0.5,fz);                       /* 黑鐵爐口 */
+    add(k,new THREE.BoxGeometry(0.09,0.08,0.07),mat(0x8D9096),-0.12,0.42,fz-0.005);               /* 灰色小鐵箱 */
+    add(k,new THREE.ConeGeometry(0.05,0.04,6),mat(0x6E7177),-0.12,0.48,fz-0.005);
+    const roof = (rt,rb,y)=>{ hex(rt,rb,0.07,y,RT); hex(rb+0.012,rb+0.012,0.022,y-0.04,RD);
+      for(let n=0;n<6;n++){ const a = n*Math.PI/3; add(k,new THREE.ConeGeometry(0.022,0.07,5),mat(FISH),Math.sin(a)*rb*0.96,y+0.02,Math.cos(a)*rb*0.96); } };   /* 簷角鰲魚 */
+    roof(0.2,0.36,0.675);
+    hex(0.18,0.18,0.17,0.79,OR);                                    /* 上層 */
+    roof(0.13,0.28,0.91);
+    hex(0.1,0.11,0.05,0.96,DR);
+    add(k,new THREE.SphereGeometry(0.1,12,8,0,Math.PI*2,0,Math.PI/2),mat(OR),0,0.985,0);         /* 橘色圓頂 */
+    add(k,new THREE.CylinderGeometry(0.055,0.055,0.13,12),mat(0x222222),0,1.13,0);                /* 黑色煙囪 */
+    add(k,new THREE.CylinderGeometry(0.042,0.042,0.05,12),mat(0xB9BDC2,{metalness:0.4}),0,1.22,0); }
   return g;
 }
 function box(g, w,h,d, hex, x,y,z, o={}){ const m = add(g, new THREE.BoxGeometry(w,h,d), o.mat || mat(hex), x,y,z); if(o.ry) m.rotation.y=o.ry; if(o.rz) m.rotation.z=o.rz; if(o.rx) m.rotation.x=o.rx; return m; }
