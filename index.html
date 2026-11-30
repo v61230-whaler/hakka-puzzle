@@ -1940,7 +1940,7 @@ let dogApi = null, mouseNav = null, peopleNav = null;
     if(Math.hypot(x+24.9,z-3.75-MKT_DZ)<1.45 || Math.hypot(x+24.9,z-7.45-MKT_DZ)<1.45 || Math.hypot(x+26.3,z-11.4-MKT_DZ)<0.6) return false;
     if(x>TAIHO.x-5.8&&x<TAIHO.x+5.8&&z>TAIHO.z-4.1&&z<TAIHO.z+4.5) return false; /* 太和宮本體（2026-11-28 搬到地塊正下方） */
     if(x>TEA_POS.x-4.8&&x<TEA_POS.x+4.8&&z>TEA_POS.z-3.5&&z<TEA_POS.z+3.5) return false; /* 台灣紅茶公司 */
-    if(Math.hypot(x-TAIHO.x,z-TAIHO.z-6.2)<1.1) return false; /* 廟前香爐 */
+    if(Math.hypot(x-TAIHO.x,z-TAIHO.z-6.2)<1.1 || Math.hypot(x-TAIHO.x+4.32,z-TAIHO.z-6.9)<1.5) return false; /* 廟前香爐、左前方金爐亭 */
     for(const q of treeSpots){ const r = 0.1*q[2]+0.2; if((x-q[0])**2+(z-q[1])**2 < r*r) return false; }
     for(const q of hillSpots){ if(((x-q.x)/(q.r*1.0+0.5))**2+((z-q.z)/(q.zr*1.0+0.5))**2 < 1) return false; }
     return true;
@@ -1973,7 +1973,7 @@ let dogApi = null, mouseNav = null, peopleNav = null;
     if(x>-30.8&&x<-16.8&&z>0+MKT_DZ&&z<19.6+MKT_DZ) return false; /* 客家市集 */
     if(x>TAIHO.x-5.8&&x<TAIHO.x+5.8&&z>TAIHO.z-4.1&&z<TAIHO.z+4.5) return false; /* 太和宮本體（2026-11-28 搬到地塊正下方） */
     if(x>TEA_POS.x-4.8&&x<TEA_POS.x+4.8&&z>TEA_POS.z-3.5&&z<TEA_POS.z+3.5) return false; /* 台灣紅茶公司 */
-    if(Math.hypot(x-TAIHO.x,z-TAIHO.z-6.2)<1.1) return false; /* 廟前香爐 */
+    if(Math.hypot(x-TAIHO.x,z-TAIHO.z-6.2)<1.1 || Math.hypot(x-TAIHO.x+4.32,z-TAIHO.z-6.9)<1.5) return false; /* 廟前香爐、左前方金爐亭 */
     for(const q of treeSpots){ const r = 0.3*q[2]+0.25; if((x-q[0])**2+(z-q[1])**2 < r*r) return false; }
     for(const q of hillSpots){ if(((x-q.x)/q.r)**2+((z-q.z)/q.zr)**2 < 1) return false; }
     return true;
@@ -2768,11 +2768,21 @@ function taihoTemple(p, x, z, s=1){
   add(g,new THREE.SphereGeometry(0.05,8,6),mat(0xE8402E),0,2.12,0.05); add(g,new THREE.ConeGeometry(0.04,0.1,6),mat(0xFFB23C),0,2.21,0.05);
   /* 下層屋脊兩端的彩色剪黏小花 */
   for(const sd of [-1,1]) for(const [dx,c] of [[0.55,0xF2C94C],[0.68,0x3FAE6A]]) add(g,new THREE.SphereGeometry(0.04,6,5),mat(c),sd*dx,1.49,0.05);
-  /* 廟前香爐 */
+  /* 廟前香爐（正中央；教師 2026-11-30 更正：偏左的是燒金紙的金爐亭，不是香爐） */
   { const h = new THREE.Group(); h.position.set(0,0,1.55); g.add(h);
     for(let k=0;k<3;k++){ const a = k*Math.PI*2/3; add(h,new THREE.CylinderGeometry(0.02,0.02,0.1,4),mat(0x2E3440),Math.cos(a)*0.1,0.05,Math.sin(a)*0.1); }
     add(h,new THREE.CylinderGeometry(0.15,0.12,0.15,10),mat(0x2E3440),0,0.17,0); add(h,new THREE.TorusGeometry(0.15,0.02,5,12).rotateX(Math.PI/2),mat(GOLD),0,0.245,0);
     add(h,new THREE.CylinderGeometry(0.03,0.03,0.18,6),mat(0x2E3440),0,0.33,0); add(h,new THREE.ConeGeometry(0.09,0.12,8),mat(0x2E3440),0,0.47,0); add(h,new THREE.SphereGeometry(0.035,6,5),mat(0xE8402E),0,0.55,0); }
+  /* 燒金紙的金爐亭（教師 2026-11-30）：在廟埕左前方、左側橫屋前。依實景相片（鏡週刊 2025 義民祭報導照）：深色銅爐身、獸足，
+     上面四根細柱撐起兩層六角寶塔頂 */
+  { const k = new THREE.Group(); k.position.set(-1.08,0,1.72); g.add(k); const BR = 0x3B3833, BRL = 0x55504A;
+    add(k,new THREE.CylinderGeometry(0.3,0.32,0.05,12),mat(0x8E8A82),0,0.025,0);                              /* 石座 */
+    for(let i=0;i<3;i++){ const a = i*Math.PI*2/3+0.5; add(k,new THREE.CylinderGeometry(0.03,0.04,0.12,5),mat(BR),Math.cos(a)*0.16,0.11,Math.sin(a)*0.16); }
+    add(k,new THREE.SphereGeometry(0.22,12,8,0,Math.PI*2,Math.PI*0.35,Math.PI*0.65),mat(BR),0,0.4,0);       /* 圓肚爐身 */
+    add(k,new THREE.TorusGeometry(0.17,0.025,6,14).rotateX(Math.PI/2),mat(BRL),0,0.42,0);
+    for(let i=0;i<4;i++){ const a = i*Math.PI/2+Math.PI/4; add(k,new THREE.CylinderGeometry(0.018,0.018,0.34,5),mat(BR),Math.cos(a)*0.15,0.6,Math.sin(a)*0.15); }
+    add(k,new THREE.ConeGeometry(0.34,0.12,6),mat(BR),0,0.83,0); add(k,new THREE.CylinderGeometry(0.06,0.08,0.1,6),mat(BRL),0,0.93,0);
+    add(k,new THREE.ConeGeometry(0.22,0.1,6),mat(BR),0,1.02,0); add(k,new THREE.SphereGeometry(0.035,6,5),mat(BRL),0,1.1,0); add(k,new THREE.ConeGeometry(0.025,0.08,5),mat(BRL),0,1.16,0); }
   return g;
 }
 function box(g, w,h,d, hex, x,y,z, o={}){ const m = add(g, new THREE.BoxGeometry(w,h,d), o.mat || mat(hex), x,y,z); if(o.ry) m.rotation.y=o.ry; if(o.rz) m.rotation.z=o.rz; if(o.rx) m.rotation.x=o.rx; return m; }
