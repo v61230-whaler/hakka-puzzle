@@ -131,7 +131,11 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 .teacard .row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .teacard a,.teacard button{font:700 14px/1 var(--f-body);border-radius:999px;padding:10px 16px;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none}
 .teacard a{background:#B4553C;border-color:#B4553C;color:#fff}
-.tag.tea{background:#B4553C}
+/* 2026-11-30 教師：台灣紅茶公司、太和宮是建築物，名牌和東安橋同樣的藍色 */
+.tag.spot.bldg{background:#2F7CC4;padding:3px 14px}
+.tag.spot.bldg::before{display:none}
+.tag.spot.bldg b{font-size:15px}
+.tag.spot.bldg.on{background:#245F96}
 .gal h3{margin:0;color:#fff;font:700 18px/1.3 var(--f-display)}
 .gal .ph{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
 .gal img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);user-select:none;-webkit-user-drag:none}
@@ -383,12 +387,11 @@ const UNITS = [
 const TILE_SHRINK = 0.7, TILE_GROW = Math.sqrt(1.5); for(const d of [HUB, ...UNITS]){ d.r0 = d.r; d.r = d.r*TILE_SHRINK*TILE_GROW; }   /* 教師 2026-11-27：地塊再放大 50%（面積乘 1.5，和之前「縮 30%」同一種算法：半徑乘 √1.5） */
 /* 地塊間更集中（教師 2026-11-19）：各單元地塊的中心也往主島靠近，同樣乘 √0.7，地塊之間的距離回到縮小前的比例 */
 for(const d of UNITS){ d.pos0 = d.pos; d.pos = [d.pos[0]*TILE_SHRINK*TILE_GROW + TILE_OFF.x, d.pos[1]*TILE_SHRINK*TILE_GROW + TILE_OFF.z]; }   /* 間距跟著縮（11-23 再縮一次）*/
-/* 教師 2026-11-29：七個地塊都和「仙平先生个教室」一樣大；教室搬到原「一」的位置（左下），其他依序往後挪一格，六七到中央。
-   SPREAD：一樣大以後地塊中心要拉開，彼此留一道小水溝，用短路連起來。地塊上的東西大小不變（r0 不改） */
-const TILE_SPREAD = 1.25;
-{ const old = {hub:[0,0]}; for(const d of UNITS) old[d.id] = d.pos0;
-  const to = {hub:'u1', u1:'u2', u2:'u3', u3:'u4', u4:'u5', u5:'u6', u6:'hub'};   /* 每一塊搬到誰原本的位置 */
-  for(const d of [HUB, ...UNITS]){ const q = old[to[d.id]]; d.r = HUB.r; d.pos = [q[0]*TILE_SHRINK*TILE_GROW*TILE_SPREAD + TILE_OFF.x, q[1]*TILE_SHRINK*TILE_GROW*TILE_SPREAD + TILE_OFF.z]; } }
+/* 教師 2026-11-29：七個地塊一樣大；教室在左下，其他依序往後挪一格，六七在中央。
+   同日再改：地塊之間不要橋、距離更近（把地塊本身加大到邊和邊相接）→ 排成正六角蜂巢，中心距 TILE_D，半徑剛好相接（ISC=1.3）。地塊上的東西大小不變（r0 不改） */
+const TILE_D = 11.0;
+{ const h = TILE_D/2, v = TILE_D*Math.sqrt(3)/2, slot = {hub:[-h,v], u1:[h,v], u2:[-TILE_D,0], u3:[TILE_D,0], u4:[-h,-v], u5:[h,-v], u6:[0,0]};
+  for(const d of [HUB, ...UNITS]){ d.r = TILE_D/(Math.sqrt(3)*1.3); d.pos = [slot[d.id][0] + TILE_OFF.x, slot[d.id][1] + TILE_OFF.z]; } }
 
 const LESSONS = [
   { id:'L1', code:'4-1', title:'畫好食个柿餅', place:'新竹縣新埔鎮旱坑路一段283巷' },
@@ -554,7 +557,7 @@ view.addEventListener('click', e=>{
   if(b.dataset.unit) select(b.dataset.unit);
   if(b.dataset.lesson) selectLesson(b.dataset.lesson);
 });
-function select(id){ if(id==='hub'){ setTab('guide'); } else { renderUnit(id); } onSelect3D(id); if(innerWidth<=820) $('#panel').scrollIntoView({behavior:'smooth',block:'start'}); }
+function select(id){ if(id==='u2' && window.rankRefresh) window.rankRefresh(); if(id==='hub'){ setTab('guide'); } else { renderUnit(id); } onSelect3D(id); if(innerWidth<=820) $('#panel').scrollIntoView({behavior:'smooth',block:'start'}); }
 function selectLesson(id){ renderLesson(id); onSelect3D('u3', id); }
 
 const initial = (location.hash||'').slice(1);
@@ -618,7 +621,7 @@ const C = { grass:0xA8DC6E, grass2:0x92CF5A, soil:0xFFE6C0, rock:0xE4DCF3, wall:
 const HOUSE_H = 3.1; /* house height in world units; walker is about 1.5 (teacher 11-08) */
 const ISC = 1.3; /* 島（連同島上的房子與道具）整體放大倍率 */
 const ISLAND_ROT = { hub:0, u1:0, u2:0, u3:0, u4:0, u5:0, u6:0, u7:0 }; /* 六角形地塊全部同方向：邊與邊互相平行，排成蜂巢狀 */
-const ISLAND_COL = { hub:0xFFE58F, u1:0xFFBFD6, u2:0xA6D9FF, u3:0xB9E88A, u4:0x9CC8FF, u5:0xFFD0B0, u6:0xFFDB6E, u7:0xFFB0CF };
+const ISLAND_COL = { hub:0xFFE58F, u1:0xFFBFD6, u2:0xA6D9FF, u3:0xFFDB6E, u4:0xFFD0B0, u5:0x9CC8FF, u6:0xB9E88A, u7:0xFFB0CF };
 const M = {};
 const mat = (hex, o={}) => (M[hex+JSON.stringify(o)] ||= new THREE.MeshStandardMaterial({color:hex, flatShading:true, roughness:0.85, ...o}));
 
@@ -3017,7 +3020,7 @@ function growOnTile(parent, objs, baseY, maxR){
 }
 function placeIsland(def, decorFn){
   const g = island(def.r, def.tiers, ISLAND_COL[def.id], ISLAND_ROT[def.id]);
-  g.position.set(def.pos[0], def.id==='hub' ? 0.04 : 0, def.pos[1]);
+  g.position.set(def.pos[0], 0, def.pos[1]);
   g.userData.id = def.id;
   g.userData.phase = Math.random()*Math.PI*2;
   g.scale.setScalar(ISC);
@@ -3045,6 +3048,7 @@ function placeIsland(def, decorFn){
   fillIsland(g, def, spots);   /* 先照原尺寸排位置（花草樹椅的位置和放大前一樣），排好才一起放大 */
   growOnTile(dg, [...dg.children], 0, def.r*0.88/k);
   growOnTile(g, g.children.slice(n0), g.userData.top, def.r*0.88);
+  g.children.slice(n0).forEach(o=>o.userData.fill = true);   /* 花草樹椅：擋到人車路線時可以移除（見「人車路線」） */
   g.traverse(o=>{ if(o.isMesh) pickables.push(o); });
   return g;
 }
@@ -3091,6 +3095,19 @@ const hub = placeIsland(HUB, p=>{
   tree(p, -4.6, -2.6, 1.4, C.pink); tree(p, 4.8, -3.0, 1.3, C.yellow); tree(p, -4.2, 2.8, 1.1, C.yellow); tree(p, 3.0, 3.6, 1.0, C.pink);
   lantern(p, -3.4, 1.0);
 });
+/* 教師 2026-11-29：教室前大樹向右移，不要遮住相片和看板：左前方（看板、相片前面）的樹和高燈整株搬到右邊空位 */
+{ hub.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(hub.matrixWorld).invert(), top = hub.userData.top;
+  const box = o=>new THREE.Box3().setFromObject(o).applyMatrix4(inv), mid = o=>box(o).getCenter(new THREE.Vector3());
+  const all = []; hub.traverse(o=>{ if(o.isMesh) all.push(o); });
+  const crowns = all.filter(o=>/Icosahedron|Sphere|Cone/.test(o.geometry.type) && box(o).max.y>top+0.85);
+  const front = crowns.filter(o=>{ const c = mid(o); return c.x<0.8 && c.z>0.9 && box(o).getSize(new THREE.Vector3()).x>0.3; });
+  const slots = [[3.15,1.7],[2.5,3.05],[3.6,0.2],[1.5,3.75],[3.4,-1.2],[3.0,2.8],[2.2,1.4],[3.9,1.4],[1.1,2.7],[3.9,-0.6]];
+  const free = ([x,z])=>!crowns.some(o=>{ if(front.includes(o)) return false; const c = mid(o); return Math.hypot(c.x-x,c.z-z)<0.6; });
+  for(const o of front){ const c = mid(o), sl = slots.find(free); if(!sl) break; slots.splice(slots.indexOf(sl),1);
+    const parts = all.filter(m=>{ const d = mid(m); return Math.hypot(d.x-c.x, d.z-c.z)<0.12 && box(m).getSize(new THREE.Vector3()).x<1.8; });
+    const dx = sl[0]-c.x, dz = sl[1]-c.z;
+    for(const m of parts){ const wp = m.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv); wp.x += dx; wp.z += dz; wp.applyMatrix4(hub.matrixWorld); m.position.copy(m.parent.worldToLocal(wp)); }
+    hub.updateMatrixWorld(true); } }
 /* 名牌高度（教師 2026-11-13：名牌往下，貼到屋頂邊緣，以不蓋到北邊的農作區為準；原為 5.0／4.4／+2.8） */
 const LBL_HUB = 3.6, LBL_Y = {u1:1.6, u2:1.6, u3:1.6, u4:1.6, u5:2.7, u6:0.3, u7:2.7}; /* 同一排的相鄰名牌高度錯開，才不會互相蓋住 */
 labelEls.hub = makeLabel('<b>仙平先生个教室</b>', 'tag hub', hub.userData.top + LBL_HUB, hub, ()=>select('hub'));
@@ -3099,7 +3116,7 @@ hubLink.setAttribute('aria-pressed','false'); hubLink.setAttribute('aria-label',
 function hubLinkSync(){ try{ if(!hubLink) return; hubLink.hidden = !(selected==='hub' || linksOn); hubLink.setAttribute('aria-pressed', String(linksOn)); }catch(_){} }   /* 只有進到教室地塊（或關聯線開著）才看得到 */
 for(const u of UNITS){
   const g = placeIsland(u, DECOR[u.decor]);
-  { const n0 = g.children.length; lantern(g, u.r*0.55, -u.r*0.5); const added = g.children.slice(n0); growOnTile(g, added, g.userData.top, u.r*0.88); added.forEach(o=>o.traverse(m=>{ if(m.isMesh) pickables.push(m); })); }
+  { const n0 = g.children.length; lantern(g, u.r*0.55, -u.r*0.5); const added = g.children.slice(n0); growOnTile(g, added, g.userData.top, u.r*0.88); added.forEach(o=>o.userData.fill = true); added.forEach(o=>o.traverse(m=>{ if(m.isMesh) pickables.push(m); })); }
   labelEls[u.id] = makeLabel(`<span class="w">${u.w}</span><b>${u.no} ${u.title}</b>`, 'tag'+(u.adv?' adv':''), g.userData.top + (LBL_Y[u.id] ?? 1.6), g, ()=>select(u.id));
   /* 教師 2026-11-29：二、三、四、六七的名牌升到該地塊建築物／目標物（黑板、房子、電腦、舞台）的頂端 */
   if(['u2','u3','u4','u6'].includes(u.id)){ g.updateMatrixWorld(true); let top = -Infinity;
@@ -3125,6 +3142,50 @@ const flagMeshes = {};
     el.addEventListener('click', e=>{ e.stopPropagation(); selectLesson(l.id); });
     const o = new CSS2DObject(el); o.position.set(x, y+2.05, z); o.visible = false; g.add(o); flagLabels.push(o);
   });
+})();
+
+/* 拼音地塊上的「魔王關排行榜」小告示牌（教師 2026-11-29）：拼音注音闖關魔王關的前三名，即時向同一份排行榜讀取（只讀不寫）；
+   開頁時讀一次，點「二 客語拼音」時再讀（30 秒內不重讀）。暱稱只畫在畫布上，不會當成網頁內容執行 */
+(function rankSign(){
+  const RANK_URL = 'https://script.google.com/macros/s/AKfycbzPdUYTCwEZYKd_ZxNAhWHmdM24_DcMve3k2eZjr4PTJ6r893IKSijvcBDBkVjplm2yWA/exec';
+  const g = groups.u2, top = g.userData.top, X = -0.7, Z = 2.55, W = 2.15, H = 1.344;
+  g.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
+  for(const o of [...g.children].slice(3)){ if(o.isCSS2DObject || o.userData.top!==undefined) continue;   /* 告示牌位置上的花草燈先清掉 */
+    const c = new THREE.Box3().setFromObject(o).applyMatrix4(inv).getCenter(new THREE.Vector3());
+    if(Math.abs(c.x-X)<W/2+0.25 && c.z>Z-0.5 && c.z<Z+1.2) g.remove(o); }
+  const cv = document.createElement('canvas'); cv.width = 768; cv.height = 480; const x = cv.getContext('2d');
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const F = (px, w='bold')=>`${w} ${px}px Huninn, "Noto Sans TC", sans-serif`;
+  let rows = null, msg = '排行榜讀取中…', last = 0;
+  const clock = sec=>{ sec = Math.round(sec); return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'); };
+  function draw(){
+    x.fillStyle = '#FFF8E3'; x.fillRect(0,0,768,480);
+    x.strokeStyle = '#C9972B'; x.lineWidth = 16; x.strokeRect(8,8,752,464); x.strokeStyle = '#B3202E'; x.lineWidth = 4; x.strokeRect(24,24,720,432);
+    x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillStyle = '#9B1C1C'; x.font = F(62); x.fillText('👑 魔王關排行榜', 384, 82);
+    x.fillStyle = '#C9972B'; x.fillRect(48,130,672,5);
+    if(!rows){ x.fillStyle = '#7A4A12'; x.font = F(44); x.fillText(msg, 384, 290); }
+    else for(let i=0;i<3;i++){ const r = rows[i], y = 192+i*100;
+      if(i===0){ x.fillStyle = '#FDEEB8'; x.fillRect(40,y-48,688,96); }
+      x.fillStyle = ['#D9A521','#A9B3C2','#C97B3C'][i]; x.beginPath(); x.arc(96,y,34,0,Math.PI*2); x.fill();
+      x.fillStyle = '#FFFFFF'; x.textAlign = 'center'; x.font = F(44); x.fillText(String(i+1), 96, y+2);
+      if(!r) continue;
+      x.textAlign = 'left'; x.fillStyle = '#5A2A12'; x.font = F(46); x.fillText(String(r['名']), 150, y+2, 330);
+      x.textAlign = 'right'; x.fillStyle = '#7A4A12'; x.font = F(40); x.fillText(`${r['對']}/20　${clock(r['秒'])}`, 716, y+2); }
+    tex.needsUpdate = true; }
+  async function load(){ if(Date.now()-last<30000) return; last = Date.now();
+    try{ const j = await (await fetch(RANK_URL+'?action=list')).json(); if(!Array.isArray(j)) throw 0; rows = j.slice(0,3); }
+    catch(_){ msg = '暫時讀不到排行榜'; last = 0; }
+    draw(); }
+  window.rankRefresh = load;
+  const wood = mat(C.wood), edge = mat(0xC9972B), face = new THREE.MeshBasicMaterial({map:tex});
+  const sg = new THREE.Group(); sg.position.set(X, top, Z); g.add(sg);
+  for(const sx of [-1,1]) add(sg, new THREE.CylinderGeometry(0.05,0.06,0.4,6), wood, sx*(W/2-0.25), 0.2, 0);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.1), [edge,edge,edge,edge,face,edge]);
+  board.position.set(0, 0.28+H/2, 0); board.rotation.x = -0.22; sg.add(board);   /* 微微後仰，從上面看比較清楚 */
+  sg.traverse(o=>{ if(o.isMesh){ o.castShadow = true; pickables.push(o); } });
+  draw(); load();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 })();
 
 /* 關聯線：粗粗的粉紅虛線拱在島上空，有小圓點沿著線流動；點選單元時，只突顯和它相關的線 */
@@ -3163,51 +3224,98 @@ function refreshLinks(){
   });
 }
 
-/* 道路：島與島只隔一小段水，用短短的路連起來。主島連各島，相鄰的島也互相連 */
-const bridgePaths = [], traffic = {};
-(function(){
-  const dummy = new THREE.Object3D();
-  const slabs = [], strips = [];
-  const y = 0.6*ISC + 0.03;
-  /* 六角形島沿著某方向的邊界距離（含土邊） */
-  const rho = (d, phi)=>{ const a = 0.8660254*d.r*1.04*ISC; let best = 1e9;
-    for(let k=0;k<6;k++){ const n = Math.PI/2 - ISLAND_ROT[d.id] + Math.PI/6 + k*Math.PI/3, c = Math.cos(phi-n); if(c>1e-6) best = Math.min(best, a/c); } return best; };
-  const defs = [HUB, ...UNITS], byId = Object.fromEntries(defs.map(d=>[d.id,d]));
-  const connect = (A, B, kind)=>{
-    const pa = new THREE.Vector3(A.pos[0],0,A.pos[1]), pb = new THREE.Vector3(B.pos[0],0,B.pos[1]);
-    const total = pa.distanceTo(pb), dir = pb.clone().sub(pa).normalize();
-    const side = new THREE.Vector3(-dir.z,0,dir.x);
-    const phi = Math.atan2(dir.z, dir.x), rA = rho(A, phi), rB = rho(B, phi+Math.PI);
-    const s0 = rA - 0.35, s1 = total - (rB - 0.35);
-    const L = s1 - s0, mid = pa.clone().addScaledVector(dir, (s0+s1)/2).setY(y);
-    dummy.position.copy(mid); dummy.scale.set(1.1,1,L); dummy.lookAt(mid.clone().add(dir)); dummy.updateMatrix(); slabs.push(dummy.matrix.clone());
-    for(const sg of [-1,1]){ const q = mid.clone().addScaledVector(side, sg*0.5).setY(y+0.07);
-      dummy.position.copy(q); dummy.scale.set(1,1,L); dummy.lookAt(q.clone().add(dir)); dummy.updateMatrix(); strips.push(dummy.matrix.clone()); }
-    const wa = pa.clone().addScaledVector(dir, rA*0.8).setY(y+0.05), wb = pa.clone().addScaledVector(dir, total - rB*0.8).setY(y+0.05);   /* 2026-11-28 修正：原本從 pb 再往外加，終點跑到地塊外、人懸空 */
-    const path = new THREE.LineCurve3(wa, wb);
-    bridgePaths.push({a:A.id, b:B.id, wa, wb, path, len: path.getLength(), kind});
-  };
-  [['u3','u1'],['u1','hub'],['hub','u2'],['u2','u4'],['u4','u5'],['u5','u3']].forEach(([a,b])=> connect(byId[a], byId[b], 'ring'));
-  ['hub','u1','u2','u3','u4','u5'].forEach(a=> connect(byId.u6, byId[a], 'spoke'));   /* 中央地塊和周圍六塊之間的短路 */
-  /* 環狀路線：沿著各地塊之間的短路，繞行一整圈（外圈）；主島上另有一圈繞著小學堂的內圈 */
-  { const seq = ['u3','u1','hub','u2','u4','u5'], pts = [];
-    seq.forEach((from,i)=>{ const to = seq[(i+1)%seq.length];
-      const r = bridgePaths.find(r=> (r.a===from && r.b===to) || (r.a===to && r.b===from));
-      if(r.a===from){ pts.push(r.wa, r.wb); } else { pts.push(r.wb, r.wa); } });
-    const path = new THREE.CurvePath();
-    for(let j=0;j<pts.length;j++) path.add(new THREE.LineCurve3(pts[j], pts[(j+1)%pts.length]));
-    traffic.outer = {path, len: path.getLength()};
-    /* 每一段的中點（占整圈的比例）：奇數段是穿過地塊的路，偶數段是地塊之間的短路 */
-    const segL = pts.map((q,j)=>q.distanceTo(pts[(j+1)%pts.length])), tot = segL.reduce((a,b)=>a+b,0); let cum = 0;
-    const mids = segL.map(l=>{ const m = (cum+l/2)/tot; cum += l; return m; });
-    traffic.outer.chord = mids.filter((_,j)=>j%2===1); traffic.outer.road = mids.filter((_,j)=>j%2===0);
-    const hubPts = []; for(let k=0;k<20;k++){ const a = k/20*Math.PI*2; hubPts.push(new THREE.Vector3(HUB.pos[0]+Math.cos(a)*4.1, y+0.09, HUB.pos[1]+Math.sin(a)*4.1)); /* 2026-11-28：5.6 比主地塊還大（內切半徑約 4.8），改 4.1 讓人走在地塊上 */ }
-    const hp = new THREE.CatmullRomCurve3(hubPts, true); traffic.hub = {path:hp, len: hp.getLength()}; }
-  const mk = (geo, hex, list)=>{ const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({color:hex, flatShading:true, roughness:0.9}), list.length);
-    list.forEach((m,i)=>im.setMatrixAt(i,m)); im.receiveShadow = true; scene.add(im); };
-  mk(new THREE.BoxGeometry(1,0.1,1), 0xFFEFD2, slabs);
-  mk(new THREE.BoxGeometry(0.1,0.12,1), 0xFF9CC2, strips);
+/* 人車路線（教師 2026-11-29：不要橋，地塊邊相接，走路、騎車直接聯通；地塊上的人物不可穿越任何物體）
+   把地塊上「人會撞到的高度」的物件投到地面格子上，再找繞得開的路：內圈給走路的人，外圈給騎車的人，兩圈不相交。
+   同一圈的人車同方向、同速度，間隔固定，不會互穿。地塊上要加新物件，必須加在這段程式之前，路線才會避開。 */
+const traffic = {};
+const NAV = (function(){
+  const CS = 0.2, X0 = TILE_OFF.x-18, Z0 = TILE_OFF.z-17, W = 180, H = 170, Y = 0.6*ISC, defs = [HUB, ...UNITS];
+  const inTile = (x,z)=>defs.some(d=>{ const R = d.r*ISC, dx = Math.abs(x-d.pos[0]), dz = Math.abs(z-d.pos[1]); return dx<=0.866*R+0.02 && dz+dx*0.5774<=R+0.02; });
+  const boxes = [];
+  for(const d of defs){ const g = groups[d.id]; g.updateMatrixWorld(true); g.traverse(o=>{ if(!o.isMesh) return; let f = o; while(f && f!==g && !f.userData.fill) f = f.parent; if(f && f!==g) return; const b = new THREE.Box3().setFromObject(o); if(b.max.y < Y+0.1 || b.min.y > Y+1.75) return; boxes.push(b); }); }
+  const grid = (rad, extra=[])=>{ const g = new Uint8Array(W*H);
+    for(let j=0;j<H;j++) for(let i=0;i<W;i++){ const x = X0+i*CS, z = Z0+j*CS;
+      if(!(inTile(x,z) && inTile(x+rad,z) && inTile(x-rad,z) && inTile(x,z+rad) && inTile(x,z-rad))) g[j*W+i] = 1; }
+    const disc = (bx0,bx1,bz0,bz1,r)=>{ for(let j=Math.max(0,Math.floor((bz0-r-Z0)/CS)); j<=Math.min(H-1,Math.ceil((bz1+r-Z0)/CS)); j++) for(let i=Math.max(0,Math.floor((bx0-r-X0)/CS)); i<=Math.min(W-1,Math.ceil((bx1+r-X0)/CS)); i++){
+      const x = X0+i*CS, z = Z0+j*CS; if(Math.hypot(Math.max(bx0-x,0,x-bx1), Math.max(bz0-z,0,z-bz1))<r) g[j*W+i] = 1; } };
+    for(const b of boxes) disc(b.min.x,b.max.x,b.min.z,b.max.z,rad);
+    for(const [x,z,r] of extra) disc(x,x,z,z,r);
+    return g; };
+  const cell = (x,z)=>[Math.max(0,Math.min(W-1,Math.round((x-X0)/CS))), Math.max(0,Math.min(H-1,Math.round((z-Z0)/CS)))];
+  const pt = k=>[X0+(k%W)*CS, Z0+Math.floor(k/W)*CS];
+  const snap = (g,x,z)=>{ const [ci,cj] = cell(x,z); for(let r=0;r<40;r++){ let best = null, bd = 1e9; for(let dj=-r;dj<=r;dj++) for(let di=-r;di<=r;di++){ if(Math.max(Math.abs(di),Math.abs(dj))!==r) continue; const i = ci+di, j = cj+dj; if(i<0||j<0||i>=W||j>=H||g[j*W+i]) continue; const d = di*di+dj*dj; if(d<bd){ bd = d; best = j*W+i; } } if(best!==null) return best; } return null; };
+  const astar = (g,a,b)=>{ const cost = new Float64Array(W*H).fill(1e9), from = new Int32Array(W*H).fill(-1), done = new Uint8Array(W*H), heap = [[0,a]]; cost[a] = 0;
+    const h = k=>Math.hypot((k%W)-(b%W), Math.floor(k/W)-Math.floor(b/W));
+    const push = e=>{ heap.push(e); let i = heap.length-1; while(i){ const p = (i-1)>>1; if(heap[p][0]<=heap[i][0]) break; [heap[p],heap[i]] = [heap[i],heap[p]]; i = p; } };
+    const pop = ()=>{ const t = heap[0], l = heap.pop(); if(heap.length){ heap[0] = l; let i = 0; for(;;){ let c = 2*i+1; if(c>=heap.length) break; if(c+1<heap.length && heap[c+1][0]<heap[c][0]) c++; if(heap[i][0]<=heap[c][0]) break; [heap[i],heap[c]] = [heap[c],heap[i]]; i = c; } } return t; };
+    while(heap.length){ const k = pop()[1]; if(done[k]) continue; done[k] = 1; if(k===b){ const out = []; for(let c=b;c!==-1;c=from[c]) out.push(c); return out.reverse(); }
+      const i = k%W, j = Math.floor(k/W);
+      for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){ if(!di&&!dj) continue; const ni = i+di, nj = j+dj; if(ni<0||nj<0||ni>=W||nj>=H) continue; const n = nj*W+ni; if(g[n]) continue; const c = cost[k]+Math.hypot(di,dj); if(c<cost[n]){ cost[n] = c; from[n] = k; push([c+h(n), n]); } } }
+    return null; };
+  const clear = (g,a,b)=>{ const n = Math.ceil(Math.hypot(b[0]-a[0], b[1]-a[1])/(CS*0.5)); for(let s=0;s<=n;s++){ const [i,j] = cell(a[0]+(b[0]-a[0])*s/(n||1), a[1]+(b[1]-a[1])*s/(n||1)); if(g[j*W+i]) return false; } return true; };
+  const pull = (g,pts)=>{ const out = [pts[0]]; let i = 0; while(i<pts.length-1){ let j = Math.min(pts.length-1, i+30); while(j>i+1 && !clear(g,pts[i],pts[j])) j--; out.push(pts[j]); i = j; } return out; };
+  const route = (g,a,b)=>{ const s = snap(g,a[0],a[1]), t = snap(g,b[0],b[1]); if(s===null||t===null) return null; const c = astar(g,s,t); return c ? pull(g, c.map(pt)) : null; };
+  const toPath = (pts, closed)=>{ const path = new THREE.CurvePath(), v = pts.map(q=>new THREE.Vector3(q[0], Y+0.02, q[1]));
+    for(let k=0;k<v.length-(closed?0:1);k++){ const a = v[k], b = v[(k+1)%v.length]; if(a.distanceTo(b)>0.01) path.add(new THREE.LineCurve3(a,b)); } return path; };
+  /* 繞拼圖中央一整圈的最短路：狀態＝（格子, 是否已跨過起始線），最短的繞圈路線本身不會自己重疊，
+     所以同方向的人車不會對向互穿。prefer 是希望離中央的距離（偏離越多代價越高） */
+  const loop = (g, prefer)=>{
+    const cx = TILE_OFF.x, cz = TILE_OFF.z, N = W*H, w8 = new Float32Array(N), [,cj] = cell(cx,cz), ci = cell(cx,cz)[0], line = cj+0.5;
+    const shut = new Uint8Array(N); for(let k=0;k<N;k++){ const [x,z] = pt(k), r = Math.hypot(x-cx,z-cz); w8[k] = 1 + 0.12*(r-prefer)*(r-prefer); shut[k] = g[k] || (r<prefer-2.6 ? 1 : 0); }   /* 太靠中央的地方不走，免得只繞一小圈 */
+    const cost = new Float64Array(2*N), from = new Int32Array(2*N), done = new Uint8Array(2*N);
+    const solve = start=>{ cost.fill(1e12); from.fill(-1); done.fill(0); const heap = [[0,start]]; cost[start] = 0;
+      const push = e=>{ heap.push(e); let i = heap.length-1; while(i){ const p = (i-1)>>1; if(heap[p][0]<=heap[i][0]) break; [heap[p],heap[i]] = [heap[i],heap[p]]; i = p; } };
+      const pop = ()=>{ const t = heap[0], l = heap.pop(); if(heap.length){ heap[0] = l; let i = 0; for(;;){ let c = 2*i+1; if(c>=heap.length) break; if(c+1<heap.length && heap[c+1][0]<heap[c][0]) c++; if(heap[i][0]<=heap[c][0]) break; [heap[i],heap[c]] = [heap[c],heap[i]]; i = c; } } return t; };
+      while(heap.length){ const u = pop()[1]; if(done[u]) continue; done[u] = 1; if(u===start+N){ const out = []; for(let c=u;c!==-1;c=from[c]) out.push(c%N); return {cells:out.reverse(), cost:cost[u]}; }
+        const k = u%N, lap = u<N?0:1, i = k%W, j = Math.floor(k/W);
+        for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){ if(!di&&!dj) continue; const ni = i+di, nj = j+dj; if(ni<0||nj<0||ni>=W||nj>=H) continue; const n = nj*W+ni; if(shut[n]) continue;
+          let nl = lap; if(i>ci && ni>ci){ if(j<line && nj>line) nl++; else if(j>line && nj<line) nl--; } if(nl<0||nl>1) continue;
+          const v = n+nl*N, c = cost[u] + Math.hypot(di,dj)*(w8[k]+w8[n])/2; if(c<cost[v]){ cost[v] = c; from[v] = u; push([c, v]); } } }
+      return null; };
+    const starts = []; for(let i=ci+1;i<W;i++){ const k = cj*W+i; if(!shut[k]) starts.push(k); }
+    starts.sort((a,b)=>w8[a]-w8[b]);
+    let top = null; const tried = [];
+    for(const s0 of starts){ if(tried.some(q=>Math.abs(q-s0)<5)) continue; tried.push(s0); const r = solve(s0); if(r && (!top || r.cost<top.cost)) top = r; if(tried.length>=4) break; }
+    if(!top) return null;
+    const cells = top.cells.slice(0,-1), way = pull(shut, cells.map(pt).concat([pt(cells[0])])); way.pop();
+    if(way.length<4) return null;
+    const soft = []; for(let k=0;k<way.length;k++){ const a = way[k], b = way[(k+1)%way.length]; soft.push([a[0]*0.75+b[0]*0.25, a[1]*0.75+b[1]*0.25], [a[0]*0.25+b[0]*0.75, a[1]*0.25+b[1]*0.75]); }
+    const use = soft.every((q,k)=>clear(shut,q,soft[(k+1)%soft.length])) ? soft : way;   /* 轉角磨圓（磨完仍走得過去才採用） */
+    return {pts:use, path:toPath(use, true)}; };
+  /* 沿路線檢查身體（半寬 half、前後 len）有沒有碰到物件 */
+  const touches = (L, half, len)=>{ let bad = 0; for(let s=0;s<300;s++){ const p = L.path.getPointAt(s/300), f = L.path.getTangentAt(s/300);
+    for(const u of [-len,0,len]) for(const v of [-half,0,half]){ const x = p.x+f.x*u-f.z*v, z = p.z+f.z*u+f.x*v; if(boxes.some(b=>x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z)) bad++; } } return bad; };
+  /* 移除擋路花草後重新掃描「全部」物件（含留下的花草），給探險隊用 */
+  const rescan = ()=>{ boxes.length = 0; for(const d of defs){ const g = groups[d.id]; g.updateMatrixWorld(true); g.traverse(o=>{ if(!o.isMesh) return; const b = new THREE.Box3().setFromObject(o); if(b.max.y < Y+0.1 || b.min.y > Y+1.75) return; boxes.push(b); }); } };
+  return {grid, loop, route, toPath, touches, rescan};
 })();
+{ const C = [TILE_OFF.x, TILE_OFF.z], ring = [HUB, ...UNITS].filter(d=>d.id!=='u6').sort((a,b)=>Math.atan2(a.pos[1]-C[1],a.pos[0]-C[0])-Math.atan2(b.pos[1]-C[1],b.pos[0]-C[0]));
+  /* 幾組「離物件多遠、繞多大圈」都試，挑：身體不碰物件 → 走過最多地塊 → 離物件最遠 */
+    const seenTiles = L=>{ const q = new Set(); for(let k=0;k<120;k++){ const p = L.path.getPointAt(k/120); for(const d of ring) if(Math.hypot(p.x-d.pos[0], p.z-d.pos[1])<5.4) q.add(d.id); } return q.size; };
+  const best = (radii, dists, extra, half, len)=>{ let top = null;
+    for(const r of radii){ const g = NAV.grid(r, extra); for(const rad of dists){ const L = NAV.loop(g, rad); if(!L || L.path.getLength()<25) continue;
+      const bad = NAV.touches(L, half, len), n = seenTiles(L), score = -bad*100 + n*10 + r;
+      if(!top || score>top.score) top = Object.assign(L, {rad:r, bad, tiles:n, score, len:L.path.getLength(), grid:g}); }
+      if(top && !top.bad && top.tiles===6) break; }
+    return top; };
+  const outer = best([0.75,0.65,0.55,0.45,0.35], [TILE_D+0.6, TILE_D+1.6, TILE_D-0.4], [], 0.28, 0.65);   /* 騎車：外圈 */
+  const keep = []; if(outer){ for(let s=0;s<600;s++){ const p = outer.path.getPointAt(s/600); keep.push([p.x,p.z,0.7]); } }
+  const inner = best([0.42,0.34,0.27], [TILE_D*0.64, TILE_D*0.56, TILE_D*0.48], keep, 0.25, 0.2);       /* 走路：內圈，避開騎車的路 */
+  traffic.outer = outer; traffic.inner = inner || outer;
+  /* 擋在路上的花草樹椅移除（整株一起），人車才不會穿過它們 */
+  { const lanes = []; for(const [L,r] of [[outer,0.85],[inner,0.6]]) if(L) for(let k=0;k<500;k++){ const q = L.path.getPointAt(k/500); lanes.push([q.x,q.z,r]); }
+    let removed = 0;
+    for(const d of [HUB, ...UNITS]){ const g = groups[d.id]; g.updateMatrixWorld(true);
+      const items = g.children.filter(o=>o.userData.fill).map(o=>({o, b:new THREE.Box3().setFromObject(o)}));
+      const hit = items.filter(({b})=>lanes.some(([x,z,r])=>Math.hypot(Math.max(b.min.x-x,0,x-b.max.x), Math.max(b.min.z-z,0,z-b.max.z))<r));
+      const mids = hit.map(h=>h.b.getCenter(new THREE.Vector3()));
+      for(const it of items){ const c = it.b.getCenter(new THREE.Vector3()); if(hit.includes(it) || mids.some(m=>Math.hypot(m.x-c.x,m.z-c.z)<0.3)){ g.remove(it.o); removed++; it.o.traverse(m=>{ const i = pickables.indexOf(m); if(i>=0) pickables.splice(i,1); }); } } }
+    document.documentElement.dataset.removed = removed; }
+  NAV.rescan(); traffic.tourGrids = [0.55,0.4,0.28].map(r=>NAV.grid(r));
+  const info = L=>L && {rad:L.rad, len:+L.len.toFixed(0), bad:L.bad, tiles:L.tiles};
+  document.documentElement.dataset.nav = JSON.stringify({outer:info(outer), inner:info(inner)});
+}
+
 
 /* 腳踏車（原為電動車）：騎士在主島與各單元島之間的路上往返 */
 const cars = [];
@@ -3216,8 +3324,8 @@ const carGroup = new THREE.Group(); scene.add(carGroup);
 function makeCar(color, buddy=false){
   const c = new THREE.Group(), frameM = mat(color), dark = mat(0x44506B), jeans = mat(0x4A6FA5), skin = mat(0xFFDDBB);
   const B = (w,h,d,m,x,y,z)=>add(c, new THREE.BoxGeometry(w,h,d), m, x,y,z);
-  B(0.03,0.03,0.5,frameM,0,0.34,0.02); B(0.03,0.3,0.03,frameM,0,0.3,-0.2); B(0.03,0.32,0.03,frameM,0,0.3,0.3); B(0.03,0.03,0.4,frameM,0,0.2,0.02);
-  B(0.3,0.03,0.03,dark,0,0.47,0.3); B(0.09,0.03,0.16,dark,0,0.46,-0.2);
+  B(0.03,0.03,0.34,frameM,0,0.34,0.07); B(0.03,0.3,0.03,frameM,0,0.3,-0.09); B(0.03,0.42,0.03,frameM,0,0.35,0.23); B(0.03,0.03,0.4,frameM,0,0.2,0.04);   /* 教師 2026-11-29：座位往前、手把往後往上，手才不會被拉長 */
+  B(0.3,0.03,0.03,dark,0,0.56,0.21); B(0.09,0.03,0.16,dark,0,0.46,-0.09);
   const wheels = [];
   for(const z of [-0.32,0.32]){ const w = new THREE.Group(); w.position.set(0,0.17,z); c.add(w);
     add(w, new THREE.TorusGeometry(0.15,0.025,6,16).rotateY(Math.PI/2), dark); add(w, new THREE.BoxGeometry(0.02,0.3,0.02), dark); add(w, new THREE.BoxGeometry(0.02,0.02,0.3), dark); wheels.push(w); }
@@ -3227,11 +3335,14 @@ function makeCar(color, buddy=false){
     add(c, new THREE.CapsuleGeometry(0.075,0.16,3,8), mat(shirt), 0,0.66,hz+0.06).rotation.x = pedal?0.5:0.1;
     add(c, new THREE.SphereGeometry(0.075,10,8), skin, 0,0.84,hz+(pedal?0.14:0.08));
     add(c, new THREE.SphereGeometry(0.08,10,6,0,Math.PI*2,0,Math.PI*0.55), mat(hair), 0,0.855,hz+(pedal?0.135:0.075));
-    if(pedal) for(const sx of [-0.1,0.1]){ const arm = B(0.04,0.04,0.46,mat(shirt),sx,0.58,0.08); arm.rotation.x = 0.5; }
+    if(pedal) for(const sx of [-1,1]){   /* 手臂：肩 → 手肘 → 手把，兩段圓柱，長度照身體比例 */
+      const seg = (a,b,r,m)=>{ const d = b.clone().sub(a), L = d.length(); const o = add(c, new THREE.CapsuleGeometry(r, Math.max(0.01,L-2*r), 3, 6), m, (a.x+b.x)/2, (a.y+b.y)/2, (a.z+b.z)/2); o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), d.normalize()); };
+      const sh = new THREE.Vector3(sx*0.08,0.73,hz+0.1), el = new THREE.Vector3(sx*0.11,0.62,hz+0.18), hd = new THREE.Vector3(sx*0.11,0.57,0.21);
+      seg(sh, el, 0.024, mat(shirt)); seg(el, hd, 0.021, skin); }
     return legs;
   };
   const hairs = [0x3A2A22, 0x1E1B1B, 0x8A5A3A];
-  const legs = person(color, hairs[Math.floor(rnd()*3)], -0.2, true);
+  const legs = person(color, hairs[Math.floor(rnd()*3)], -0.09, true);
   if(buddy){ B(0.16,0.03,0.2,dark,0,0.38,-0.5); person(C.sky, 0x8A5A3A, -0.5, false); }
   c.userData = {legs, wheels};
   c.scale.setScalar(1.725*1.2);
@@ -3273,13 +3384,10 @@ function makeSkater(color){
 {
   /* 12 輛電動車：8 輛繞外圈、4 輛繞主島，同方向排開，各走靠右的車道 */
   const cols = [C.pink, C.sky, C.yellow, 0x7ED6A0, C.persimmon, 0xB79CFF, C.white, 0xFF7B6B];
-  /* 12 輛平均散開：七個單元地塊各 1 輛（共 7）、主島 3 輛、地塊之間的短路再放 2 輛；所有車同速，間隔會一直維持 */
+  /* 5 輛（教師 2026-11-09 質數）在外圈等距、同速、同方向（2026-11-29 拆橋後全部走同一圈，不會互穿） */
   const spd = 2.0;
-  const addCar = (loop, t, i)=>{ const car = (i===1||i===3) ? makeSkater(cols[i%cols.length]) : makeCar(cols[i%cols.length]); carGroup.add(car); cars.push({car, bp:loop, loop:true, t, dir:1, lane:0.25, speed:spd/loop.len}); };
-  let n = 0;
-  /* 數量減半（教師 2026-11-07）：12 輛 → 6 輛（外圈 4、主島 2） */
-  traffic.outer.chord.forEach((t,i)=>{ if(i%2===0) addCar(traffic.outer, t, n++); });
-  [0].forEach(t=> addCar(traffic.hub, t, n++)); /* 質數：外圈 4 + 主島 1 = 5 輛（教師 2026-11-09） */
+  const addCar = (loop, t, i)=>{ const car = (i===1||i===3) ? makeSkater(cols[i%cols.length]) : makeCar(cols[i%cols.length]); carGroup.add(car); cars.push({car, bp:loop, loop:true, t, dir:1, lane:0, speed:spd/loop.len}); };
+  for(let i=0;i<5;i++) addCar(traffic.outer, i/5, i);
 }
 function placeCar(c){
   const t = c.loop ? ((c.t%1)+1)%1 : Math.min(1, Math.max(0, c.t));
@@ -3303,8 +3411,8 @@ const walkers = [];
     add(g, new THREE.SphereGeometry(0.125,10,6,0,Math.PI*2,0,Math.PI*0.55), mat(hairs[k%hairs.length]), 0, 0.77, -0.005);
     const legs = [-0.06,0.06].map(x=>{ const l = new THREE.Group(); l.position.set(x,0.26,0); g.add(l); add(l, new THREE.CylinderGeometry(0.04,0.04,0.24,6), mat(0x4B5D8A), 0,-0.12,0); return l; });
     g.scale.setScalar(1.65*1.2); scene.add(g);
-    walkers.push({g, legs, bp:loop, loop:true, t:(j/n + offset)%1, dir:(k%2?1:-1), lane:0.3, speed:(0.7+Math.random()*0.3)/loop.len, ph:Math.random()*6}); } };
-  mkWalkers(traffic.outer, 5, 0.05); mkWalkers(traffic.hub, 2, 0.03); /* 16 位 → 8 位（教師 2026-11-07） */
+    walkers.push({g, legs, bp:loop, loop:true, t:(j/n + offset)%1, dir:1, lane:0, speed:0.85/loop.len, ph:Math.random()*6}); } };
+  mkWalkers(traffic.inner, 7, 0.03); /* 16 位 → 8 位（教師 2026-11-07） */
 })();
 function placeWalker(w, tm){
   const t = w.loop ? ((w.t%1)+1)%1 : Math.min(1, Math.max(0, w.t));
@@ -3349,10 +3457,12 @@ function resize(){
   camera.fov = portrait ? 52 : 38;
   camera.updateProjectionMatrix();
   /* 直式螢幕：鏡頭更高、更接近俯視，讓各島在畫面上分得開 */
-  HOME.pos.set(TILE_OFF.x+2.5, portrait ? 46 : 24, portrait ? 48+TILE_OFF.z : 47+TILE_OFF.z);   /* 以地塊為中心（教師 2026-11-27）；11-28 太和宮搬到地塊正下方，鏡頭拉高拉遠，廟頂才不會擋住地塊 */
-  HOME.target.set(TILE_OFF.x+2.5, portrait ? 2 : 3, portrait ? 4+TILE_OFF.z : 2+TILE_OFF.z);
-  LINKVIEW.pos.set(TILE_OFF.x+2.5, portrait ? 64 : 50, portrait ? 20+TILE_OFF.z : 12+TILE_OFF.z);
-  LINKVIEW.target.set(TILE_OFF.x+2.5, 0, TILE_OFF.z);   /* 2026-11-28：地塊搬家後關聯線視角也要跟著（原本固定在舊位置，按 link 畫面會跳走） */
+  HOME.pos.set(TILE_OFF.x, portrait ? 46 : 24, portrait ? 48+TILE_OFF.z : 47+TILE_OFF.z);   /* 以地塊為中心（教師 2026-11-27）；11-28 太和宮搬到地塊正下方，鏡頭拉高拉遠，廟頂才不會擋住地塊 */
+  HOME.target.set(TILE_OFF.x, portrait ? 1.6 : -0.4, portrait ? 4+TILE_OFF.z : 2+TILE_OFF.z);   /* 教師 2026-11-29：回到全景時地塊要在畫面正中央（左右、上下都置中；高度值是依七個地塊的外框投影算出來的） */
+  { const asp = w/h, k = Math.max(1, (portrait ? 0.56 : 1.05)/asp);   /* 畫面偏窄時鏡頭往後退，七個地塊左右才不會被切掉 */
+    HOME.pos.sub(HOME.target).multiplyScalar(k).add(HOME.target); }
+  LINKVIEW.pos.set(TILE_OFF.x, portrait ? 64 : 50, portrait ? 20+TILE_OFF.z : 12+TILE_OFF.z);
+  LINKVIEW.target.set(TILE_OFF.x, 0, TILE_OFF.z);   /* 2026-11-28：地塊搬家後關聯線視角也要跟著（原本固定在舊位置，按 link 畫面會跳走） */
   if(!tween && !selected) controls.target.copy(HOME.target);
   if(!tween && !selected) camera.position.copy(HOME.pos);
 }
@@ -3858,18 +3968,12 @@ const $tourDlg = $('#tourDialog'), $tourCap = $('#tourCap');
 const tourY = 0.6*ISC + 0.06;
 function tourSay(txt){ $tourCap.classList.remove('mini'); $tourCap.textContent = txt; $tourCap.hidden = !txt; }
 function tourPaths(ids){
-  const P = id=>{ const g = groups[id]; return new THREE.Vector3(g.position.x, tourY, g.position.z); };
-  const C = new THREE.Vector3(TILE_OFF.x, 0, TILE_OFF.z);   /* 拼圖中心（2026-11-29：中央換成六七，教室搬到左下） */
-  const unit = id=>{ const v = P(id).setY(0).sub(C); if(v.length()<0.5) v.set(0,0,3.4); return v; };
-  const ringPt = (id, rad)=>{ const v = unit(id).normalize().multiplyScalar(rad*TILE_SPREAD).add(C); v.y = tourY; return v; };
-  const stopPt = id=>{ const v = unit(id).multiplyScalar(unit(id).length()<4 ? 1 : 0.8).add(C); v.y = tourY; return v; };
-  const A = ids[0], B = ids[1];
-  const path1 = new THREE.CurvePath(); path1.add(new THREE.LineCurve3(ringPt(A,3.6), stopPt(A)));
-  const aa = Math.atan2(unit(A).z, unit(A).x); let ab = Math.atan2(unit(B).z, unit(B).x), d = ab-aa; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI;
-  const pts = [stopPt(A), ringPt(A,4.6)]; for(let i=1;i<=5;i++){ const an = aa + d*i/6; pts.push(new THREE.Vector3(C.x+Math.cos(an)*4.6*TILE_SPREAD, tourY, C.z+Math.sin(an)*4.6*TILE_SPREAD)); }
-  pts.push(ringPt(B,4.6), stopPt(B));
-  const path2 = new THREE.CurvePath(); for(let i=0;i<pts.length-1;i++) path2.add(new THREE.LineCurve3(pts[i], pts[i+1]));
-  return [path1, path2];
+  /* 2026-11-29：探險隊車也走避開物件的路；從教室地塊出發 */
+  const C = [TILE_OFF.x, TILE_OFF.z];
+  const stop = id=>{ const d = [HUB, ...UNITS].find(q=>q.id===id); if(id==='u6') return [C[0], C[1]+4.2]; const vx = d.pos[0]-C[0], vz = d.pos[1]-C[1], k = (TILE_D-2.6)/Math.hypot(vx,vz); return [C[0]+vx*k, C[1]+vz*k]; };
+  const way = (a,b)=>{ let pts = null; for(const g of traffic.tourGrids){ pts = NAV.route(g,a,b); if(pts) break; } if(!pts){ document.documentElement.dataset.tourfail = (+document.documentElement.dataset.tourfail||0)+1; pts = NAV.route(traffic.outer.grid,a,b) || [a,b]; } const path = NAV.toPath(pts, false); if(!path.curves.length) path.add(new THREE.LineCurve3(new THREE.Vector3(a[0],tourY,a[1]), new THREE.Vector3(a[0]+0.1,tourY,a[1]))); return path; };
+  const home = [HUB.pos[0]+2.6, HUB.pos[1]-1.6];
+  return [way(home, stop(ids[0])), way(stop(ids[0]), stop(ids[1]))];
 }
 function uName(id){ const u = unitById(id); return `${u.no} ${u.title}`; }
 function tourStart(){
@@ -3885,11 +3989,12 @@ function tourStart(){
     {kind:'end',   dur:2.2, say:'想多看一點？點地塊自己逛逛吧！'},
   ];
   tour = {tl, i:-1, t:0};
-  tourCar.visible = true;
+  tourCar.visible = true; carGroup.visible = false; walkers.forEach(w=>w.g.visible = false);   /* 探險隊出發時先收起路上的人車，避免互穿 */
   const s0 = paths[0].getPointAt(0); tourCar.position.copy(s0);
 }
 function tourStop(){
   if(!tour && !tourCar.visible) return;
+  carGroup.visible = true; walkers.forEach(w=>w.g.visible = true);
   tour = null; tourCar.visible = false; tourSay('');
 }
 function updateTour(dt){
@@ -4056,29 +4161,25 @@ const eagleBird = (()=>{ const g = new THREE.Group(), M = c=>new THREE.MeshStand
     const st = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.07,0.8), cream); st.position.set(sx*1.75,0.02,-0.05); st.rotation.y = sx*0.35; pv.add(st);   /* 翼下白帶 */
     return pv; });
   g.visible = false; g.scale.setScalar(0.6); scene.add(g); return {g, wings}; })();
-function eaglePath(){ /* 教師 2026-11-27：高空看即可、飛慢一點、穩定，不逐點說明 → 在島的上空繞一個大橢圓 */
-  /* 教師 2026-11-28：全程 13 秒，每個地方都看過、不要一直盯著地塊 → 順時針（從上往下看）飛過全部地點：地塊 → 北邊的田 → 東北樹林 → 埤塘 → 太和宮 → 東安橋 → 豬欄 → 台三線、牛欄河 → 市場 → 紅茶公司 → 水車 → 仙草田 → 回到地塊 */
-  const H = 44, pts = [[1.5,2.5],[10,-22],[45,-24],[68.5,8],[37,17],[56.5,46],[77,66],[40,60],[0,56],[-29,30],[-27,10],[-33,-7],[-28,-22]].map(([x,z])=>new THREE.Vector3(x,H,z));
-  return {curve:new THREE.CatmullRomCurve3(pts, true, 'centripetal', 0.5), list:[]}; }
-var eagleLast = null;
+/* 教師 2026-11-29：一開始要看得到鷂婆；等速繞一個大圓（大弧度、中途不左右轉）；三次看完全部，每次和前後次重疊 20%。
+   一次飛 150 度、下一次往後 120 度開始（重疊 30 度＝20%）；三次 3×120＝360 度剛好一圈。順時針（從上往下看）；全程 17 秒＝起飛 2 秒＋飛 14.5 秒（約 10.3 度／秒）＋收尾 0.5 秒（教師 2026-11-29） */
+const EG = {cx:19, cz:16, R:42, H:44, w:(150/14.5)*Math.PI/180, arc:150*Math.PI/180, step:120*Math.PI/180, a0:Math.PI};
+function eaglePose(a){ const f = new THREE.Vector3(-Math.sin(a),0,Math.cos(a)), p = new THREE.Vector3(EG.cx+EG.R*Math.cos(a), EG.H, EG.cz+EG.R*Math.sin(a));
+  return {p, f, cam:p.clone().addScaledVector(f,-12).setY(EG.H+12), tg:new THREE.Vector3(p.x+f.x*23, 0, p.z+f.z*23)}; }   /* 鏡頭在鷂婆後上方，鷂婆在畫面中上方，看前下方的地面 */
+var eagleBag = [], eagleOff = 0, eagleLast = -1;   /* 2026-11-30 教師：三段隨機播放，連續點也不要像接著播：每輪三段順序打亂、下一段不會是上一段的接續；每輪整圈起點也換 */
 function eagleStart(){
   if(reduce) return;
   setMode('eagle');
-  const P = eaglePath(), len = P.curve.getLength();
-  let u0 = Math.random(); for(let i=0;i<20 && eagleLast!==null && Math.min(Math.abs(u0-eagleLast), 1-Math.abs(u0-eagleLast))<0.25; i++) u0 = Math.random(); eagleLast = u0;   /* 教師 2026-11-29：每次從不同的地方開始，和上一次至少隔四分之一圈 */
-  eagle = {P, len, u:u0, u0, t:0, phase:'intro', said:new Set(), flapT:0,
+  if(!eagleBag.length){ const orders = [[0,2,1],[1,0,2],[2,1,0]].filter(o=>eagleLast<0 || o[0]!==(eagleLast+1)%3 && o[0]!==eagleLast); eagleBag = orders[Math.floor(Math.random()*orders.length)].slice(); eagleOff = eagleLast<0 ? Math.random()*Math.PI*2 : eagleOff; }
+  const seg = eagleBag.shift(), a = EG.a0 + eagleOff + seg*EG.step, nth = 3-eagleBag.length; eagleLast = seg;
+  eagle = {a, a0:a, seg, t:0, phase:'intro', flapT:0,
     saved:{fov:camera.fov, minD:controls.minDistance, maxD:controls.maxDistance, maxP:controls.maxPolarAngle, minP:controls.minPolarAngle}};
   pendingLimits = null; tween = null;
   controls.minDistance = 0.3; controls.maxDistance = 400; controls.maxPolarAngle = Math.PI; controls.minPolarAngle = 0;
-  const p0 = P.curve.getPointAt(u0), f0 = P.curve.getTangentAt(u0);
-  eagleBird.g.position.copy(p0); eagleBird.g.lookAt(p0.clone().add(f0)); eagleBird.g.visible = true;
-  { /* 教師 2026-11-29：保持一定高度、鳥瞰概觀 → 一開始就直接到跟飛的高度與角度，不再從近處看牠起飛再爬升 */
-    const fh0 = new THREE.Vector3(f0.x,0,f0.z).normalize();
-    camera.position.copy(p0).addScaledVector(fh0,-9); camera.position.y = p0.y+5;
-    controls.target.set(p0.x+fh0.x*16, 0, p0.z+fh0.z*16); camera.fov = 60; camera.updateProjectionMatrix(); camera.lookAt(controls.target);
-    eagle.pose = {p:camera.position.clone(), t:controls.target.clone()}; }
+  camera.fov = 60; camera.updateProjectionMatrix();
+  eagleApply(eagle); eagleBird.g.visible = true;
   $dogCam.textContent = '鷂婆視角'; $dogCam.hidden = false; $('#hint').hidden = true; $dogFade.style.opacity = 0;
-  dogSay('鷂婆要起飛囉！跟著牠從天上看關西');
+  dogSay(`鷂婆要起飛囉！（第 ${nth} 段，共 3 段）`);
 }
 function eagleStop(){
   if(!eagle) return; const E = eagle; eagle = null;
@@ -4086,27 +4187,21 @@ function eagleStop(){
   const dir = new THREE.Vector3(); camera.getWorldDirection(dir); controls.target.copy(camera.position).addScaledVector(dir, 12.5);
   pendingLimits = E.saved; $dogCam.hidden = true; $dogCam.textContent = '狗狗視角'; $dogFade.style.opacity = 0; dogSay('');
 }
-const eTmp = new THREE.Vector3(), eTmp2 = new THREE.Vector3(), eUp = new THREE.Vector3(0,1,0);
+const eTmp = new THREE.Vector3();
+function eagleApply(E){ const q = eaglePose(E.a);
+  eagleBird.g.position.copy(q.p); eagleBird.g.lookAt(eTmp.copy(q.p).add(q.f)); eagleBird.g.rotateZ(-0.12);   /* 固定小側傾 */
+  camera.position.copy(q.cam); controls.target.copy(q.tg); camera.lookAt(q.tg); }
 function updateEagle(dt){
-  if(!eagle) return; const E = eagle; { const now = performance.now()/1000; dt = Math.min(0.25, now-(E.last ?? now)); E.last = now; }   /* 用真實時間算，畫面卡頓也剛好 13 秒 */
+  if(!eagle) return; const E = eagle; { const now = performance.now()/1000; dt = Math.min(0.25, now-(E.last ?? now)); E.last = now; }   /* 用真實時間算，畫面卡頓速度也一樣 */
   E.t += dt;
   const W = eagleBird.wings, flap = (a,sp)=>{ const k = Math.sin(E.t*sp)*a; W[0].rotation.z = k; W[1].rotation.z = -k; };
-  if(E.phase==='intro'){ tween = null; camera.position.copy(E.pose.p); controls.target.copy(E.pose.t); camera.lookAt(controls.target); flap(0.55,9); if(!E.cried && E.t>0.8){ E.cried = true; SFX.eagle(); } if(E.t>=2.0){ E.phase = 'fly'; E.t = 0; dogSay(''); } return; }
   if(E.phase==='end'){ if(E.t>=0.5){ eagleStop(); setMode('panorama'); setTab('units'); onSelect3D(null); } return; }
-  E.u += dt/42;   /* 教師 2026-11-29：速度兩次各放慢一半（一圈 10.5 → 21 → 42 秒）；不必一次看完全部，全程仍 13 秒，只飛四分之一圈，起點隨機 */
-  if(E.u-E.u0>=0.25){ E.phase = 'end'; E.t = 0; $dogFade.style.opacity = 1; return; }
-  const C = E.P.curve, p = C.getPointAt(E.u%1), f = C.getTangentAt(E.u%1), f2 = C.getTangentAt((E.u+0.02)%1);
-  const turn = f.x*f2.z - f.z*f2.x;   /* 轉彎方向與大小 → 身體側傾 */
-  eagleBird.g.position.copy(p); eagleBird.g.lookAt(eTmp.copy(p).add(f)); eagleBird.g.rotateZ(Math.max(-0.35, Math.min(0.35, -turn*10)));
-  E.flapT -= dt; if(E.flapT<-1.2) E.flapT = 9+Math.random()*4;   /* 大多在滑翔，偶爾拍幾下 */
+  tween = null;
+  if(E.phase==='intro'){ flap(0.55,9); eagleApply(E); if(!E.cried && E.t>0.8){ E.cried = true; SFX.eagle(); } if(E.t>=2.0){ E.phase = 'fly'; E.t = 0; dogSay(''); } return; }
+  E.a = Math.min(E.a0+EG.arc, E.a+EG.w*dt); eagleApply(E);
+  E.flapT -= dt; if(E.flapT<-1.2) E.flapT = 6+Math.random()*3;   /* 大多在滑翔，偶爾拍幾下 */
   if(E.flapT<0) flap(0.4,6); else { W[0].rotation.z += (0.12-W[0].rotation.z)*Math.min(1,dt*4); W[1].rotation.z = -W[0].rotation.z; }
-  const fh = eTmp2.set(f.x,0,f.z).normalize();
-  const want = eTmp.copy(p).addScaledVector(fh,-9).addScaledVector(eUp,5), k = 1-Math.exp(-3*dt);
-  camera.position.lerp(want, k); camera.position.y = want.y;   /* 高度固定 */
-  controls.target.lerp(eTmp.set(p.x+fh.x*16, 0, p.z+fh.z*16), k);   /* 2026-11-28：看鷂婆前下方的地面，畫面跟著飛過每個地方，不再盯著島中央 */
-  /* 飛過景點：底下字幕說現在在哪裡的上空 */
-  for(const q of E.P.list){ if(!E.said.has(q.n) && Math.hypot(q.x-p.x, q.z-p.z)<4.5){ E.said.add(q.n); dogSay(`飛過「${q.n}」上空`); E.sayT = 3.2; } }
-  if(E.sayT>0){ E.sayT -= dt; if(E.sayT<=0) dogSay(''); }
+  if(E.a>=E.a0+EG.arc){ E.phase = 'end'; E.t = 0; $dogFade.style.opacity = 1; }
 }
 $('#btnEagle').addEventListener('click', ()=>{ if(eagle){ eagleStop(); setMode('panorama'); setTab('units'); onSelect3D(null); return; } eagleStart(); });
 
@@ -4167,7 +4262,7 @@ const SPOTS = (()=>{ const rp = (t,o)=>riverPoint(t,o), V = (x,y,z)=>new THREE.V
     {n:'仙草乾', say:'仙草个莖葉熬汁，做得做仙草凍；關西个仙草當有名。', html:'<b>仙草乾</b> <span class="mkp">sienˋ coˊ gonˋ</span>：仙草个莖葉熬汁，做得做仙草凍；關西个仙草當有名。', cam:V(-19.8,3.8,16.7+MKT_DZ), tg:V(-29.3,1.3,16.7+MKT_DZ)},
   ]},
 ]; })();
-SPOTS.forEach((sp,i)=>{ const g = new THREE.Group(); g.position.set(sp.mk.x, 0, sp.mk.z); scene.add(g); sp.el = makeLabel(`<b>${sp.n}</b>`, 'tag spot', sp.mk.y, g, ()=>spotGo(i)); sp.el.title = '點一下，近看這裡'; });
+SPOTS.forEach((sp,i)=>{ const g = new THREE.Group(); g.position.set(sp.mk.x, 0, sp.mk.z); scene.add(g); sp.el = makeLabel(`<b>${sp.n}</b>`, 'tag spot'+(sp.n==='太和宮' ? ' bldg' : ''), sp.mk.y, g, ()=>spotGo(i)); sp.el.title = '點一下，近看這裡'; });
 /* 市集的左右切換：不放在說明框裡，改成貼在畫面中攤位旁邊的標籤（和其他景點一樣，說明框只有「回到全景」）。
    本景點的鏡頭從東邊往西看：畫面左邊是南（z 大）、右邊是北（z 小），所以左箭頭去 stalls 的下一個、右箭頭去上一個。 */
 const mnav = [0,1].map(()=>{ const g = new THREE.Group(); scene.add(g); const o = {g, go:null}; o.el = makeLabel('', 'mnav', 0, g, ()=>o.go && o.go()); o.el.hidden = true; return o; });
@@ -4242,7 +4337,7 @@ renderer.setAnimationLoop(()=>{
     updateRipples(dt);
     for(const c of cars){ if(c.loop){ c.t = (c.t + dt*c.speed*c.dir + 1) % 1; } else { c.t += dt*c.speed*c.dir; if(c.t>1){ c.t=1; c.dir=-1; } if(c.t<0){ c.t=0; c.dir=1; } } placeCar(c); }
     updateLinkArrows(t);
-    for(const w of walkers){ if(w.grab){ updateGrab(w,dt,t); continue; } if(w.loop){ w.t = (w.t + dt*w.speed*w.dir + 1) % 1; } else { w.t += dt*w.speed*w.dir; if(w.t>1){ w.t=1; w.dir=-1; } if(w.t<0){ w.t=0; w.dir=1; } } placeWalker(w, t); }
+    for(const w of walkers){ if(w.grab){ updateGrab(w,dt,t); continue; } if(w.loop && walkers.some(o=>o!==w && !o.grab && ((o.t-w.t+1)%1)*w.bp.len<1.1)){ placeWalker(w, t); continue; } if(w.loop){ w.t = (w.t + dt*w.speed*w.dir + 1) % 1; } else { w.t += dt*w.speed*w.dir; if(w.t>1){ w.t=1; w.dir=-1; } if(w.t<0){ w.t=0; w.dir=1; } } placeWalker(w, t); }
   } else {
     for(const c of cars) placeCar(c);
     updateLinkArrows(0);
