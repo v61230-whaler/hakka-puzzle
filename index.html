@@ -297,7 +297,7 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
       <button role="tab" id="tab-guide" aria-selected="false">上課須知</button>
     </div>
     <div id="view"></div>
-    <footer class="src note">整理自「仙平先生个教室」網站「1 客家摎𠊎」「2 仰般上課」與 Padlet 課程地圖（2026-10-24）。</footer>
+    <footer class="src note">整理自「仙平先生个教室」網站「1 客家摎𠊎」「2 仰般上課」「3-1 共下來講客」與 Padlet 課程地圖（2026-12-01 更新）。</footer>
   </aside>
 </div>
 
@@ -343,6 +343,8 @@ const SFX = (()=>{ let ac = null, nb = null, wheelEnd = 0;
 /* ---------- 資料：之後改課程只要改這一段 ---------- */
 const SITE = 'https://sites.google.com/view/sienpin/';
 const page = p => SITE + encodeURI(p);
+const LESSON_PAGE = page('3-客家摎你/3-1-共下來講客');
+const lessonUrl = anchor => LESSON_PAGE + (anchor ? '#' + anchor : '');
 const maps = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 
 const HUB = { id:'hub', title:'仙平先生个教室', pos:[1.5,2.5], r:5.0, tiers:3 };   /* 教師 2026-11-28 拖拉示意圖：地塊（關西國小）搬到 (1.5, 2.5) */   /* 教師 2026-11-27：地塊整組搬到原本埤塘的位置（原在 0,0） */
@@ -362,7 +364,8 @@ const UNITS = [
   { id:'u3', no:'三', w:'Where', title:'課文賞析', pos:[-10.3,0], r:3.9, tiers:2, decor:'persimmon',
     q:'課文的故事發生在哪裡？',
     desc:'每一課都有發生的地方。用地圖走讀課文：新埔的柿餅、關西的書院、竹田的藍衫、卓蘭的石虎、新屋的海洋客家。',
-    links:[{t:'2 仰般上課・Padlet 課程地圖',u:page('2-仰般上課')}],
+    links:[{t:'3-1 共下來講客',s:'0～12 課教材、走讀與影音',u:LESSON_PAGE},
+           {t:'2 仰般上課・Padlet 課程地圖',u:page('2-仰般上課')}],
     lessons:true },
   { id:'u4', no:'四', w:'What', title:'客語 AI 應用', pos:[10.3,0], r:3.9, tiers:2, decor:'tower',
     q:'客語 AI 是什麼、能做什麼？',
@@ -393,18 +396,29 @@ const TILE_D = 11.0;
 { const h = TILE_D/2, v = TILE_D*Math.sqrt(3)/2, slot = {hub:[-h,v], u1:[h,v], u2:[-TILE_D,0], u3:[TILE_D,0], u4:[-h,-v], u5:[h,-v], u6:[0,0]};
   for(const d of [HUB, ...UNITS]){ d.r = TILE_D/(Math.sqrt(3)*1.3); d.pos = [slot[d.id][0] + TILE_OFF.x, slot[d.id][1] + TILE_OFF.z]; } }
 
+/* 教師 2026-12-01：地圖上只保留原本 10 個有地理位置的課文地點（避免地塊旗子過多），並補上直達「3-1 共下來講客」對應錨點與常用搜尋關鍵字、修正 L1「盡好食个柿餅」錯字 */
 const LESSONS = [
-  { id:'L1', code:'4-1', title:'畫好食个柿餅', place:'新竹縣新埔鎮旱坑路一段283巷' },
+  { id:'L1', code:'4-1', title:'盡好食个柿餅', place:'新竹縣新埔鎮旱坑路一段283巷',
+    anchor:'h.k9iwvz2t8vxq_l', keywords:'1 rhid 新埔 旱坑 柿餅 九降風 來尞' },
   { id:'L2', code:'',    title:'走讀關西客家小鎮', place:'新竹縣關西鎮羅屋書院',
+    anchor:'h.c2coy35f6ror_l', keywords:'關西 羅屋書院 走讀 陳永淘',
     extra:{t:'講客廣播電臺・鄭仙平老師的客家參與（走讀關西）',u:'https://www.hakkaradio.org.tw/program/play/id/71/audioId/88897'} },
-  { id:'L3', code:'7上3', title:'藍衫運動服', place:'屏東縣竹田鄉西勢國小' },
-  { id:'L4', code:'4-9', title:'石虎', place:'苗栗縣卓蘭鎮大安溪生態公園' },
-  { id:'L5', code:'8-4', title:'台灣南北客家个義民', place:'新竹縣新埔鎮枋寮義民廟' },
-  { id:'L6', code:'高1-9', title:'還我母語——煞猛打拚', place:'台北市中正區徐州路', rel:'u5' },
-  { id:'L7', code:'',    title:'關西鎮', place:'新竹縣關西鎮' },
-  { id:'L8', code:'8-10', title:'海洋客家文化', place:'桃園市新屋區' },
-  { id:'L9', code:'五上一', title:'社區服務 同老人家共下食飯', place:'新竹縣竹東鎮中央市場' },
+  { id:'L3', code:'7上3', title:'藍衫運動服', place:'屏東縣竹田鄉西勢國小',
+    anchor:'h.bb2uedvuhy9j_l', keywords:'6 liug 7-3 藍衫 藍衫个祕密 著出客家新風貌 西勢國小' },
+  { id:'L4', code:'4-9', title:'石虎', place:'苗栗縣卓蘭鎮大安溪生態公園',
+    anchor:'h.4io2yz64tytw_l', keywords:'5 ngˊ 六上一 石虎 山貓仔 衰過个山貓仔 阿虎加油' },
+  { id:'L5', code:'8-4', title:'台灣南北客家个義民', place:'新竹縣新埔鎮枋寮義民廟',
+    anchor:'h.9bxx7lvzo8ib_l', keywords:'7 cid 義民 義民爺 神豬 枋寮' },
+  { id:'L6', code:'高1-9', title:'還我母語——煞猛打拚', place:'台北市中正區徐州路', rel:'u5',
+    anchor:'h.wnxp8udeodfl_l', keywords:'9 giuˊ 還我母語 1228 全國客家日 Edpuzzle' },
+  { id:'L7', code:'',    title:'關西鎮', place:'新竹縣關西鎮',
+    anchor:'h.c2coy35f6ror_l', keywords:'關西 客庄' },
+  { id:'L8', code:'8-10', title:'海洋客家文化', place:'桃園市新屋區',
+    anchor:'h.85lgyybj604e_l', keywords:'3 samˋ 永安 永安漁港 永安影記 海螺 牽罟 海脣人 藻礁 大潭' },
+  { id:'L9', code:'五上一', title:'社區服務 同老人家共下食飯', place:'新竹縣竹東鎮中央市場',
+    anchor:'h.36ab43z36o5t_l', keywords:'4 siˇ 8-8 分阿公个一封信仔 超高齡 長照 青銀共學 Slido' },
   { id:'L10', code:'5-10', title:'遠方來个朋友', place:'新竹縣關西鎮',
+    anchor:'h.c2coy35f6ror_l', keywords:'2 ngi+ 關西 太和宮 南山晨曦 仙草 黑金 台三線',
     noteTitle:'為什麼是台三線', noteSrc:'整理自教師網站 3-1 頁面「腦補台三線：從「黑歷史」到浪漫公路」圖（NotebookLM 製作）；內容尚未另外查證。',
     notes:['以前是國家級的圍牆：土牛溝、隘勇線，是漢人與原住民防禦森嚴的邊界。',
            '全球軍火商的幕後夥伴：這一帶是全球樟腦產量最高的地區，樟腦是 19 世紀無煙火藥與塑膠的原料。',
@@ -465,7 +479,7 @@ function lessonRow(l){
   return `<li><button class="row" data-lesson="${l.id}"><span class="no" style="font-size:13px;font-family:var(--f-mono)">${esc(l.code||'走讀')}</span><span><span class="t">${esc(l.title)}</span><span class="s">${esc(l.place)}</span></span><span></span></button></li>`;
 }
 function renderUnits(){ view.innerHTML = '<ul class="list">' + UNITS.map(unitRow).join('') + '</ul>'; }
-function renderPlaces(){ view.innerHTML = '<p class="note" style="margin:0 0 8px">這些課文都在「三 課文賞析」地塊上，一課一支旗子。</p><ul class="list">' + LESSONS.map(lessonRow).join('') + '</ul>'; }
+function renderPlaces(){ view.innerHTML = '<p class="note" style="margin:0 0 8px">點擊「三 課文賞析」地塊上的柿餅架、石虎、海螺館、老人共餐，或點選下方課文，右側就會顯示對應介紹與 3-1 連結。</p><ul class="list">' + LESSONS.map(lessonRow).join('') + '</ul>'; }
 function renderGuide(){
   view.innerHTML = `<div class="detail">
     <h3 style="margin-top:0">𠊎個課堂「沒」這兜事</h3>
@@ -519,12 +533,16 @@ function renderUnit(id){
 }
 function renderLesson(id){
   const l = LESSONS.find(x=>x.id===id);
+  const links = [];
+  if(l.anchor) links.push({t:'前往 3-1 共下來講客・直接看這一課', s:'含課本、相片、簡報與教學影片', u:lessonUrl(l.anchor)});
+  links.push({t:'在 Google 地圖打開這個地點', u:maps(l.place)});
+  if(l.extra) links.push(l.extra);
   view.innerHTML = `<div class="detail">
     <button class="back" data-unit="u3">← 三 課文賞析</button>
     <div class="eyebrow">課文${l.code?' · '+esc(l.code):''}</div>
     <h2>${esc(l.title)}</h2>
     <p class="q">${esc(l.place)}</p>
-    <h3>連結</h3>${linkList([{t:'在 Google 地圖打開這個地點',u:maps(l.place)}].concat(l.extra?[l.extra]:[]))}
+    <h3>連結</h3>${linkList(links)}
     ${l.notes?`<h3>${esc(l.noteTitle)}</h3><ol class="notes">${l.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ol><p class="note">${esc(l.noteSrc)}</p>`:''}
     ${l.rel?`<h3>相關單元</h3><div class="chips"><button class="chip" data-unit="${l.rel}">${esc(unitById(l.rel).no)} ${esc(unitById(l.rel).title)}</button></div>`:''}
   </div>`;
@@ -533,12 +551,12 @@ function renderSearch(q){
   const k = q.trim().toLowerCase();
   const hit = s => String(s||'').toLowerCase().includes(k);
   const us = UNITS.filter(u=>hit(u.title)||hit(u.q)||hit(u.desc)||hit(u.w));
-  const ls = LESSONS.filter(l=>hit(l.title)||hit(l.place)||hit(l.code));
+  const ls = LESSONS.filter(l=>hit(l.title)||hit(l.place)||hit(l.code)||hit(l.keywords));
   const rs = READING.filter(r=>hit(r.t));
   view.innerHTML = (us.length?'<h3 class="note">單元</h3><ul class="list">'+us.map(unitRow).join('')+'</ul>':'')
     + (ls.length?'<h3 class="note">課文地點</h3><ul class="list">'+ls.map(lessonRow).join('')+'</ul>':'')
     + (rs.length?'<h3 class="note">延伸閱讀</h3>'+linkList(rs):'')
-    || `<p class="note">找不到「${esc(q)}」。試試「柿餅」「拼音」「關西」。</p>`;
+    || `<p class="note">找不到「${esc(q)}」。試試「柿餅」「永安」「拼音」「關西」。</p>`;
 }
 function setTab(t, clear=true){
   tab = t;
@@ -2968,12 +2986,8 @@ const DECOR = {
       add(p, new THREE.CylinderGeometry(0.17,0.14,0.28,10), mat(c), px, y+0.14, pz);
       add(p, new THREE.CylinderGeometry(0.15,0.15,0.03,10), mat(0xFFFFFF), px, y+0.28, pz); }
     tree(p, 2.3, 1.2, 0.8, C.yellow); },
-  persimmon(p){ const y=p.userData.top;
-    for(let k=0;k<2;k++){ const g=new THREE.Group(); g.position.set(-1.2+k*2.2, y, 1.4); p.add(g);
-      add(g, new THREE.BoxGeometry(1.7,0.06,1.1), mat(C.wood), 0, 0.45, 0);
-      for(const [sx,sz] of [[-.75,-.45],[.75,-.45],[-.75,.45],[.75,.45]]) add(g, new THREE.CylinderGeometry(0.04,0.04,0.45,4), mat(C.wood), sx, 0.22, sz);
-      for(let i=0;i<4;i++) for(let j=0;j<3;j++) add(g, new THREE.CylinderGeometry(0.16,0.16,0.07,8), mat(C.persimmon), -0.6+i*0.4, 0.51, -0.35+j*0.35); }
-    cuteHouse(p, 0.4, -1.6, 1.0, {wall:C.wall, roof:C.persimmon, accent:C.yellow}); tree(p, -3, -0.6, 0.9, C.pink); },
+  /* 教師 2026-12-01：課文賞析地塊改由後方 u3Showcase 統一擺放（立牌放大 50% 退後作背景，四組意象放大 100% 移到前方當主角） */
+  persimmon(p){ /* 由 u3Showcase 直接在 groups.u3 依實際地塊大小擺放，避免被 placeIsland 壓縮比例 */ },
   tower(p){ const y=p.userData.top; const g=new THREE.Group(); g.position.set(0,y,-0.2); g.scale.setScalar(1.55); g.userData.noGrow = true; g.userData.lblTop = true; p.add(g);
     /* desk lowered by half (teacher 11-08): legs half length, everything above sits in u shifted down */
     const u = new THREE.Group(); u.position.y = -0.36; g.add(u);
@@ -3186,23 +3200,105 @@ for(const u of UNITS){
     if(lb && top>-Infinity) lb.position.y = (top - g.position.y)/g.scale.y + 0.35; }
 }
 
-/* 課文旗子：三 課文賞析 */
+/* 課文賞析地塊（教師 2026-12-01：拿掉建築物、繞圈旗子與走讀招牌，保留四組無地台的課文意象當主角；
+   直接點擊地塊上的曬柿餅／柿子樹、四足台灣石虎、永安海螺館／小漁船、圓桌老人共餐，右側面板即顯示對應課文與 3-1 連結） */
 const flagLabels = [];
 const flagMeshes = {};
-(function(){
-  const g = groups.u3, y = g.userData.top, r = UNITS.find(u=>u.id==='u3').r;
-  LESSONS.forEach((l,i)=>{
-    const a = (i/LESSONS.length)*Math.PI*2 + 0.3, rr = r*0.68;
-    const x = Math.cos(a)*rr, z = Math.sin(a)*rr;
-    const pole = add(g, new THREE.CylinderGeometry(0.042,0.042,1.56,5), mat(C.white), x, y+0.78, z);
-    const flag = add(g, new THREE.BoxGeometry(0.6,0.384,0.036), mat(C.persimmon), x+0.324, y+1.344, z);
-    pole.userData.lesson = l.id; flag.userData.lesson = l.id;
-    flagMeshes[l.id] = flag;
-    pickables.push(pole, flag);
-    const el = document.createElement('button'); el.type='button'; el.className='pin'; el.textContent = l.title;
-    el.addEventListener('click', e=>{ e.stopPropagation(); selectLesson(l.id); });
-    const o = new CSS2DObject(el); o.position.set(x, y+2.05, z); o.visible = false; g.add(o); flagLabels.push(o);
-  });
+let highlightLessonSign = () => {};
+(function u3Showcase(){
+  const g = groups.u3, top = g.userData.top;
+  /* 清掉自動灑的 fill 雜物，讓四組意象在鵝黃地塊上清爽開闊 */
+  for(const o of [...g.children]){ if(o.userData && o.userData.fill) g.remove(o); }
+
+  const stage = new THREE.Group(); stage.position.y = top; g.add(stage);
+  const tagLesson = (grp, lessonId) => {
+    grp.userData.baseScale = grp.scale.x;
+    if(!flagMeshes[lessonId]) flagMeshes[lessonId] = grp;
+    grp.traverse(o=>{ if(o.isMesh){ o.userData.lesson = lessonId; o.castShadow = true; o.receiveShadow = true; pickables.push(o); } });
+  };
+
+  /* 1. 左前＋左後：曬柿餅乾架 ＋ 柿子樹（點選 → L1 盡好食个柿餅） */
+  { const rack = new THREE.Group(); rack.position.set(-2.3, 0, 0.72); rack.rotation.y = 0.22; rack.scale.setScalar(1.58); stage.add(rack);
+    add(rack, new THREE.BoxGeometry(1.7,0.08,1.08), mat(C.wood), 0, 0.5, 0);
+    for(const [sx,sz] of [[-.74,-.44],[.74,-.44],[-.74,.44],[.74,.44]]) add(rack, new THREE.CylinderGeometry(0.05,0.05,0.5,5), mat(C.wood), sx, 0.25, sz);
+    for(let i=0;i<4;i++) for(let j=0;j<3;j++){
+      add(rack, new THREE.CylinderGeometry(0.16,0.17,0.09,8), mat(C.persimmon), -0.58+i*0.39, 0.58, -0.33+j*0.33);
+      add(rack, new THREE.CylinderGeometry(0.055,0.055,0.025,5), mat(C.tea), -0.58+i*0.39, 0.64, -0.33+j*0.33); }
+    tagLesson(rack, 'L1'); }
+  { const pt = new THREE.Group(); pt.position.set(-3.15, 0, -1.45); pt.scale.setScalar(1.32); stage.add(pt);
+    add(pt, new THREE.CylinderGeometry(0.12,0.18,1.15,6), mat(C.wood), 0, 0.57, 0);
+    add(pt, new THREE.IcosahedronGeometry(0.78,1), mat(0x5EB85A), 0, 1.48, 0);
+    add(pt, new THREE.IcosahedronGeometry(0.54,1), mat(0x76CC6A), 0.45, 1.32, 0.22);
+    add(pt, new THREE.IcosahedronGeometry(0.5,1), mat(0x53A952), -0.42, 1.28, -0.18);
+    for(const [fx,fy,fz] of [[0.35,1.55,0.62],[-0.32,1.62,0.58],[0.62,1.25,0.45],[-0.58,1.22,0.28],[0.08,1.88,0.45],[0.25,1.25,-0.55]])
+      add(pt, new THREE.SphereGeometry(0.14,7,6), mat(C.persimmon), fx, fy, fz);
+    tagLesson(pt, 'L1'); }
+
+  /* 2. 中央偏前：四足自然比例的台灣石虎（無地台、四隻腳踩地；點選 → L4 石虎） */
+  { const cat = new THREE.Group(); cat.position.set(-0.22, 0, 0.68); cat.rotation.y = 0.48; cat.scale.setScalar(0.95); stage.add(cat);
+    const coat = 0xE6A64C, cream = 0xFFF3D6, dark = 0x4A2E1B;
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.62, 6, 10), mat(coat));
+    torso.rotation.x = Math.PI/2; torso.position.set(0, 0.52, 0); cat.add(torso);
+    const belly = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.5, 5, 8), mat(cream));
+    belly.rotation.x = Math.PI/2; belly.position.set(0, 0.43, 0); cat.add(belly);
+    const legSpecs = [
+      [-0.14, 0.28,  0.14], [0.14, 0.22, -0.10],
+      [-0.14,-0.26, -0.10], [0.14,-0.30,  0.12]
+    ];
+    for(const [lx, lz, tilt] of legSpecs){
+      const lg = new THREE.Group(); lg.position.set(lx, 0.44, lz); lg.rotation.x = tilt; cat.add(lg);
+      add(lg, new THREE.CylinderGeometry(0.068, 0.056, 0.42, 7), mat(coat), 0, -0.21, 0);
+      add(lg, new THREE.SphereGeometry(0.068, 7, 5), mat(cream), 0, -0.41, 0.03);
+    }
+    const headG = new THREE.Group(); headG.position.set(0, 0.68, 0.44); headG.rotation.y = -0.25; cat.add(headG);
+    add(headG, new THREE.CylinderGeometry(0.12, 0.16, 0.22, 7), mat(coat), 0, -0.06, -0.05);
+    add(headG, new THREE.SphereGeometry(0.25, 10, 8), mat(coat), 0, 0.1, 0.06);
+    add(headG, new THREE.SphereGeometry(0.11, 7, 6), mat(cream), 0, 0.04, 0.25);
+    add(headG, new THREE.SphereGeometry(0.035, 6, 5), mat(0xE87A90), 0, 0.08, 0.34);
+    for(const sx of [-1, 1]){
+      add(headG, new THREE.SphereGeometry(0.038, 6, 5), mat(dark), sx*0.1, 0.13, 0.26);
+      box(headG, 0.034, 0.13, 0.025, C.white, sx*0.06, 0.21, 0.26);
+      add(headG, new THREE.ConeGeometry(0.085, 0.17, 5), mat(dark), sx*0.16, 0.33, 0.02);
+      add(headG, new THREE.SphereGeometry(0.044, 6, 5), mat(C.white), sx*0.16, 0.32, -0.05); }
+    for(const [bx,by,bz] of [[-0.22,0.58,0.12],[0.22,0.56,0.08],[-0.21,0.54,-0.14],[0.21,0.58,-0.12],[0,0.74,0.05],[-0.08,0.72,-0.18],[0.1,0.72,-0.06]])
+      add(cat, new THREE.SphereGeometry(0.046, 5, 4), mat(dark), bx, by, bz);
+    const tail = new THREE.Group(); tail.position.set(0, 0.56, -0.44); tail.rotation.x = -0.78; cat.add(tail);
+    for(let i=0;i<6;i++) add(tail, new THREE.CylinderGeometry(0.058, 0.062, 0.15, 6), mat(i%2?dark:coat), 0, i*0.13, 0);
+    tagLesson(cat, 'L4'); }
+
+  /* 3. 中後方（無地台、建築地標比例，留出東側人車通廊）：永安海螺館與小漁船（點選 → L8 海洋客家文化） */
+  { const sea = new THREE.Group(); sea.position.set(-1.15, 0, -1.85); sea.rotation.y = 0.15; stage.add(sea);
+    const sh = new THREE.Group(); sh.position.set(-0.15, 0, -0.1); sh.scale.setScalar(1.78); sea.add(sh);
+    add(sh, new THREE.CylinderGeometry(0.68, 0.78, 0.32, 12), mat(0xE8EEF2), 0, 0.16, 0);
+    const arch1 = add(sh, new THREE.CylinderGeometry(0.84, 0.92, 0.16, 14, 1, false, 0, Math.PI*1.38), mat(C.white), 0, 0.42, 0); arch1.rotation.z = 0.22;
+    const arch2 = add(sh, new THREE.CylinderGeometry(0.58, 0.68, 0.15, 14, 1, false, 0, Math.PI*1.48), mat(0xF5F8FA), -0.05, 0.64, -0.02); arch2.rotation.z = 0.28;
+    add(sh, new THREE.SphereGeometry(0.34, 12, 7, 0, Math.PI*2, 0, Math.PI*0.6), mat(C.white), -0.09, 0.78, -0.04);
+    const boat = new THREE.Group(); boat.position.set(1.25, 0, 0.95); boat.rotation.y = 0.38; boat.scale.setScalar(1.18); sea.add(boat);
+    add(boat, new THREE.BoxGeometry(0.64, 0.16, 0.3), mat(C.wood), 0, 0.08, 0);
+    add(boat, new THREE.CylinderGeometry(0.024, 0.024, 0.66, 5), mat(C.white), 0, 0.41, 0);
+    const sail = add(boat, new THREE.ConeGeometry(0.26, 0.5, 3), mat(C.indigo), 0.09, 0.48, 0); sail.rotation.y = Math.PI/2;
+    tagLesson(sea, 'L8'); }
+
+  /* 4. 前中央偏右廣場：老人共餐圓桌（點選 → L9 社區服務 同老人家共下食飯） */
+  { const meal = new THREE.Group(); meal.position.set(0.88, 0, 1.85); meal.rotation.y = -0.15; meal.scale.setScalar(1.25); stage.add(meal);
+    add(meal, new THREE.CylinderGeometry(0.56,0.56,0.07,12), mat(0xD9A26B), 0, 0.48, 0);
+    add(meal, new THREE.CylinderGeometry(0.12,0.18,0.46,7), mat(C.wood), 0, 0.23, 0);
+    add(meal, new THREE.CylinderGeometry(0.16,0.13,0.1,8), mat(C.persimmon), 0, 0.56, 0);
+    add(meal, new THREE.CylinderGeometry(0.14,0.14,0.03,8), mat(0xFFE082), 0, 0.61, 0);
+    for(const [dx,dz,dc] of [[-0.28,0.14,C.white],[0.28,-0.14,C.white],[0.22,0.24,0x7CD47A],[-0.22,-0.22,0xFF9CC2]])
+      add(meal, new THREE.CylinderGeometry(0.1,0.08,0.06,7), mat(dc), dx, 0.54, dz);
+    for(const [ex,ez,rot,shirt] of [[-0.68,0.15,Math.PI/2,C.pink],[0.68,-0.15,-Math.PI/2,C.indigo]]){
+      const el = new THREE.Group(); el.position.set(ex, 0, ez); el.rotation.y = rot; meal.add(el);
+      add(el, new THREE.CylinderGeometry(0.16,0.16,0.3,7), mat(C.wood), 0, 0.15, 0);
+      add(el, new THREE.CylinderGeometry(0.16,0.2,0.42,8), mat(shirt), 0, 0.48, 0);
+      add(el, new THREE.SphereGeometry(0.18,8,7), mat(0xFFE0BD), 0, 0.84, 0);
+      add(el, new THREE.SphereGeometry(0.19,8,6,0,Math.PI*2,0,Math.PI*0.58), mat(0xE8EBF0), 0, 0.88, -0.02);
+      add(el, new THREE.SphereGeometry(0.08,6,5), mat(0xE8EBF0), 0, 0.94, -0.17); }
+    tagLesson(meal, 'L9'); }
+
+  /* 讓「Where 三 課文賞析」名牌清爽浮在永安海螺館上方 */
+  const lb = g.children.find(o=>o.isCSS2DObject && o.element===labelEls.u3);
+  if(lb) lb.position.set(-0.9, top + 2.55, -1.65);
 })();
 
 /* 拼音地塊上的「魔王關排行榜」小告示牌（教師 2026-11-29）：拼音注音闖關魔王關的前三名，即時向同一份排行榜讀取（只讀不寫）；
@@ -3554,9 +3650,11 @@ onSelect3D = (id, lessonId) => {
     const tgt = ctr.setY(g.userData.top*ISC);
     flyTo(tgt.clone().add(new THREE.Vector3(0, d*0.52, d*0.85)), tgt);
   } else flyTo(t.clone().add(off), t);
+  highlightLessonSign(id==='u3' ? lessonId : null);
   if(lessonId && flagMeshes[lessonId]){
-    flagMeshes[lessonId].scale.set(1.6,1.6,1.6);
-    setTimeout(()=>flagMeshes[lessonId].scale.set(1,1,1), 1600);
+    const m = flagMeshes[lessonId], bs = m.userData.baseScale || 1;
+    m.scale.setScalar(bs * 1.15);
+    setTimeout(()=>m.scale.setScalar(bs), 900);
   }
 };
 
@@ -3573,6 +3671,11 @@ renderer.domElement.addEventListener('pointerup', e=>{
   { const ht = ray.intersectObjects(solids, true)[0]; /* 點到廟身 → 太和宮近看；點到樹 → 擋住、不穿透 */
     if(ht && (!hit || ht.distance < hit.distance)){ let o = ht.object; while(o && !o.userData.taiho && !o.userData.tea) o = o.parent; if(o && o.userData.tea){ goTea(); return; } if(o) spotGo(SPOTS.findIndex(sp=>sp.n==='太和宮')); return; } }   /* 點紅茶公司廠房 → 介紹小卡 */
   if(!hit) return;
+  if(hit.object.userData.lessonSign){
+    const idx = hit.object.userData.lessonSign(hit.uv);
+    if(idx>=0 && LESSONS[idx]){ selectLesson(LESSONS[idx].id); return; }
+    select('u3'); return;
+  }
   if(hit.object.userData.lesson){ selectLesson(hit.object.userData.lesson); return; }
   if(hit.object.userData.mstall){ spotGo(SPOTS.findIndex(sp=>sp.stalls), hit.object.userData.mstall); return; } /* 點攤位 → 該攤位的平視角 */
   let o = hit.object; while(o && !o.userData.id) o = o.parent;
