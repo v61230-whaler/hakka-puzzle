@@ -3217,15 +3217,15 @@ let highlightLessonSign = () => {};
     grp.traverse(o=>{ if(o.isMesh){ o.userData.lesson = lessonId; o.castShadow = true; o.receiveShadow = true; pickables.push(o); } });
   };
 
-  /* 1. 左前＋左後：曬柿餅乾架 ＋ 柿子樹（點選 → L1 盡好食个柿餅） */
-  { const rack = new THREE.Group(); rack.position.set(-2.3, 0, 0.72); rack.rotation.y = 0.22; rack.scale.setScalar(1.58); stage.add(rack);
+  /* 1. 西南角（前左）：曬柿餅乾架 ＋ 柿子樹（點選 → L1 盡好食个柿餅；右側保持 x <= -0.9 留出中央寬闊車道） */
+  { const rack = new THREE.Group(); rack.position.set(-2.25, 0, 1.55); rack.rotation.y = 0.28; rack.scale.setScalar(1.42); stage.add(rack);
     add(rack, new THREE.BoxGeometry(1.7,0.08,1.08), mat(C.wood), 0, 0.5, 0);
     for(const [sx,sz] of [[-.74,-.44],[.74,-.44],[-.74,.44],[.74,.44]]) add(rack, new THREE.CylinderGeometry(0.05,0.05,0.5,5), mat(C.wood), sx, 0.25, sz);
     for(let i=0;i<4;i++) for(let j=0;j<3;j++){
       add(rack, new THREE.CylinderGeometry(0.16,0.17,0.09,8), mat(C.persimmon), -0.58+i*0.39, 0.58, -0.33+j*0.33);
       add(rack, new THREE.CylinderGeometry(0.055,0.055,0.025,5), mat(C.tea), -0.58+i*0.39, 0.64, -0.33+j*0.33); }
     tagLesson(rack, 'L1'); }
-  { const pt = new THREE.Group(); pt.position.set(-3.15, 0, -1.45); pt.scale.setScalar(1.32); stage.add(pt);
+  { const pt = new THREE.Group(); pt.position.set(-3.35, 0, 0.05); pt.scale.setScalar(1.25); stage.add(pt);
     add(pt, new THREE.CylinderGeometry(0.12,0.18,1.15,6), mat(C.wood), 0, 0.57, 0);
     add(pt, new THREE.IcosahedronGeometry(0.78,1), mat(0x5EB85A), 0, 1.48, 0);
     add(pt, new THREE.IcosahedronGeometry(0.54,1), mat(0x76CC6A), 0.45, 1.32, 0.22);
@@ -3234,8 +3234,8 @@ let highlightLessonSign = () => {};
       add(pt, new THREE.SphereGeometry(0.14,7,6), mat(C.persimmon), fx, fy, fz);
     tagLesson(pt, 'L1'); }
 
-  /* 2. 中央偏前：四足自然比例的台灣石虎（無地台、四隻腳踩地；點選 → L4 石虎） */
-  { const cat = new THREE.Group(); cat.position.set(-0.22, 0, 0.68); cat.rotation.y = 0.48; cat.scale.setScalar(0.95); stage.add(cat);
+  /* 2. 東北角（後右）：四足自然比例的台灣石虎（無地台、面向中央廣場；點選 → L4 石虎） */
+  { const cat = new THREE.Group(); cat.position.set(2.15, 0, -1.25); cat.rotation.y = -0.55; cat.scale.setScalar(1.0); stage.add(cat);
     const coat = 0xE6A64C, cream = 0xFFF3D6, dark = 0x4A2E1B;
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.62, 6, 10), mat(coat));
     torso.rotation.x = Math.PI/2; torso.position.set(0, 0.52, 0); cat.add(torso);
@@ -3250,7 +3250,7 @@ let highlightLessonSign = () => {};
       add(lg, new THREE.CylinderGeometry(0.068, 0.056, 0.42, 7), mat(coat), 0, -0.21, 0);
       add(lg, new THREE.SphereGeometry(0.068, 7, 5), mat(cream), 0, -0.41, 0.03);
     }
-    const headG = new THREE.Group(); headG.position.set(0, 0.68, 0.44); headG.rotation.y = -0.25; cat.add(headG);
+    const headG = new THREE.Group(); headG.position.set(0, 0.68, 0.44); headG.rotation.y = 0.2; cat.add(headG);
     add(headG, new THREE.CylinderGeometry(0.12, 0.16, 0.22, 7), mat(coat), 0, -0.06, -0.05);
     add(headG, new THREE.SphereGeometry(0.25, 10, 8), mat(coat), 0, 0.1, 0.06);
     add(headG, new THREE.SphereGeometry(0.11, 7, 6), mat(cream), 0, 0.04, 0.25);
@@ -3266,39 +3266,56 @@ let highlightLessonSign = () => {};
     for(let i=0;i<6;i++) add(tail, new THREE.CylinderGeometry(0.058, 0.062, 0.15, 6), mat(i%2?dark:coat), 0, i*0.13, 0);
     tagLesson(cat, 'L4'); }
 
-  /* 3. 中後方（無地台、建築地標比例，留出東側人車通廊）：永安海螺館與小漁船（點選 → L8 海洋客家文化） */
-  { const sea = new THREE.Group(); sea.position.set(-1.15, 0, -1.85); sea.rotation.y = 0.15; stage.add(sea);
-    const sh = new THREE.Group(); sh.position.set(-0.15, 0, -0.1); sh.scale.setScalar(1.78); sea.add(sh);
+  /* 3. 西北角（後左）：永安海螺館與小漁船（無地台、建築地標比例；點選 → L8 海洋客家文化） */
+  { const sea = new THREE.Group(); sea.position.set(-2.35, 0, -1.65); sea.rotation.y = 0.22; stage.add(sea);
+    const sh = new THREE.Group(); sh.position.set(0, 0, -0.1); sh.scale.setScalar(1.65); sea.add(sh);
     add(sh, new THREE.CylinderGeometry(0.68, 0.78, 0.32, 12), mat(0xE8EEF2), 0, 0.16, 0);
     const arch1 = add(sh, new THREE.CylinderGeometry(0.84, 0.92, 0.16, 14, 1, false, 0, Math.PI*1.38), mat(C.white), 0, 0.42, 0); arch1.rotation.z = 0.22;
     const arch2 = add(sh, new THREE.CylinderGeometry(0.58, 0.68, 0.15, 14, 1, false, 0, Math.PI*1.48), mat(0xF5F8FA), -0.05, 0.64, -0.02); arch2.rotation.z = 0.28;
     add(sh, new THREE.SphereGeometry(0.34, 12, 7, 0, Math.PI*2, 0, Math.PI*0.6), mat(C.white), -0.09, 0.78, -0.04);
-    const boat = new THREE.Group(); boat.position.set(1.25, 0, 0.95); boat.rotation.y = 0.38; boat.scale.setScalar(1.18); sea.add(boat);
+    const boat = new THREE.Group(); boat.position.set(0.95, 0, 1.05); boat.rotation.y = 0.45; boat.scale.setScalar(1.15); sea.add(boat);
     add(boat, new THREE.BoxGeometry(0.64, 0.16, 0.3), mat(C.wood), 0, 0.08, 0);
     add(boat, new THREE.CylinderGeometry(0.024, 0.024, 0.66, 5), mat(C.white), 0, 0.41, 0);
     const sail = add(boat, new THREE.ConeGeometry(0.26, 0.5, 3), mat(C.indigo), 0.09, 0.48, 0); sail.rotation.y = Math.PI/2;
     tagLesson(sea, 'L8'); }
 
-  /* 4. 前中央偏右廣場：老人共餐圓桌（點選 → L9 社區服務 同老人家共下食飯） */
-  { const meal = new THREE.Group(); meal.position.set(0.88, 0, 1.85); meal.rotation.y = -0.15; meal.scale.setScalar(1.25); stage.add(meal);
-    add(meal, new THREE.CylinderGeometry(0.56,0.56,0.07,12), mat(0xD9A26B), 0, 0.48, 0);
+  /* 4. 東南角（前右）：社區服務・小學生陪伴老人家共餐圓桌（點選 → L9 社區服務 同老人家共下食飯） */
+  { const meal = new THREE.Group(); meal.position.set(2.15, 0, 1.45); meal.rotation.y = -0.35; meal.scale.setScalar(1.24); stage.add(meal);
+    add(meal, new THREE.CylinderGeometry(0.58,0.58,0.07,12), mat(0xD9A26B), 0, 0.48, 0);
     add(meal, new THREE.CylinderGeometry(0.12,0.18,0.46,7), mat(C.wood), 0, 0.23, 0);
-    add(meal, new THREE.CylinderGeometry(0.16,0.13,0.1,8), mat(C.persimmon), 0, 0.56, 0);
-    add(meal, new THREE.CylinderGeometry(0.14,0.14,0.03,8), mat(0xFFE082), 0, 0.61, 0);
-    for(const [dx,dz,dc] of [[-0.28,0.14,C.white],[0.28,-0.14,C.white],[0.22,0.24,0x7CD47A],[-0.22,-0.22,0xFF9CC2]])
-      add(meal, new THREE.CylinderGeometry(0.1,0.08,0.06,7), mat(dc), dx, 0.54, dz);
-    for(const [ex,ez,rot,shirt] of [[-0.68,0.15,Math.PI/2,C.pink],[0.68,-0.15,-Math.PI/2,C.indigo]]){
+    /* 桌上主鍋與四份餐點碗碟 */
+    add(meal, new THREE.CylinderGeometry(0.17,0.14,0.1,8), mat(C.persimmon), 0, 0.56, 0);
+    add(meal, new THREE.CylinderGeometry(0.15,0.15,0.03,8), mat(0xFFE082), 0, 0.61, 0);
+    for(const [dx,dz,dc] of [[-0.36,0,C.white],[0.36,0,C.white],[0,-0.36,C.white],[0,0.36,C.white],[0.24,0.24,0x7CD47A],[-0.24,-0.24,0xFF9CC2]])
+      add(meal, new THREE.CylinderGeometry(0.095,0.075,0.06,7), mat(dc), dx, 0.54, dz);
+    /* 左右兩位銀髮長輩（阿婆、阿公） */
+    for(const [ex,ez,rot,shirt,hasBun] of [[-0.7,0,Math.PI/2,C.pink,true],[0.7,0,-Math.PI/2,C.indigo,false]]){
       const el = new THREE.Group(); el.position.set(ex, 0, ez); el.rotation.y = rot; meal.add(el);
       add(el, new THREE.CylinderGeometry(0.16,0.16,0.3,7), mat(C.wood), 0, 0.15, 0);
       add(el, new THREE.CylinderGeometry(0.16,0.2,0.42,8), mat(shirt), 0, 0.48, 0);
       add(el, new THREE.SphereGeometry(0.18,8,7), mat(0xFFE0BD), 0, 0.84, 0);
       add(el, new THREE.SphereGeometry(0.19,8,6,0,Math.PI*2,0,Math.PI*0.58), mat(0xE8EBF0), 0, 0.88, -0.02);
-      add(el, new THREE.SphereGeometry(0.08,6,5), mat(0xE8EBF0), 0, 0.94, -0.17); }
+      if(hasBun) add(el, new THREE.SphereGeometry(0.08,6,5), mat(0xE8EBF0), 0, 0.94, -0.17); }
+    /* 前後兩位陪伴共餐的小學生（嬌小身形、黑髮、亮黃與青綠運動服、小黃帽與小書包） */
+    for(const [kx,kz,rot,shirt,cap,packCol] of [[0,-0.68,0,C.yellow,true,0xE55B4D],[0,0.68,Math.PI,0x6BCB77,false,0xF4B400]]){
+      const kid = new THREE.Group(); kid.position.set(kx, 0, kz); kid.rotation.y = rot; meal.add(kid);
+      add(kid, new THREE.CylinderGeometry(0.14,0.14,0.26,7), mat(C.wood), 0, 0.13, 0);
+      add(kid, new THREE.CylinderGeometry(0.13,0.155,0.33,8), mat(shirt), 0, 0.41, 0);
+      add(kid, new THREE.SphereGeometry(0.155,8,7), mat(0xFFE0BD), 0, 0.7, 0);
+      add(kid, new THREE.SphereGeometry(0.162,8,6,0,Math.PI*2,0,Math.PI*0.58), mat(0x2B211B), 0, 0.73, -0.015);
+      if(cap){
+        add(kid, new THREE.SphereGeometry(0.168,8,6,0,Math.PI*2,0,Math.PI*0.46), mat(0xFFD23F), 0, 0.76, 0);
+        add(kid, new THREE.CylinderGeometry(0.12,0.14,0.025,8), mat(0xFFD23F), 0, 0.77, 0.12);
+      } else {
+        add(kid, new THREE.SphereGeometry(0.06,6,5), mat(0x2B211B), -0.15, 0.72, -0.05);
+        add(kid, new THREE.SphereGeometry(0.06,6,5), mat(0x2B211B), 0.15, 0.72, -0.05);
+      }
+      box(kid, 0.19, 0.22, 0.09, packCol, 0, 0.42, -0.17); }   /* 小學生小書包 */
     tagLesson(meal, 'L9'); }
 
-  /* 讓「Where 三 課文賞析」名牌清爽浮在永安海螺館上方 */
+  /* 讓「Where 三 課文賞析」名牌清爽浮在地塊中央偏後上方 */
   const lb = g.children.find(o=>o.isCSS2DObject && o.element===labelEls.u3);
-  if(lb) lb.position.set(-0.9, top + 2.55, -1.65);
+  if(lb) lb.position.set(0.0, top + 2.35, -0.5);
 })();
 
 /* 拼音地塊上的「魔王關排行榜」小告示牌（教師 2026-11-29）：拼音注音闖關魔王關的前三名，即時向同一份排行榜讀取（只讀不寫）；
