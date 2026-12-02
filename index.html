@@ -3198,7 +3198,11 @@ for(const u of UNITS){
   if(['u2','u3','u4','u6'].includes(u.id)){ g.updateMatrixWorld(true); let top = -Infinity;
     g.traverse(o=>{ if(o.userData.lblTop || (u.id==='u3' && o.userData.house)) top = Math.max(top, new THREE.Box3().setFromObject(o).max.y); });
     const lb = g.children.find(o=>o.isCSS2DObject && o.element===labelEls[u.id]);
-    if(lb && top>-Infinity) lb.position.y = (top - g.position.y)/g.scale.y + 0.35; }
+    if(lb && top>-Infinity) lb.position.y = (top - g.position.y)/g.scale.y + (u.id==='u6' ? 1.6 : 0.35); }   /* 教師 2026-12-02：六七點進來後名牌擋住舞台，名牌再加高 */
+  /* 教師 2026-12-02：五的名牌擋住書，移到書的左邊 */
+  /* 教師 2026-12-02：一的名牌原本壓在地球儀的泡泡上，移到左前方空地 */
+  if(u.id==='u1'){ const lb = g.children.find(o=>o.isCSS2DObject && o.element===labelEls[u.id]); if(lb) lb.position.set(-2.4, lb.position.y, 2.0); }
+  if(u.id==='u5'){ const lb = g.children.find(o=>o.isCSS2DObject && o.element===labelEls[u.id]); if(lb) lb.position.set(-1.9, lb.position.y - 0.5, -2.4); }
 }
 
 /* 課文賞析地塊（教師 2026-12-01：拿掉建築物、繞圈旗子與走讀招牌，保留四組無地台的課文意象當主角；
