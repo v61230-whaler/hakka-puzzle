@@ -305,6 +305,10 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
 {"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}
 </script>
 <script type="module">
+/* 教師 2026-12-03：暫停機制——記下每個 AudioContext，收到 sienpin:pause 或分頁切到背景時停動畫、讓聲音全部暫停；sienpin:resume 或切回來時恢復 */
+const AUDIO_CTXS = [];
+{ const Base = window.AudioContext || window.webkitAudioContext;
+  if(Base){ const Rec = class extends Base { constructor(...a){ super(...a); AUDIO_CTXS.push(this); } }; window.AudioContext = Rec; if(window.webkitAudioContext) window.webkitAudioContext = Rec; } }
 /* ---------- 點擊音效（教師 2026-11-27 勾選）：全部用 WebAudio 合成，不用音檔；第一次點擊後才建立 AudioContext ---------- */
 const SFX = (()=>{ let ac = null, nb = null, wheelEnd = 0;
   const A = ()=>{ try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); }catch(_){ ac = null; } return ac; };
@@ -2110,6 +2114,37 @@ let dogApi = null, mouseNav = null, peopleNav = null;
     d.bub = new THREE.Sprite(new THREE.SpriteMaterial({map:barkTex, transparent:true, depthTest:false, depthWrite:false})); d.bub.visible = false; d.bub.renderOrder = 10; scene.add(d.bub); });
   const bumpD = (e,s0,dur)=> (e>=s0 && e<s0+dur) ? Math.sin(Math.PI*(e-s0)/dur) : 0;
   dogApi = { groups: ds.map(d=>d.g), ptr: null, scare(d,px,pz){ if(!d || d.tour || d.state==='init' || G.mode!=='idle') return; d.fleeCd = 0; flee(d,px,pz); SFX.whimper(); }, trigger(d){ if(!d || d.tour || d.shy || d.state==='init' || d.barkT>0) return; initAudio(); d.barkT = 1.7; d.bf = [false,false]; const a0 = Math.floor(rnd()*4); d.bk = [a0, (a0+1+Math.floor(rnd()*3))%4]; } };
+  /* 教師 2026-12-03：狗只在這時候對貓叫——學生點進「市場」景點約 0.6 秒後（鏡頭剛到位），羅威那、薩摩耶隨機一隻從畫面外小跑進市集，停在粄攤前抬頭對棚頂的貓叫三聲，叫完走出去。
+     約 4 秒內開始叫；同一次停留只一次；1 秒內離開就取消，叫到一半離開就不再叫、直接走掉。 */
+  const MCB = 0.3, MKT = {on:false, t:-1, cam:null, tg:null}, MKT_T = [[-24.4, 5.6+MKT_DZ]];
+  const inMkt = (x,z)=> x>-31&&x<-16.6&&z>-0.2+MKT_DZ&&z<19.8+MKT_DZ;
+  function mktOut(d){ if(marketCat.watcher===d) marketCat.watcher = null;
+    if(!d.mktHome){ d.mkt = null; d.state = 'wait'; d.wait = 1; return; }
+    const g0 = fr; fr = frNC; const s0 = startCell(d); let path = [];
+    if(s0>=0){ const b = bfs(s0, frNC), gc = ci(d.mktHome.x, d.mktHome.z); if(b.dist[gc]>=0) path = withStart(d, s0, pathTo(b, gc, frNC)); }
+    fr = g0; d.mkt = 'out'; d.state = 'go'; d.path = path; d.run = false; d.gt = 99; }
+  function mktStart(){
+    MKT.t = -1; if(!ready || G.mode!=='idle' || !MKT.cam) return;
+    const can = ds.filter(d=>d.catFan && d.state!=='init' && !d.tour); if(!can.length) return;
+    const fans = [can[Math.floor(rnd()*can.length)]]; /* 教師 2026-12-03：兩隻狗隨機派一隻，不要一起去 */
+    const cm = camera.clone(); cm.position.copy(MKT.cam); cm.lookAt(MKT.tg); cm.updateMatrixWorld(); cm.matrixWorldInverse.copy(cm.matrixWorld).invert();
+    const v = new THREE.Vector3(), out = (c)=>{ v.set(cx(c), 0.5, cz(c)).project(cm); return Math.abs(v.x)>1.06 || Math.abs(v.y)>1.06 || v.z>1; };
+    const tc = MKT_T.map(([x,z])=>ci(x,z)), b0 = bfs(tc[0], frNC), starts = [];
+    for(let k=0;k<b0.n && starts.length<fans.length;k++){ const c = b0.list[k]; if(inMkt(cx(c),cz(c)) || !out(c)) continue;
+      if(starts.some(o=>Math.hypot(cx(o)-cx(c), cz(o)-cz(c))<1.6)) continue; starts.push(c); }
+    fans.forEach((d,i)=>{ const s = starts[i]; if(s===undefined) return;
+      if(d.pair){ d.pair.paired = false; d.pair = null; } ds.forEach(o=>{ if(o.pair===d){ o.pair = null; o.state = 'wait'; o.wait = 0.5; } }); d.paired = false;
+      const b = bfs(s, frNC), g = tc[i%tc.length]; if(b.dist[g]<0) return;
+      d.x = cx(s); d.z = cz(s); d.mktHome = {x:cx(s), z:cz(s)}; d.flee = 0; d.barkT = 0; d.leave = false; d.sp = 0;
+      d.path = pathTo(b, g, frNC); d.yaw = d.path.length ? Math.atan2(d.path[0].x-d.x, d.path[0].z-d.z) : d.yaw;
+      d.state = 'go'; d.mkt = 'in'; d.g.position.x = d.x; d.g.position.z = d.z; });
+  }
+  dogApi.market = (on, cam, tg)=>{
+    if(on){ if(MKT.on) return; MKT.on = true; MKT.t = 0.6; MKT.cam = cam; MKT.tg = tg; initAudio(); return; }
+    if(!MKT.on) return; MKT.on = false; MKT.t = -1;
+    ds.forEach(d=>{ if(d.mkt==='in' || d.mkt==='cat') mktOut(d); });
+  };
+  dogApi.mktState = ()=>({on:MKT.on, t:MKT.t, dogs:ds.filter(d=>d.catFan).map(d=>({x:+d.x.toFixed(2), z:+d.z.toFixed(2), st:d.state, mkt:d.mkt||null, catT:d.catT||0}))});
   /* Dog-eye tour: pick a random dog, drop it near a spot, walk it to the spot, then let it look at the feature (camera is driven from outside) */
   dogApi.tourAcquire = ()=>{
     if(!ready) return null;
@@ -2191,7 +2226,7 @@ let dogApi = null, mouseNav = null, peopleNav = null;
     const b = bfs(me), r = rnd(); let cell = -1, poi = false;
     const others = ds.filter(o=>o!==d && o.state!=='init' && !o.pair && !o.paired && b.dist[startCell(o)]>=0);
     if(rnd()<0.2 && others.length){ const o = others[Math.floor(rnd()*others.length)]; d.pair = o; o.paired = true; d.pt = 10+rnd()*8; d.state = 'pair'; d.replan = 0; d.path = []; return; }
-    if(d.catFan && d.catCd<=0 && rnd()<0.5){ for(let k=0;k<12 && cell<0;k++){ const c = ci(-26.4+rnd()*3.5, 5.0+MKT_DZ+rnd()*1.2); if(c>=0 && b.dist[c]>=0) cell = c; } } /* 羅威那、薩摩耶偶爾逛進市集，走到粄攤前（兩張圓桌中間的走道），經過棚頂上的貓 */
+    /* 教師 2026-12-03：羅威那、薩摩耶不再自己逛進市集；只有學生點進「市場」景點時才進來（見 dogApi.market） */
     if(cell>=0){}
     else if(r<0.15 && riverC.length){ cell = pickFrom(riverC,b,6); poi = true; }
     else if(r<0.30 && paddyC.length){ cell = pickFrom(paddyC,b,6); poi = true; }
@@ -2260,27 +2295,27 @@ let dogApi = null, mouseNav = null, peopleNav = null;
         const push = Math.min(0.5, (m-dd)/2), ux = (dx-dz*0.35)/dd, uz = (dz+dx*0.35)/dd;
         const ax = a.x-ux*push, az = a.z-uz*push, bx = b.x+ux*push, bz = b.z+uz*push;
         if(baseFree(ax,az)){ a.x = ax; a.z = az; } if(baseFree(bx,bz)){ b.x = bx; b.z = bz; } } }
+    if(MKT.on && MKT.t>0){ MKT.t -= dt; if(MKT.t<=0) mktStart(); }
     for(const d of ds){ if(d.state==='init') continue;
-      mktOpen = !!d.catFan; fr = G.mode==='idle' ? (d.catFan ? frNC : frN) : (d.catFan ? frAC : frA); /* 只有羅威那、薩摩耶能進市集廣場（教師 2026-11-18） */
+      mktOpen = !!d.catFan; fr = G.mode==='idle' ? (d.catFan && d.mkt ? frNC : frN) : (d.catFan ? frAC : frA); /* 只有羅威那、薩摩耶能進市集廣場（教師 2026-11-18） */
       d.gt -= dt;
       if(d.shy && G.mode==='idle'){ if(d.fleeCd>0) d.fleeCd -= dt; if(dogApi.ptr && d.fleeCd<=0 && Math.hypot(dogApi.ptr.x-d.x, dogApi.ptr.z-d.z)<4.2) flee(d, dogApi.ptr.x, dogApi.ptr.z); }
-      /* 羅威那、薩摩耶經過帳篷上的貓附近：停下來看牠 2 秒 → 叫三聲 → 3 秒後離開（教師 2026-11-18） */
-      if(d.catFan){ if(d.catCd>0) d.catCd -= dt;
-        if(d.catCd<=0 && G.mode==='idle' && !d.tour && d.barkT<=0 && !d.flee && (d.state==='go'||d.state==='wait') && Math.hypot(marketCat.x-d.x, marketCat.z-d.z)<4.5){
-          if(d.pair){ d.pair.paired = false; d.pair = null; } d.state = 'cat'; d.catT = 0; d.cbf = [false,false,false]; d.path = []; marketCat.watcher = d; } }
+      if(d.mkt && G.mode!=='idle'){ d.mkt = null; if(marketCat.watcher===d) marketCat.watcher = null; }
       if(d.barkT>0){ d.barkT -= dt; const e = 1.7-d.barkT;
         const ty = Math.atan2(camera.position.x-d.x, camera.position.z-d.z), df = ((ty-d.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; d.yaw += Math.max(-9*dt,Math.min(9*dt,df));
         d.sp = Math.max(0, d.sp-8*dt);
         for(let k=0;k<2;k++){ if(e>=0.3+k*0.55 && !d.bf[k]){ d.bf[k] = true; dogBark(d.pitch, d.bk[k]); } } }
       else if(d.state==='cat'){ d.catT += dt; d.sp = Math.max(0, d.sp-6*dt);
         const ty = Math.atan2(marketCat.x-d.x, marketCat.z-d.z), df = ((ty-d.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; d.yaw += Math.max(-3*dt, Math.min(3*dt, df));
-        for(let k=0;k<3;k++){ if(d.catT>=2+k*0.5 && !d.cbf[k]){ d.cbf[k] = true; initAudio(); dogBark(d.pitch, (k*2+ds.indexOf(d))%4); } }
-        if(d.catT>=6.4 || G.mode!=='idle'){ d.state = 'wait'; d.wait = 0; d.catCd = 45+rnd()*20; if(marketCat.watcher===d) marketCat.watcher = null; } }
+        for(let k=0;k<3;k++){ if(d.catT>=MCB+k*0.5 && !d.cbf[k]){ d.cbf[k] = true; initAudio(); dogBark(d.pitch, (k*2+ds.indexOf(d))%4); } } /* 只有市集秀會進到這裡：抬頭叫三聲 */
+        if(d.catT>=MCB+1.9) mktOut(d); }
       else if(d.state==='wait'){ d.wait -= dt; d.sp = Math.max(0, d.sp-6*dt); if(d.wait<=0){ if(d.waitPoi===undefined) d.waitPoi = false; decide(d); } }
       else if(d.state==='go'){
         if(d.flee>0){ d.flee -= dt; d.run = true; d.gt = 1.5; } else if(d.gt<=0){ d.run = !d.run; d.gt = 2+rnd()*4.5; }
-        const wp = d.path[0]; if(!wp){ if(d.leave && d.leaveGoal){ d.x = d.leaveGoal.x; d.z = d.leaveGoal.z; } d.leave = false; d.state = 'wait'; d.wait = d.poi ? 4+rnd()*5 : 1.5+rnd()*4; d.mood = rnd()<0.6 ? 1 : 2; }
-        else { const last = d.path.length===1, dist = steer(d, wp.x, wp.z, d.flee>0?6.6:(d.run?4.2:1.35)*(d.shy?0.5:1), dt, last); /* 法鬥平常走得慢（一半速度），被靠近才加速到 6.6，差異才看得出來 */ if(dist<(last?0.35:0.6)) d.path.shift(); }
+        const wp = d.path[0]; if(!wp && d.mkt==='in'){ d.mkt = 'cat'; d.state = 'cat'; d.catT = 0; d.cbf = [false,false,false]; marketCat.watcher = d; }
+        else if(!wp && d.mkt==='out'){ d.mkt = null; d.state = 'wait'; d.wait = 1.5+rnd()*3; }
+        else if(!wp){ if(d.leave && d.leaveGoal){ d.x = d.leaveGoal.x; d.z = d.leaveGoal.z; } d.leave = false; d.state = 'wait'; d.wait = d.poi ? 4+rnd()*5 : 1.5+rnd()*4; d.mood = rnd()<0.6 ? 1 : 2; }
+        else { const last = d.path.length===1, dist = steer(d, wp.x, wp.z, d.mkt==='in'?4.4:d.flee>0?6.6:(d.run?4.2:1.35)*(d.shy?0.5:1), dt, last); /* 法鬥平常走得慢（一半速度），被靠近才加速到 6.6，差異才看得出來 */ if(dist<(last?0.35:0.6)) d.path.shift(); }
       } else if(d.state==='gather'){
         const sd = Math.hypot(d.slot.x-d.x, d.slot.z-d.z); d.gT = (d.gT||0)+dt;
         if(!d.arr){
@@ -2333,7 +2368,7 @@ let dogApi = null, mouseNav = null, peopleNav = null;
       if(u.hasTail) u.tail.rotation.y = Math.sin(t*(moving?9:5)+d.ph)*0.45;
       const e2 = d.barkT>0 ? 1.7-d.barkT : -1, pul = e2<0 ? 0 : Math.max(bumpD(e2,0.3,0.34), bumpD(e2,0.85,0.34));
       if(d.barkT>0){ u.head.rotation.x = 0.05-0.45*pul; u.head.rotation.y = 0; if(u.hasTail) u.tail.rotation.y = Math.sin(t*14)*0.6; d.g.position.y += 0.06*pul; }
-      let pc = 0; if(d.state==='cat'){ const c = d.catT; pc = Math.max(bumpD(c,2,0.34), bumpD(c,2.5,0.34), bumpD(c,3,0.34)); u.head.rotation.y = 0; u.head.rotation.x = -0.35-0.3*pc; d.g.position.y += 0.05*pc; if(u.hasTail) u.tail.rotation.y = Math.sin(t*12)*0.5; }
+      let pc = 0; if(d.state==='cat'){ const c = d.catT; pc = Math.max(bumpD(c,MCB,0.34), bumpD(c,MCB+0.5,0.34), bumpD(c,MCB+1,0.34)); u.head.rotation.y = 0; u.head.rotation.x = -0.35-0.3*pc; d.g.position.y += 0.05*pc; if(u.hasTail) u.tail.rotation.y = Math.sin(t*12)*0.5; }
       if(pc>pul){ d.bub.visible = pc>0.05; if(pc>0.05){ d.bub.position.set(d.x+Math.sin(d.yaw)*0.4, 1.45+d.gy, d.z+Math.cos(d.yaw)*0.4); const sc = 0.7+0.8*pc; d.bub.scale.set(1.2*sc, 0.75*sc, 1); } } else {
         d.bub.visible = pul>0.05;
         if(pul>0.05){ d.bub.position.set(d.x+Math.sin(d.yaw)*0.4, 1.45+d.gy, d.z+Math.cos(d.yaw)*0.4); const sc = 0.7+0.8*pul; d.bub.scale.set(1.2*sc, 0.75*sc, 1); }
@@ -4595,7 +4630,7 @@ const mnav = [0,1].map(()=>{ const g = new THREE.Group(); scene.add(g); const o 
 let spotNav = null;
 addEventListener('keydown', e=>{ if(spotNav && spotView && (e.key==='ArrowLeft'||e.key==='ArrowRight') && !/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')){ spotNav(e.key==='ArrowLeft' ? 1 : -1); e.preventDefault(); } });
 function spotLeave(){
-  if(!spotView) return; spotNav = null; mnav.forEach(o=>{ o.el.hidden = true; });
+  if(!spotView) return; if(dogApi && dogApi.market) dogApi.market(false); spotNav = null; mnav.forEach(o=>{ o.el.hidden = true; });
   pendingLimits = spotView.saved; spotView = null; stage.classList.remove('spotview');
   SPOTS.forEach(sp=>sp.el.classList.remove('on'));
   const c = $('#tourCap'); c.classList.remove('mini'); if(c.dataset.spot){ c.hidden = true; c.innerHTML = ''; delete c.dataset.spot; }
@@ -4608,6 +4643,7 @@ function spotGo(i, k0){
   $('#btnReset').setAttribute('aria-pressed','false');
   const saved = keep || {minD:controls.minDistance, maxD:controls.maxDistance, maxP:controls.maxPolarAngle, minP:controls.minPolarAngle};
   spotView = {i, saved}; pendingLimits = null;
+  if(dogApi && dogApi.market) dogApi.market(sp.n==='市場', sp.cam, sp.tg);
   controls.minDistance = 2.5; controls.maxDistance = 70; controls.maxPolarAngle = Math.PI/2-0.03; controls.minPolarAngle = 0.2;
   stage.classList.add('spotview'); SPOTS.forEach((o,j)=>o.el.classList.toggle('on', j===i));
   const c = $('#tourCap'); c.dataset.spot = '1'; c.hidden = false;
@@ -4644,7 +4680,7 @@ if(UNITS.some(u=>u.id===initial)) onSelect3D(initial);
 
 /* 動畫 */
 const clock = new THREE.Clock();
-renderer.setAnimationLoop(()=>{
+const frame = ()=>{
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   if(tween){
     tween.k = Math.min(1, tween.k + dt/0.9);
@@ -4676,6 +4712,16 @@ renderer.setAnimationLoop(()=>{
   controls.update();
   renderer.render(scene, camera);
   labelR.render(scene, camera);
-});
+};
+let pauseMsg = false, loopOn = false, pausedCtxs = [];
+function applyPause(){
+  const want = !(pauseMsg || document.hidden);
+  if(want===loopOn) return; loopOn = want;
+  if(want){ clock.getDelta(); renderer.setAnimationLoop(frame); pausedCtxs.forEach(c=>{ try{ c.resume(); }catch(_){} }); pausedCtxs = []; }
+  else { renderer.setAnimationLoop(null); AUDIO_CTXS.forEach(c=>{ if(c.state==='running'){ pausedCtxs.push(c); try{ c.suspend(); }catch(_){} } }); }
+}
+window.addEventListener('message', e=>{ const t = e.data && e.data.type; if(t==='sienpin:pause'){ pauseMsg = true; applyPause(); } else if(t==='sienpin:resume'){ pauseMsg = false; applyPause(); } });
+document.addEventListener('visibilitychange', applyPause);
+applyPause();
 }
 </script>
