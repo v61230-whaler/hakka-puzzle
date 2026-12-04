@@ -45,6 +45,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 .tag.bridge b{font-size:15px}
 .tag.cam{padding:5px 9px;font-size:20px;line-height:1;background:#7A6BC9}
 .tag.on{border-color:var(--persimmon);box-shadow:0 0 0 2px var(--persimmon)}
+.tag.trap{padding:3px 10px;gap:5px;background:#5B616B;color:#fff;border-color:#fff}.tag.trap .pin{font-size:11px;opacity:.9}
 .tag.spot{padding:3px 11px 3px 8px;gap:5px;background:#1B7F6B;color:#fff;border-color:#fff}
 .tag.spot::before{content:'';width:9px;height:9px;border-radius:50%;background:#fff;flex:none}
 .tag.spot b{font-size:13px;color:#fff}
@@ -333,6 +334,10 @@ const SFX = (()=>{ let ac = null, nb = null, wheelEnd = 0;
       for(let k=0, x=0; x<5.6; k++){ const sp = x<4.8 ? 0.17 : 0.17+(x-4.8)*0.35; burst(t+x,0.03,0.35,'bandpass',650+(k%2)*180,3,null,g); x += sp; } }); },   /* 水車加速：嘩啦水聲＋喀啦木頭聲 */
     whimper(){ go(t=>{ const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(650,t); o.frequency.exponentialRampToValueAtTime(1150,t+0.1); o.frequency.exponentialRampToValueAtTime(560,t+0.4);
       const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 22; lg.gain.value = 35; l.connect(lg); lg.connect(o.frequency); env(g,t,0.03,0.25,0.42); o.connect(g); g.connect(ac.destination); o.start(t); l.start(t); o.stop(t+0.45); l.stop(t+0.45); }); },   /* 法鬥：嗚嗯！ */
+    trapOpen(){ go(t=>{ burst(t,0.03,0.5,'bandpass',2600,5); burst(t+0.07,0.03,0.4,'bandpass',3400,6); tone('triangle',700,1250,t+0.02,0.18,0.06); }); },   /* 捕獸夾張開：喀、喀＋彈簧聲 */
+    trapSnap(){ go(t=>{ burst(t,0.04,0.9,'highpass',3000,0.8); tone('square',1900,500,t,0.05,0.18); tone('sine',220,55,t+0.01,0.16,0.5); burst(t+0.05,0.12,0.2,'bandpass',4200,8); }); },   /* 捕獸夾合上：啪！ */
+    tick(){ go(t=>tone('square',1500,1500,t,0.035,0.07)); },   /* 倒數最後 3 秒：滴 */
+    hiss(){ go(t=>{ burst(t,0.75,0.32,'bandpass',3800,0.9,2600); const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(95,t); o.frequency.linearRampToValueAtTime(80,t+0.7); f.type = 'lowpass'; f.frequency.value = 420; env(g,t,0.05,0.22,0.75); o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+0.8); }); },   /* 石虎：哈——低吼 */
     squeak(){ go(t=>{ for(let i=0;i<3;i++){ const ti = t+i*0.09; tone('sine',5200,7400,ti,0.045,0.16); tone('triangle',7400,4800,ti+0.045,0.03,0.08); } }); },              /* 老鼠：吱吱（教師：要尖一點） */
     clack(){ go(t=>{ for(let i=0;i<3;i++) burst(t+i*0.09,0.025,0.5,'bandpass',3200,5); }); },              /* 毛蟹：喀喀 */
     bell(){ go(t=>{ [[1,0.22,4],[2.0,0.08,2.5],[2.76,0.07,2],[5.4,0.03,1.2]].forEach(([m,pk,d])=>{ const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 196*m; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(pk,t+0.008); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+0.05); }); burst(t,0.05,0.15,'bandpass',1500,1); }); },   /* 太和宮：噹～ */
@@ -4097,6 +4102,130 @@ renderer.domElement.addEventListener('pointermove', e=>{
     if(G.st==='back'){ if(walk(w,dt,tm)){ if(G.bt!==undefined) w.t = G.bt; w.grab = null; w.g.rotation.z = 0; } return; } };
   const bwp = new THREE.Vector3();
   pondTick.push((dt)=>{ if(bubT>0 && bubW){ bubT -= dt; bub.visible = true; bubW.g.getWorldPosition(bwp); bub.position.set(bwp.x, bwp.y+1.45, bwp.z); bub.material.opacity = Math.min(1, bubT*3); } else bub.visible = false; });
+}
+/* 捕獸夾（教師 2026-12-04）：稻田前緣三個捕獸夾，名牌「捕獸夾」（教師 2026-12-05：查客語認證詞彙沒有，沿用捕獸夾；不標拼音）。
+   點一下 → 夾子張開，上方倒數 11／17／23 秒（隨機）；最後約 3 秒一隻老鼠或石虎（各一半）從稻田走過來，倒數到 0 踩進去、夾子合上。
+   老鼠：拚命扭、尾巴亂甩、吱吱叫，頭上冒「！」；石虎：趴低、耳朵往後貼、發抖、低吼哈氣，頭上出現紅色「禁止」標示。
+   再點一下 → 夾子打開放走：老鼠左彎右拐鑽回稻田；石虎先回頭看一眼、一跛一跛走幾步，再跑向後山。動物離開後夾子自己闔回，可以再玩。倒數中再點不理會。 */
+{
+  const el = renderer.domElement, rc = new THREE.Raycaster(), pt = new THREE.Vector2();
+  const steel = mat(0x8E949E), steelD = mat(0x5B616B), rust = mat(0xA0623A);
+  const canvasTex = (w,h,draw)=>{ const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const api = {c, x, t, draw:(...a)=>{ x.clearRect(0,0,w,h); draw(x,...a); t.needsUpdate = true; }}; return api; };
+  const sprite = (tex, s)=>{ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthTest:false, depthWrite:false})); sp.renderOrder = 12; sp.scale.setScalar(s); sp.visible = false; scene.add(sp); return sp; };
+  /* 「禁止」標示：和點石虎時的同一張圖（紅圈斜線加貓掌印） */
+  const banTex = canvasTex(256,256,x=>{ x.fillStyle = 'rgba(255,255,255,0.94)'; x.beginPath(); x.arc(128,128,112,0,Math.PI*2); x.fill();
+    x.fillStyle = '#5A4030'; x.beginPath(); x.ellipse(128,150,36,30,0,0,Math.PI*2); x.fill();
+    for(const [px,py,rx,ry] of [[84,100,13,18],[112,82,13,19],[144,82,13,19],[172,100,13,18]]){ x.beginPath(); x.ellipse(px,py,rx,ry,0,0,Math.PI*2); x.fill(); }
+    x.strokeStyle = '#E53935'; x.lineWidth = 24; x.lineCap = 'round'; x.beginPath(); x.arc(128,128,112,0,Math.PI*2); x.stroke(); x.beginPath(); x.moveTo(52,52); x.lineTo(204,204); x.stroke(); }); banTex.draw();
+  const bangTex = canvasTex(256,256,x=>{ x.fillStyle = '#FFD54A'; x.strokeStyle = '#E65100'; x.lineWidth = 12; x.beginPath(); x.arc(128,118,98,0,Math.PI*2); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(100,205); x.lineTo(128,250); x.lineTo(150,205); x.fill();
+    x.fillStyle = '#C62828'; x.font = '900 150px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!',128,122); }); bangTex.draw();
+  const R = 0.46; /* 夾口半徑 */
+  function makeTrap(){
+    const g = new THREE.Group();
+    g.add(S(new THREE.BoxGeometry(1.25,0.05,0.12),0,0.03,0,1,1,1,steelD));                    /* 底座橫桿 */
+    g.add(S(new THREE.BoxGeometry(0.3,0.04,0.3),0,0.06,0,1,1,1,steel));                        /* 踏板 */
+    g.add(S(new THREE.CylinderGeometry(0.035,0.035,0.06,8),0.05,0.09,0.04,1,1,1,rust));
+    for(const sx of [-1,1]){ /* 兩側彈簧片 */
+      const sp = S(new THREE.TorusGeometry(0.13,0.025,5,12),sx*0.78,0.07,0,1,1,0.55,steelD); sp.rotation.x = Math.PI/2; g.add(sp);
+      g.add(S(new THREE.BoxGeometry(0.22,0.03,0.05),sx*0.6,0.06,0,1,1,1,steelD)); }
+    /* 鍊子與木樁 */
+    for(let i=0;i<4;i++){ const l = S(new THREE.TorusGeometry(0.05,0.014,4,8),0.93+i*0.08,0.04,0.06+i*0.05,1,1,1,steelD); l.rotation.set(Math.PI/2,0,i%2?0.6:-0.6); g.add(l); }
+    g.add(S(new THREE.CylinderGeometry(0.05,0.03,0.32,6),1.25,0.14,0.27,1,1,1,mat(0x7A5532)));
+    /* 兩片半圓夾口（繞 x 軸轉：0 = 立起合攏，±π/2 = 平放張開），內側有鋸齒 */
+    const jaws = [1,-1].map(sd=>{ const pv = new THREE.Group(); pv.position.y = 0.06; g.add(pv);
+      const arc = new THREE.Mesh(new THREE.TorusGeometry(R,0.035,5,18,Math.PI), steel); pv.add(arc);
+      for(let k=1;k<8;k++){ const a = k*Math.PI/8, tooth = new THREE.Mesh(new THREE.ConeGeometry(0.028,0.09,4), steel);
+        tooth.position.set(Math.cos(a)*(R-0.05), Math.sin(a)*(R-0.05), sd*0.012); tooth.rotation.z = a+Math.PI/2; pv.add(tooth); }
+      return {pv, sd}; });
+    const hit = new THREE.Mesh(new THREE.SphereGeometry(0.95,8,6), new THREE.MeshBasicMaterial({visible:false})); hit.position.y = 0.3; g.add(hit);
+    return {g, jaws, hit};
+  }
+  const TZ = -17.6, TY = 0.13, SECS = [11,17,23];
+  const TS = 1.5; /* 夾子放大，全景才看得清楚 */
+  const traps = [-15, 15, 27.5].map(x=>{ const t = makeTrap(); t.g.position.set(x, TY, TZ); t.g.scale.setScalar(TS); scene.add(t.g);   /* 位置避開單元名牌與「田脣」牌 */
+    t.num = canvasTex(256,256,(x,n,red)=>{ x.fillStyle = 'rgba(255,255,255,0.95)'; x.strokeStyle = red ? '#E53935' : '#F08A24'; x.lineWidth = 16; x.beginPath(); x.arc(128,128,104,0,Math.PI*2); x.fill(); x.stroke();
+      x.fillStyle = red ? '#E53935' : '#4A3426'; x.font = '900 130px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n),128,136); });
+    t.numSp = sprite(t.num.t, 2.4); t.numSp.position.set(x, 3.4, TZ);
+    t.lbl = makeLabel('<b>捕獸夾</b>', 'tag trap', 0.05, t.g, ()=>press(t)); t.g.children[t.g.children.length-1].position.z = 1.4;   /* 名牌放在夾子前下方，才不會蓋住夾子與動物 */
+    Object.assign(t, {x, st:'idle', open:0, openTo:0, T:0, left:0, kind:null, an:null, shown:-1}); return t; });
+  /* 動物 */
+  function spawn(t){
+    const cat = t.kind==='cat', g = cat ? makeWildCat(1.5) : makeMouse(); if(!cat) g.scale.setScalar(1.6); scene.add(g);
+    const sx = t.x + (Math.random()-0.5)*3, sz = TZ - 5.2; /* 從稻田深處（中間走道附近）走出來 */
+    const ears = cat ? g.children.filter(m=>m.geometry && m.geometry.type==='ConeGeometry') : [];
+    /* 踩進夾子時前腳要剛好在踏板上：石虎前腳在身體中心前 0.2×縮放，老鼠約 0.25 */
+    const fz = cat ? 0.2*1.5 : 0.25*1.6;
+    t.an = {g, cat, ears, x:sx, z:sz, ex:t.x, ez:TZ-fz, yaw:0, ph:0, sp:0, mode:'come', mt:0, sign:sprite(cat ? banTex.t : bangTex.t, cat ? 1.2 : 1.0)};
+  }
+  const face = (a, dx, dz)=>{ a.yaw = Math.atan2(dx, dz); };
+  function press(t){
+    if(t.st==='idle'){ t.st = 'armed'; t.openTo = 1; t.T = SECS[Math.floor(Math.random()*3)]; t.left = t.T; t.kind = Math.random()<0.5 ? 'mouse' : 'cat'; t.shown = -1; t.numSp.visible = true; SFX.trapOpen(); return; }
+    if(t.st==='caught'){ t.st = 'release'; t.openTo = 1; SFX.trapOpen(); const a = t.an; a.mode = a.cat ? 'look' : 'flee'; a.mt = 0; a.sign.visible = false; a.zig = 0; return; }
+    /* 倒數中、放走中再點：不理會 */
+  }
+  const pick = e=>{ const r = el.getBoundingClientRect(); pt.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); rc.setFromCamera(pt, camera);
+    const objs = []; for(const t of traps){ objs.push(t.hit); if(t.an && t.st==='caught') objs.push(t.an.g); }
+    const h = rc.intersectObjects(objs, true)[0]; if(!h) return null;
+    const blk = rc.intersectObjects(solids, true)[0]; if(blk && blk.distance < h.distance-0.05) return null;
+    let o = h.object; return traps.find(t=>{ let p = o; while(p){ if(p===t.g || (t.an && p===t.an.g)) return true; p = p.parent; } return false; }); };
+  /* 點在夾子上時，捕獸夾先接手（capture），不讓附近可以抓的稻草人、麻雀、小人搶走這一下 */
+  let dn = null;
+  /* 掛在 window 的捕獲階段：比畫布上其他「抓東西」的處理更早執行 */
+  window.addEventListener('pointerdown', e=>{ dn = null; if(e.target!==el) return; const t = pick(e); if(!t) return; dn = {x:e.clientX, y:e.clientY, t}; e.stopImmediatePropagation(); }, true);
+  window.addEventListener('pointerup', e=>{ if(!dn) return; const d = dn; dn = null; e.stopImmediatePropagation(); if(Math.hypot(e.clientX-d.x, e.clientY-d.y)<=6) press(d.t); }, true);
+  el.addEventListener('pointermove', e=>{ if(e.buttons) return; if(pick(e)) el.style.cursor = 'pointer'; });
+  pondTick.push((dt, tm)=>{
+    for(const t of traps){
+      /* 夾口開合：打開慢一點（0.25 秒），合上很快（0.06 秒） */
+      const sp = t.openTo > t.open ? 4 : 16; t.open += Math.max(-sp*dt, Math.min(sp*dt, t.openTo - t.open));
+      for(const j of t.jaws){ const a = t.st==='caught' ? 0.22 : 0; j.pv.rotation.x = j.sd*(t.open*1.48 + (1-t.open)*a); }
+      if(t.st==='armed'){
+        t.left -= dt; const n = Math.max(0, Math.ceil(t.left)), red = t.left<=3;
+        if(n!==t.shown){ t.shown = n; t.num.draw(n, red); if(n>0 && n<=3) SFX.tick(); }
+        t.numSp.scale.setScalar(2.4*(red ? 1+0.12*Math.max(0, Math.sin((t.left%1)*Math.PI)) : 1));
+        if(!t.an && t.left <= 3.2) spawn(t);
+        if(t.left <= 0){ t.st = 'caught'; t.openTo = 0; t.open = Math.min(t.open, 0.15); t.numSp.visible = false; SFX.trapSnap(); const a = t.an; a.mode = 'caught'; a.mt = 0; a.x = a.ex; a.z = a.ez; a.yaw = 0; a.sign.visible = true; a.sndT = 0.35; }
+      }
+      const a = t.an; if(!a) continue; a.mt += dt; const g = a.g;
+      let y = 0.14, rz = 0, ry = 0, sy = 1, bob = 0;
+      if(a.mode==='come'){ /* 慢慢走到夾子，倒數到 0 剛好走到 */
+        const dx = a.ex-a.x, dz = a.ez-a.z, d = Math.hypot(dx,dz), v = d / Math.max(0.15, t.left);
+        if(d>0.01){ const s = Math.min(d, v*dt); a.x += dx/d*s; a.z += dz/d*s; face(a, dx, dz); }
+        a.sp = v; a.ph += v*dt*(a.cat ? 1.6 : 3); bob = Math.abs(Math.sin(a.ph))*(a.cat ? 0.05 : 0.1);
+        if(a.cat && d<1.6){ ry = Math.sin(tm*3)*0.25; } /* 石虎快到時左右聞一聞 */
+      } else if(a.mode==='caught'){
+        if(a.cat){ sy = 0.82; y = 0.08; a.x = a.ex + Math.sin(tm*47)*0.025; rz = Math.sin(tm*39)*0.04; ry = Math.sin(tm*1.7)*0.35;   /* 趴低、發抖、轉頭 */
+          for(const e of a.ears) e.rotation.x = -1.0;
+          g.userData.tail.rotation.z = Math.sin(tm*14)*0.5;
+          a.sndT -= dt; if(a.sndT<=0){ a.sndT = 2.6+Math.random()*1.2; SFX.hiss(); } }
+        else { rz = Math.sin(tm*26)*0.45; ry = Math.sin(tm*9)*0.5; bob = Math.abs(Math.sin(tm*13))*0.06; /* 拚命扭 */
+          const tl = g.children.find(m=>m.geometry && m.geometry.type==='CylinderGeometry'); if(tl) tl.rotation.y = Math.sin(tm*30)*0.8;
+          a.sndT -= dt; if(a.sndT<=0){ a.sndT = 1.1+Math.random()*0.6; SFX.squeak(); } }
+      } else if(a.mode==='look'){ /* 石虎回頭看一眼 */
+        for(const e of a.ears) e.rotation.x = -0.4*Math.max(0,1-a.mt*2);
+        /* 0–0.5 秒轉身背對鏡頭；0.6–1.4 秒回頭望向鏡頭一眼；再轉回去 */
+        const turn = Math.min(1, a.mt/0.5), back = a.mt<0.6 ? 0 : a.mt<0.85 ? (a.mt-0.6)/0.25 : a.mt<1.4 ? 1 : Math.max(0, 1-(a.mt-1.4)/0.25);
+        a.yaw = Math.PI*(1-Math.pow(1-turn,2)); ry = -1.1*Math.sin(back*Math.PI/2);
+        if(a.mt>1.7){ a.mode = 'limp'; a.mt = 0; }
+      } else if(a.mode==='limp'){ /* 一跛一跛往後山走 */
+        a.yaw = Math.PI; const v = 0.9; a.z -= v*dt; a.ph += dt*6; bob = Math.max(0, Math.sin(a.ph))*0.09; rz = Math.sin(a.ph)*0.12;
+        if(a.mt>1.8){ a.mode = 'run'; a.mt = 0; }
+      } else if(a.mode==='run' || a.mode==='flee'){
+        const v = a.cat ? 6.5 : 6; a.zig += dt; let dx = 0;
+        if(!a.cat) dx = Math.sin(a.zig*7)*0.9; /* 老鼠左彎右拐 */
+        a.x += dx*v*dt; a.z -= v*dt; face(a, dx, -1); a.ph += v*dt*(a.cat ? 1.2 : 3); bob = Math.abs(Math.sin(a.ph))*(a.cat ? 0.07 : 0.1);
+        if(a.z < (a.cat ? -33 : -27)){ scene.remove(g); scene.remove(a.sign); t.an = null; }
+      }
+      if(t.an){
+        g.position.set(a.x, y+bob, a.z); g.rotation.set(0, a.yaw+ry, rz); g.scale.y = g.scale.x*sy;
+        if(a.cat && a.mode!=='caught'){ g.userData.legs.forEach(l=>{ l.m.rotation.x = Math.sin(a.ph*2+l.ph)*(a.mode==='look' ? 0 : 0.8); }); g.userData.tail.rotation.z = Math.sin(tm*5)*0.25; }
+        if(a.sign.visible) a.sign.position.set(a.x, (a.cat ? 2.5 : 1.6) + Math.sin(tm*5)*0.06, a.z);
+      }
+      if(t.st==='release' && !t.an){ t.openTo = 0; t.st = 'idle'; t.kind = null; }
+      if(t.st==='release' && t.an && (a.mode==='run' || a.mode==='flee') && a.mt>0.6) t.openTo = 0; /* 動物走開後夾子自己闔回 */
+    }
+  });
 }
 /* 點狗：回頭汪汪叫兩聲；點石虎：跳出「禁止」標示（紅圈斜線加貓掌印），石虎不能抓 */
 {
