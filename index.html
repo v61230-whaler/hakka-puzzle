@@ -3243,9 +3243,11 @@ const hub = placeIsland(HUB, p=>{
     for(const m of parts){ const wp = m.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv); wp.x += dx; wp.z += dz; wp.applyMatrix4(hub.matrixWorld); m.position.copy(m.parent.worldToLocal(wp)); }
     hub.updateMatrixWorld(true); } }
 /* 名牌高度（教師 2026-11-13：名牌往下，貼到屋頂邊緣，以不蓋到北邊的農作區為準；原為 5.0／4.4／+2.8） */
-const LBL_HUB = 5.2, LBL_Y = {u1:0.4, u2:1.6, u3:1.6, u4:1.6, u5:2.7, u6:0.3, u7:2.7}; /* 同一排的相鄰名牌高度錯開，才不會互相蓋住 */
+const LBL_HUB = 5.2, LBL_Y = {u1:1.9,   /* 教師 2026-12-05：一的名牌再升高，和地塊的距離比照三號（原 0.4） */
+  u2:1.6, u3:1.6, u4:1.6, u5:2.7, u6:0.3, u7:2.7}; /* 同一排的相鄰名牌高度錯開，才不會互相蓋住 */
 labelEls.hub = makeLabel('<b>仙平先生个教室</b>', 'tag hub', hub.userData.top + LBL_HUB, hub, ()=>select('hub'));
 var hubLink = makeLabel('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg>', 'linkbtn', hub.userData.top + LBL_HUB, hub, ()=>{ if(linksOn) $('#btnReset').click(); else $('#btnLinks').click(); });
+hub.children.filter(o=>o.isCSS2DObject && (o.element===labelEls.hub || o.element===hubLink)).forEach(o=>{ o.position.x += 2.4; o.position.z += 0.8; });   /* 教師 2026-12-05：教室名牌往右下移，不和二號名牌重疊 */
 hubLink.setAttribute('aria-pressed','false'); hubLink.setAttribute('aria-label','關聯線'); hubLink.title = '關聯線：看各單元之間的關聯（再按一次取消）'; hubLink.hidden = true;
 function hubLinkSync(){ try{ if(!hubLink) return; hubLink.hidden = !(selected==='hub' || linksOn); hubLink.setAttribute('aria-pressed', String(linksOn)); }catch(_){} }   /* 只有進到教室地塊（或關聯線開著）才看得到 */
 for(const u of UNITS){
@@ -3260,7 +3262,7 @@ for(const u of UNITS){
   /* 教師 2026-12-02：五的名牌擋住書，移到書的左邊 */
   /* 教師 2026-12-02：一的名牌原本壓在地球儀的泡泡上，移到左前方空地 */
   if(u.id==='u1'){ const lb = g.children.find(o=>o.isCSS2DObject && o.element===labelEls[u.id]); if(lb) lb.position.set(-2.4, lb.position.y, 2.0); }
-  if(u.id==='u5'){ const lb = g.children.find(o=>o.isCSS2DObject && o.element===labelEls[u.id]); if(lb) lb.position.set(-1.9, lb.position.y - 0.5, -2.4); }
+  if(u.id==='u5'){ const lb = g.children.find(o=>o.isCSS2DObject && o.element===labelEls[u.id]); if(lb) lb.position.set(-0.3, lb.position.y - 0.25, -2.4); }   /* 教師 2026-12-05：五的名牌往右上移，和四號同高、不重疊（原 -1.9, -0.5） */
 }
 
 /* 課文賞析地塊（教師 2026-12-01：拿掉建築物、繞圈旗子與走讀招牌，保留四組無地台的課文意象當主角；
