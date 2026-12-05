@@ -4143,20 +4143,20 @@ renderer.domElement.addEventListener('pointermove', e=>{
   }
   const TZ = -17.6, TY = 0.13, SECS = [11,17,23];
   const TS = 1.5; /* 夾子放大，全景才看得清楚 */
-  const traps = [-15, 15, 27.5].map(x=>{ const t = makeTrap(); t.g.position.set(x, TY, TZ); t.g.scale.setScalar(TS); scene.add(t.g);   /* 位置避開單元名牌與「田脣」牌 */
+  const traps = [[-23, TZ], [15, -22.4], [27.5, TZ]].map(([x,z])=>{ const t = makeTrap(); t.g.position.set(x, TY, z); t.g.scale.setScalar(TS); scene.add(t.g);   /* 位置避開單元名牌與「田脣」牌；教師 2026-12-05：左邊那個往左（靠山）移到 x=-23（再左在 1280 寬螢幕的全景會被切掉），中間那個上移到兩排田中間的田埂路（z=-22.4） */
     t.num = canvasTex(256,256,(x,n,red)=>{ x.fillStyle = 'rgba(255,255,255,0.95)'; x.strokeStyle = red ? '#E53935' : '#F08A24'; x.lineWidth = 16; x.beginPath(); x.arc(128,128,104,0,Math.PI*2); x.fill(); x.stroke();
       x.fillStyle = red ? '#E53935' : '#4A3426'; x.font = '900 130px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n),128,136); });
-    t.numSp = sprite(t.num.t, 2.4); t.numSp.position.set(x, 3.4, TZ);
+    t.numSp = sprite(t.num.t, 2.4); t.numSp.position.set(x, 3.4, z);
     t.lbl = makeLabel('<b>捕獸夾</b>', 'tag trap', 0.05, t.g, ()=>press(t)); t.g.children[t.g.children.length-1].position.z = 1.4;   /* 名牌放在夾子前下方，才不會蓋住夾子與動物 */
-    Object.assign(t, {x, st:'idle', open:0, openTo:0, T:0, left:0, kind:null, an:null, shown:-1}); return t; });
+    Object.assign(t, {x, z, st:'idle', open:0, openTo:0, T:0, left:0, kind:null, an:null, shown:-1}); return t; });
   /* 動物 */
   function spawn(t){
     const cat = t.kind==='cat', g = cat ? makeWildCat(1.5) : makeMouse(); if(!cat) g.scale.setScalar(1.6); scene.add(g);
-    const sx = t.x + (Math.random()-0.5)*3, sz = TZ - 5.2; /* 從稻田深處（中間走道附近）走出來 */
+    const sx = t.x + (Math.random()-0.5)*3, sz = t.z - 5.2; /* 從稻田深處（中間走道附近）走出來 */
     const ears = cat ? g.children.filter(m=>m.geometry && m.geometry.type==='ConeGeometry') : [];
     /* 踩進夾子時前腳要剛好在踏板上：石虎前腳在身體中心前 0.2×縮放，老鼠約 0.25 */
     const fz = cat ? 0.2*1.5 : 0.25*1.6;
-    t.an = {g, cat, ears, x:sx, z:sz, ex:t.x, ez:TZ-fz, yaw:0, ph:0, sp:0, mode:'come', mt:0, sign:sprite(cat ? banTex.t : bangTex.t, cat ? 1.2 : 1.0)};
+    t.an = {g, cat, ears, x:sx, z:sz, ex:t.x, ez:t.z-fz, yaw:0, ph:0, sp:0, mode:'come', mt:0, sign:sprite(cat ? banTex.t : bangTex.t, cat ? 1.2 : 1.0)};
   }
   const face = (a, dx, dz)=>{ a.yaw = Math.atan2(dx, dz); };
   function press(t){
