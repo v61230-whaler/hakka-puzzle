@@ -3247,7 +3247,7 @@ const LBL_HUB = 5.2, LBL_Y = {u1:1.9,   /* 教師 2026-12-05：一的名牌再�
   u2:1.6, u3:1.6, u4:1.6, u5:2.7, u6:0.3, u7:2.7}; /* 同一排的相鄰名牌高度錯開，才不會互相蓋住 */
 labelEls.hub = makeLabel('<b>仙平先生个教室</b>', 'tag hub', hub.userData.top + LBL_HUB, hub, ()=>select('hub'));
 var hubLink = makeLabel('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg>', 'linkbtn', hub.userData.top + LBL_HUB, hub, ()=>{ if(linksOn) $('#btnReset').click(); else $('#btnLinks').click(); });
-hub.children.filter(o=>o.isCSS2DObject && (o.element===labelEls.hub || o.element===hubLink)).forEach(o=>{ o.position.x += 2.4; o.position.z += 0.8; });   /* 教師 2026-12-05：教室名牌往右下移，不和二號名牌重疊 */
+hub.children.filter(o=>o.isCSS2DObject && (o.element===labelEls.hub || o.element===hubLink)).forEach(o=>{ o.position.x -= 0.6; o.position.z += 1.8; o.position.y -= 1.0; });   /* 教師 2026-12-05：教室名牌往下移、壓在教室屋頂上，不和二號名牌重疊 */
 hubLink.setAttribute('aria-pressed','false'); hubLink.setAttribute('aria-label','關聯線'); hubLink.title = '關聯線：看各單元之間的關聯（再按一次取消）'; hubLink.hidden = true;
 function hubLinkSync(){ try{ if(!hubLink) return; hubLink.hidden = !(selected==='hub' || linksOn); hubLink.setAttribute('aria-pressed', String(linksOn)); }catch(_){} }   /* 只有進到教室地塊（或關聯線開著）才看得到 */
 for(const u of UNITS){
