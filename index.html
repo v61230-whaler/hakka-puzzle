@@ -3283,14 +3283,14 @@ let highlightLessonSign = () => {};
   };
 
   /* 1. 西南角（前左）：曬柿餅乾架 ＋ 柿子樹（點選 → L1 盡好食个柿餅；右側保持 x <= -0.9 留出中央寬闊車道） */
-  { const rack = new THREE.Group(); rack.position.set(-2.25, 0, 1.55); rack.rotation.y = 0.28; rack.scale.setScalar(1.42); stage.add(rack);
+  { const rack = new THREE.Group(); rack.position.set(-2.55, 0, -0.1);   /* 教師 2026-12-05：柿餅架與柿子樹一同往上（往後）移，原 (-2.25, 1.55) */ rack.rotation.y = 0.28; rack.scale.setScalar(1.42); stage.add(rack);
     add(rack, new THREE.BoxGeometry(1.7,0.08,1.08), mat(C.wood), 0, 0.5, 0);
     for(const [sx,sz] of [[-.74,-.44],[.74,-.44],[-.74,.44],[.74,.44]]) add(rack, new THREE.CylinderGeometry(0.05,0.05,0.5,5), mat(C.wood), sx, 0.25, sz);
     for(let i=0;i<4;i++) for(let j=0;j<3;j++){
       add(rack, new THREE.CylinderGeometry(0.16,0.17,0.09,8), mat(C.persimmon), -0.58+i*0.39, 0.58, -0.33+j*0.33);
       add(rack, new THREE.CylinderGeometry(0.055,0.055,0.025,5), mat(C.tea), -0.58+i*0.39, 0.64, -0.33+j*0.33); }
     tagLesson(rack, 'L1'); }
-  { const pt = new THREE.Group(); pt.position.set(-3.35, 0, 0.05); pt.scale.setScalar(1.25); stage.add(pt);
+  { const pt = new THREE.Group(); pt.position.set(-2.45, 0, -1.95);   /* 教師 2026-12-05：柿子樹往上移到原海螺館的位置，原 (-3.35, 0.05) */ pt.scale.setScalar(1.25); stage.add(pt);
     add(pt, new THREE.CylinderGeometry(0.12,0.18,1.15,6), mat(C.wood), 0, 0.57, 0);
     add(pt, new THREE.IcosahedronGeometry(0.78,1), mat(0x5EB85A), 0, 1.48, 0);
     add(pt, new THREE.IcosahedronGeometry(0.54,1), mat(0x76CC6A), 0.45, 1.32, 0.22);
@@ -3332,13 +3332,13 @@ let highlightLessonSign = () => {};
     tagLesson(cat, 'L4'); }
 
   /* 3. 西北角（後左）：永安海螺館與小漁船（無地台、建築地標比例；點選 → L8 海洋客家文化） */
-  { const sea = new THREE.Group(); sea.position.set(-2.35, 0, -1.65); sea.rotation.y = 0.22; stage.add(sea);
+  { const sea = new THREE.Group(); sea.position.set(-0.05, 0, -0.3);   /* 教師 2026-12-05：海螺館移到地塊正中間（含小船，主體在中心），原 (-2.35, -1.65) */ sea.rotation.y = 0.22; stage.add(sea);
     const sh = new THREE.Group(); sh.position.set(0, 0, -0.1); sh.scale.setScalar(1.65); sea.add(sh);
     add(sh, new THREE.CylinderGeometry(0.68, 0.78, 0.32, 12), mat(0xE8EEF2), 0, 0.16, 0);
     const arch1 = add(sh, new THREE.CylinderGeometry(0.84, 0.92, 0.16, 14, 1, false, 0, Math.PI*1.38), mat(C.white), 0, 0.42, 0); arch1.rotation.z = 0.22;
     const arch2 = add(sh, new THREE.CylinderGeometry(0.58, 0.68, 0.15, 14, 1, false, 0, Math.PI*1.48), mat(0xF5F8FA), -0.05, 0.64, -0.02); arch2.rotation.z = 0.28;
     add(sh, new THREE.SphereGeometry(0.34, 12, 7, 0, Math.PI*2, 0, Math.PI*0.6), mat(C.white), -0.09, 0.78, -0.04);
-    const boat = new THREE.Group(); boat.position.set(0.95, 0, 1.05); boat.rotation.y = 0.45; boat.scale.setScalar(1.15); sea.add(boat);
+    const boat = new THREE.Group(); boat.position.set(-1.25, 0, 1.55); boat.rotation.y = 0.45;   /* 教師 2026-12-05 海螺館移中間後，小船移到左前方空地（原 0.95, 1.05，會擠到共餐圓桌） */ boat.scale.setScalar(1.15); sea.add(boat);
     add(boat, new THREE.BoxGeometry(0.64, 0.16, 0.3), mat(C.wood), 0, 0.08, 0);
     add(boat, new THREE.CylinderGeometry(0.024, 0.024, 0.66, 5), mat(C.white), 0, 0.41, 0);
     const sail = add(boat, new THREE.ConeGeometry(0.26, 0.5, 3), mat(C.indigo), 0.09, 0.48, 0); sail.rotation.y = Math.PI/2;
