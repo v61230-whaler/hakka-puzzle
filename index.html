@@ -302,9 +302,6 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
   </aside>
 </div>
 
-<script type="importmap">
-{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}
-</script>
 <script type="module">
 /* 教師 2026-12-03：暫停機制——記下每個 AudioContext，收到 sienpin:pause 或分頁切到背景時停動畫、讓聲音全部暫停；sienpin:resume 或切回來時恢復 */
 const AUDIO_CTXS = [];
@@ -591,22 +588,43 @@ const initial = (location.hash||'').slice(1);
 if(UNITS.some(u=>u.id===initial)) renderUnit(initial); else if(initial==='guide') setTab('guide'); else renderUnits();
 
 /* ---------- 3D ---------- */
+/* 教師 2026-12-05：改用相對路徑載入本機 Three.js（拿掉 importmap 門檻），讓 iPadOS 15～16.3 的學校舊 iPad 也能正常開啟 3D 課程島；遇短暫斷線自動重試一次 */
 let THREE, OrbitControls, CSS2DRenderer, CSS2DObject;
+async function loadThreeModules(){
+  THREE = await import('./vendor/three/three.module.js');
+  ({OrbitControls} = await import('./vendor/three/addons/controls/OrbitControls.js'));
+  ({CSS2DRenderer, CSS2DObject} = await import('./vendor/three/addons/renderers/CSS2DRenderer.js'));
+}
 try{
-  THREE = await import('three');
-  ({OrbitControls} = await import('three/addons/controls/OrbitControls.js'));
-  ({CSS2DRenderer, CSS2DObject} = await import('three/addons/renderers/CSS2DRenderer.js'));
+  await loadThreeModules();
+}catch(_firstErr){
+  await new Promise(r => setTimeout(r, 600));
+  try{
+    await loadThreeModules();
+  }catch(err){
+    $('#stage').insertAdjacentHTML('beforeend','<div class="fallback" style="flex-direction:column;gap:12px"><div>3D 地圖暫時載入失敗，請用右側清單瀏覽課程。</div><button type="button" onclick="location.reload()" style="padding:8px 16px;border-radius:999px;border:1px solid #3F7FE0;background:#3F7FE0;color:#fff;font:inherit;font-weight:700;cursor:pointer">🔄 重新載入 3D 地圖</button></div>');
+    $('#hint').hidden = true;
+    throw err;
+  }
+}
+try{
+  start();
 }catch(err){
-  $('#stage').insertAdjacentHTML('beforeend','<div class="fallback">3D 地圖載入不了，請用右側清單瀏覽課程。</div>');
+  $('#stage').insertAdjacentHTML('beforeend','<div class="fallback" style="flex-direction:column;gap:12px"><div>這台平板的 3D 畫面無法啟動（可改用右側清單瀏覽所有單元）。</div><button type="button" onclick="location.reload()" style="padding:8px 16px;border-radius:999px;border:1px solid #3F7FE0;background:#3F7FE0;color:#fff;font:inherit;font-weight:700;cursor:pointer">🔄 再試一次</button></div>');
   $('#hint').hidden = true;
   throw err;
 }
-start();
 
 function start(){
 const stage = $('#stage');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const renderer = new THREE.WebGLRenderer({antialias:true});
+let renderer;
+try{
+  renderer = new THREE.WebGLRenderer({antialias:true});
+}catch(_glErr){
+  /* 舊款低記憶體 iPad 降階重試（關反鋸齒、省電模式） */
+  renderer = new THREE.WebGLRenderer({antialias:false, powerPreference:'low-power'});
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -4853,4 +4871,32 @@ window.addEventListener('message', e=>{ const t = e.data && e.data.type; if(t===
 document.addEventListener('visibilitychange', applyPause);
 applyPause();
 }
+</script>
+<script>
+/* 教師 2026-12-05：僅於嵌入「仙平先生个教室」新版網站時（帶 ?embed=sienpin 或收到母站 sienpin: 訊息），攔截原 Google Sites 連結改由母站同視窗切換；獨立開啟或嵌在原 Google Sites 時維持原連結不影響 */
+(function () {
+  if (window.parent === window) return;
+  let inSienpinHost = new URLSearchParams(location.search).get('embed') === 'sienpin';
+  const LEGACY_PREFIX = 'https://sites.google.com/view/sienpin/';
+  document.addEventListener('click', function (e) {
+    if (!inSienpinHost) return;
+    const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    if (a.href.startsWith(LEGACY_PREFIX)) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.parent.postMessage({ type: 'sienpin:navigate', url: a.href }, '*');
+    }
+  }, true);
+
+  window.addEventListener('message', function (e) {
+    const t = e.data && e.data.type;
+    if (typeof t === 'string' && t.startsWith('sienpin:')) {
+      inSienpinHost = true;
+      if (t === 'sienpin:theme') {
+        document.documentElement.dataset.theme = e.data.theme === 'dark' ? 'dark' : 'light';
+      }
+    }
+  });
+})();
 </script>
