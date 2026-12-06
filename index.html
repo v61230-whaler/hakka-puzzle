@@ -84,17 +84,15 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 .tools .dial .dar:hover{opacity:1;background:rgba(255,255,255,.18)}
 .dial .dgo span{display:inline-block;transition:transform .18s,opacity .18s}
 .dial.spin-l .dgo span{transform:translateX(-10px);opacity:0}.dial.spin-r .dgo span{transform:translateX(10px);opacity:0}
-/* 景點滾輪（教師 2026-12-06 定案）：做成和「帶看轉盤」同一系列的一顆膠囊：左＝房子（回到全景）、中＝景點名就地上下滾動（滑鼠滾輪／手指上下滑）、右＝▾ 換下一個；
+/* 景點滾輪（教師 2026-12-06 定案）：和「帶看轉盤」同一系列的一顆膠囊：左＝房子（回到全景）、右＝景點名就地上下滾動（滑鼠滾輪／手指上下滑）；滾動時下面隱約出現兩個半透明待選項，頭尾相接成一圈；
    不另外跳出方框。滾到中間的就是選中的，按中間飛過去 */
 .rgrp{display:inline-flex;align-items:stretch;background:#2F6FD6;border:2px solid #fff;border-radius:999px;box-shadow:0 3px 0 rgba(20,30,50,.28)}
 .rgrp:has(#btnReset[aria-pressed="true"]){box-shadow:0 0 0 2px #fff,0 0 0 5px #2F6FD6}
 .tools .rgrp button{background:transparent;border:0;box-shadow:none;border-radius:999px;padding:8px 9px}
 .tools .rgrp button:hover{background:rgba(255,255,255,.18);filter:none}
-.tools .rgrp #btnReset,.tools .rgrp #btnSpots{width:34px;padding:0;justify-content:center} /* 左右兩鍵同寬，對稱 */
-.tools .rgrp #btnSpots{font-size:13px;opacity:.85}
-.tools .rgrp #btnSpots:hover{opacity:1}
-.tools .rgrp .sgo{position:relative;width:64px;padding:0;overflow:hidden;touch-action:none;cursor:ns-resize}
-.sit{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px/1 var(--f-body);white-space:nowrap;will-change:transform,opacity;pointer-events:none}
+.tools .rgrp #btnReset{width:36px;padding:0 0 0 3px;justify-content:center}
+.tools .rgrp .sgo{position:relative;width:72px;padding:0 4px 0 0;overflow:visible;clip-path:inset(0 -6px -90px -6px);touch-action:none;cursor:ns-resize;z-index:2}
+.sit{position:absolute;left:2px;right:6px;top:0;bottom:0;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px/1 var(--f-body);white-space:nowrap;will-change:transform,opacity;pointer-events:none}
 
 .tools button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .tools button[hidden]{display:none}
@@ -247,7 +245,7 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
   <div id="stage" aria-label="課程拼圖 3D 地圖：中間是教室主地塊，周圍六個單元地塊；完整內容請用右側清單">
     <div class="tools">
       <button id="btnLinks" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="3" r="2"/><circle cx="13" cy="13" r="2"/><path d="M5 7.2L11 4M5 8.8L11 12"/></svg>關聯線</button>
-      <span class="rgrp" id="rgrp" role="group" aria-label="回到全景與景點"><button id="btnReset" type="button" aria-pressed="true" aria-label="回到全景" title="回到全景"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 13.5h13M3 13.5V7.2L8 2.8l5 4.4v6.3"/></svg></button><button class="sgo" id="spotGo" type="button" title="上下滾動換景點，按一下前往"></button><button id="btnSpots" type="button" aria-label="下一個景點" title="下一個景點">▾</button></span>
+      <span class="rgrp" id="rgrp" role="group" aria-label="回到全景與景點"><button id="btnReset" type="button" aria-pressed="true" aria-label="回到全景" title="回到全景"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 13.5h13M3 13.5V7.2L8 2.8l5 4.4v6.3"/></svg></button><button class="sgo" id="spotGo" type="button" title="上下滾動換景點，按一下前往"></button></span>
       <button id="btnTour" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M10.6 5.4L9 9 5.4 10.6 7 7z"/></svg>探險隊</button>
       <button id="btnDog" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="3.6" cy="6.4" r="1.5"/><circle class="f" cx="6.8" cy="3.8" r="1.5"/><circle class="f" cx="10.4" cy="3.8" r="1.5"/><circle class="f" cx="13.2" cy="6.4" r="1.5"/><path class="f" d="M4.6 12.2c0-2.3 1.7-3.8 3.4-3.8s3.4 1.5 3.4 3.8c0 1.7-1.5 1.9-3.4 1.9s-3.4-.2-3.4-1.9z"/></svg>狗狗視角</button>
       <button id="btnEagle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="8" cy="4.3" r="1.5"/><path class="f" d="M0.3 7.4L3 5.6L5.6 6.5L8 5.6L10.4 6.5L13 5.6L15.7 7.4L13.8 7.7L14.5 8.9L12.2 8.6L12.4 9.8L10.1 9.2L9.2 11.2L10.6 13.6L8 12.6L5.4 13.6L6.8 11.2L5.9 9.2L3.6 9.8L3.8 8.6L1.5 8.9L2.2 7.7Z"/></svg>鷂婆視角</button>
@@ -4986,30 +4984,32 @@ $('#btnLinks').addEventListener('click', ()=>{
 });
 $('#btnReset').addEventListener('click', ()=>{ setMode('panorama'); setTab('units'); onSelect3D(null); });
 /* 景點滾輪（教師 2026-12-06 定案）：景點名在中間那格就地上下滾動，不跳出方框；▾ 換下一個；按中間前往 */
-(()=>{ const box = $('#spotGo'), nx = $('#btnSpots'), N = SPOTS.length, H = 35;
+(()=>{ const box = $('#spotGo'), grp = $('#rgrp'), N = SPOTS.length, H = 35;
+  let rollT = 0; const rolling = ()=>{ grp.classList.add('rolling'); clearTimeout(rollT); rollT = setTimeout(()=>{ grp.classList.remove('rolling'); draw(); }, 1100); };
   let p = 0, tgt = 0, raf = 0;
   const its = SPOTS.map(sp=>{ const e = document.createElement('span'); e.className = 'sit'; e.textContent = sp.n; box.appendChild(e); return e; });
   const md = x=>((x%N)+N)%N, cur = ()=>md(Math.round(tgt));
-  const draw = ()=>{ its.forEach((e,j)=>{ let d = md(j-p); if(d>N/2) d -= N; const ad = Math.abs(d);
-      if(ad>=1){ e.style.opacity = 0; return; }
-      e.style.transform = `translateY(${(d*H*0.8).toFixed(2)}px) scaleY(${(1-0.35*ad).toFixed(3)})`; e.style.opacity = (1-ad).toFixed(3); });
+  /* d＝離中間幾格：d<0 往上滾出去（被按鈕上緣切掉）；0＝選中；0<d≤2 是下面的待選項，只在滾動時半透明出現 */
+  const draw = ()=>{ const roll = grp.classList.contains('rolling'); its.forEach((e,j)=>{ let d = md(j-p); if(d>N/2) d -= N; const ad = Math.abs(d);
+      let op = d<0 ? 1+2.5*d : d<=1 ? 1-0.45*d : 0.55-0.25*(d-1); if(d>0.5 && !roll) op = 0; if(d<-1 || d>2.3) op = 0;
+      e.style.opacity = Math.max(0,op).toFixed(3); e.style.transform = `translateY(${(d<0 ? d*H*0.5 : d*H).toFixed(2)}px)`;   /* 往上滾出去的在膠囊裡淡掉，不會冒出按鈕上緣 */
+      e.style.background = `rgba(47,111,214,${(Math.min(1,Math.max(0,d)*2)*0.85).toFixed(3)})`; });
     box.setAttribute('aria-label', '前往景點：'+SPOTS[cur()].n); };
   const loop = ()=>{ const dlt = tgt-p; if(Math.abs(dlt)<0.002){ p = tgt; draw(); raf = 0; return; } p += dlt*0.22; draw(); raf = requestAnimationFrame(loop); };
   const anim = ()=>{ if(!raf) raf = requestAnimationFrame(loop); };
   const stepTo = t=>{ tgt = t; anim(); };
   const go = ()=>spotGo(cur());
-  nx.addEventListener('click', e=>{ e.stopPropagation(); stepTo(Math.round(tgt)+1); });
   let wT = 0;
   box.addEventListener('wheel', e=>{ e.preventDefault(); e.stopPropagation(); const dy = e.deltaMode===1 ? e.deltaY*16 : e.deltaY;
-    tgt += Math.max(-0.6, Math.min(0.6, dy/110)); anim(); clearTimeout(wT); wT = setTimeout(()=>stepTo(Math.round(tgt)), 150); }, {passive:false});
+    rolling(); tgt += Math.max(-0.6, Math.min(0.6, dy/110)); anim(); clearTimeout(wT); wT = setTimeout(()=>stepTo(Math.round(tgt)), 150); }, {passive:false});
   let drag = null;
   box.addEventListener('pointerdown', e=>{ drag = {y0:e.clientY, p0:tgt, moved:false}; box.setPointerCapture(e.pointerId); });
   box.addEventListener('pointermove', e=>{ if(!drag) return; const dy = e.clientY-drag.y0; if(Math.abs(dy)>5) drag.moved = true;
-    if(drag.moved){ p = tgt = drag.p0 - dy/H; draw(); } });
+    if(drag.moved){ rolling(); p = tgt = drag.p0 - dy/H; draw(); } });
   box.addEventListener('pointerup', e=>{ if(!drag) return; const d0 = drag; drag = null; if(d0.moved){ stepTo(Math.round(p)); d0.cancelClick = true; box.dataset.dragged = '1'; } });
   box.addEventListener('pointercancel', ()=>{ if(drag){ drag = null; stepTo(Math.round(p)); } });
   box.addEventListener('click', e=>{ e.stopPropagation(); if(box.dataset.dragged){ delete box.dataset.dragged; return; } go(); });
-  box.addEventListener('keydown', e=>{ if(e.key==='ArrowDown'){ stepTo(Math.round(tgt)+1); e.preventDefault(); e.stopPropagation(); } else if(e.key==='ArrowUp'){ stepTo(Math.round(tgt)-1); e.preventDefault(); e.stopPropagation(); } });
+  box.addEventListener('keydown', e=>{ if(e.key==='ArrowDown'){ rolling(); stepTo(Math.round(tgt)+1); e.preventDefault(); e.stopPropagation(); } else if(e.key==='ArrowUp'){ rolling(); stepTo(Math.round(tgt)-1); e.preventDefault(); e.stopPropagation(); } });
   window.spotWheelSync = i=>{ if(Math.round(tgt)===i) return; p = tgt = i; draw(); };   /* 點地圖上的名牌時，中間也跟著換成那個景點 */
   draw();
 })();
