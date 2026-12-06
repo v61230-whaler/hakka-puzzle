@@ -78,17 +78,16 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 .dial.on{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--c)}
 .tools .dial button{background:transparent;border:0;box-shadow:none;border-radius:999px;padding:8px 6px}
 .tools .dial .dgo{min-width:92px;justify-content:center;padding:8px 6px}
-#dialLab{display:inline-flex;align-items:center;gap:7px;line-height:1} /* 教師 2026-11-28：圖示與字置中對齊、有間隔 */
-#dialLab svg{display:block}
 .tools .dial .dar{font-size:11px;padding:8px 9px;opacity:.85}
 .tools .dial .dar:hover{opacity:1;background:rgba(255,255,255,.18)}
-.dial .dgo span{display:inline-block;transition:transform .18s,opacity .18s}
-.dial.spin-l .dgo span{transform:translateX(-10px);opacity:0}.dial.spin-r .dgo span{transform:translateX(10px);opacity:0}
+.tools .dial .dgo.sgo{position:relative;height:31px;width:118px;min-width:0;padding:0;overflow:visible;clip-path:inset(0 -6px -90px -6px);touch-action:none;cursor:ns-resize;z-index:2} /* 教師 2026-12-06：帶看也改成旋鈕（同景點） */
+.dial .sit{left:3px;right:3px;gap:7px}
+.dial .sit svg{display:block}
 /* 景點滾輪（教師 2026-12-06 定案）：和「帶看轉盤」同一系列的一顆膠囊：左＝房子（回到全景）、右＝景點名就地上下滾動（滑鼠滾輪／手指上下滑）；滾動時下面隱約出現兩個半透明待選項，頭尾相接成一圈；
    不另外跳出方框。滾到中間的就是選中的，按中間飛過去 */
 .rgrp{display:inline-flex;align-items:stretch;background:#2F6FD6;border:2px solid #fff;border-radius:999px;box-shadow:0 3px 0 rgba(20,30,50,.28)}
 .rgrp:has(#btnReset[aria-pressed="true"]){box-shadow:0 0 0 2px #fff,0 0 0 5px #2F6FD6}
-.tools .rgrp button{background:transparent;border:0;box-shadow:none;border-radius:999px;padding:8px 9px}
+.tools .rgrp button{background:transparent;border:0;box-shadow:none;border-radius:999px;padding:8px 9px;height:31px}
 .tools .rgrp button:hover{background:rgba(255,255,255,.18);filter:none}
 .tools .rgrp #btnReset{width:36px;padding:0 0 0 3px;justify-content:center}
 .tools .rgrp .sgo{position:relative;width:72px;padding:0 4px 0 0;overflow:visible;clip-path:inset(0 -6px -90px -6px);touch-action:none;cursor:ns-resize;z-index:2}
@@ -249,11 +248,7 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
       <button id="btnTour" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M10.6 5.4L9 9 5.4 10.6 7 7z"/></svg>探險隊</button>
       <button id="btnDog" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="3.6" cy="6.4" r="1.5"/><circle class="f" cx="6.8" cy="3.8" r="1.5"/><circle class="f" cx="10.4" cy="3.8" r="1.5"/><circle class="f" cx="13.2" cy="6.4" r="1.5"/><path class="f" d="M4.6 12.2c0-2.3 1.7-3.8 3.4-3.8s3.4 1.5 3.4 3.8c0 1.7-1.5 1.9-3.4 1.9s-3.4-.2-3.4-1.9z"/></svg>狗狗視角</button>
       <button id="btnEagle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="8" cy="4.3" r="1.5"/><path class="f" d="M0.3 7.4L3 5.6L5.6 6.5L8 5.6L10.4 6.5L13 5.6L15.7 7.4L13.8 7.7L14.5 8.9L12.2 8.6L12.4 9.8L10.1 9.2L9.2 11.2L10.6 13.6L8 12.6L5.4 13.6L6.8 11.2L5.9 9.2L3.6 9.8L3.8 8.6L1.5 8.9L2.2 7.7Z"/></svg>鷂婆視角</button>
-      <div class="dial" id="dial" role="group" aria-label="帶看：選一種再按中間開始">
-        <button class="dar" id="dialL" type="button" aria-label="上一種">◀</button>
-        <button class="dgo" id="dialGo" type="button" aria-pressed="false"><span id="dialLab"></span></button>
-        <button class="dar" id="dialR" type="button" aria-label="下一種">▶</button>
-      </div>
+      <div class="dial" id="dial" role="group" aria-label="帶看：在字上滾動選一種，按一下開始"><button class="dgo sgo" id="dialGo" type="button" aria-pressed="false"></button></div>
     </div>
     <div class="dogcam" id="dogCam" hidden>狗狗視角</div>
     <div class="dogfade" id="dogFade"></div>
@@ -4877,18 +4872,18 @@ $('#btnEagle').addEventListener('click', ()=>{ if(eagle){ eagleStop(); setMode('
 /* 帶看轉盤：三種帶看收成一顆；◀ ▶ 或在上面滾滑鼠滾輪切換，按中間開始或停止 */
 var DIAL = [{id:'btnTour', n:'探險隊', c:'#C4521D'}, {id:'btnDog', n:'狗狗視角', c:'#1F8A5B'}, {id:'btnEagle', n:'鷂婆視角', c:'#8A5A2B'}];
 var dialI = 1; try{ const v = +localStorage.getItem('puzzleDial'); if(v>=0 && v<DIAL.length) dialI = v; }catch(_){}
+const hexRgb = h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)).join(',');
+let dialRo = null;
 function dialSync(){ if(!DIAL) return; const it = DIAL[dialI], b = document.getElementById(it.id), dl = $('#dial'); if(!dl) return;
-  $('#dialLab').innerHTML = b.querySelector('svg') ? b.querySelector('svg').outerHTML + it.n : it.n; dl.style.setProperty('--c', it.c);
+  dl.style.setProperty('--c', it.c); if(dialRo) dialRo.set(dialI);
   const anyOn = DIAL.some(q=>document.getElementById(q.id).getAttribute('aria-pressed')==='true'), on = b.getAttribute('aria-pressed')==='true';
-  dl.classList.toggle('on', anyOn); $('#dialGo').setAttribute('aria-pressed', String(on)); $('#dialGo').title = on ? '再按一次停止' : '按一下開始'; }
-function dialMove(k){ const dl = $('#dial'); dl.classList.add(k<0?'spin-l':'spin-r');
-  setTimeout(()=>{ dialI = (dialI+k+DIAL.length)%DIAL.length; try{ localStorage.setItem('puzzleDial', dialI); }catch(_){} dl.classList.remove('spin-l','spin-r'); dialSync(); }, 140); }
-$('#dialL').addEventListener('click', ()=>dialMove(-1)); $('#dialR').addEventListener('click', ()=>dialMove(1));
-$('#dialGo').addEventListener('click', ()=>{ const it = DIAL[dialI], b = document.getElementById(it.id);
-  const cur = DIAL.find(q=>document.getElementById(q.id).getAttribute('aria-pressed')==='true');
-  if(cur && cur!==it) document.getElementById(cur.id).click();   /* 先停掉正在跑的另一種 */
-  b.click(); dialSync(); });
-{ let wt = 0; $('#dial').addEventListener('wheel', e=>{ e.preventDefault(); const now = performance.now(); if(now-wt<220) return; wt = now; dialMove(e.deltaY>0||e.deltaX>0 ? 1 : -1); }, {passive:false}); }
+  dl.classList.toggle('on', anyOn); $('#dialGo').setAttribute('aria-pressed', String(on)); $('#dialGo').title = on ? '再按一次停止' : '上下滾動換一種，按一下開始'; $('#dialGo').setAttribute('aria-label', it.n); }
+dialRo = makeRoller($('#dialGo'), $('#dial'), DIAL.map(it=>{ const sv = document.getElementById(it.id).querySelector('svg'); return {html:(sv ? sv.outerHTML : '')+escH(it.n), rgb:hexRgb(it.c)}; }),
+  {start:dialI, onPick:i=>{ dialI = i; try{ localStorage.setItem('puzzleDial', dialI); }catch(_){} dialSync(); },
+   onGo:i=>{ const it = DIAL[i], b = document.getElementById(it.id);
+     const cur = DIAL.find(q=>document.getElementById(q.id).getAttribute('aria-pressed')==='true');
+     if(cur && cur!==it) document.getElementById(cur.id).click();   /* 先停掉正在跑的另一種 */
+     b.click(); dialSync(); }});
 dialSync();
 
 /* 「回到全景」和「關聯線」二選一：全景沒有線，關聯線才有線；預設是全景 */
@@ -4983,36 +4978,40 @@ $('#btnLinks').addEventListener('click', ()=>{
   if(selected && selected!=='hub') onSelect3D(selected); else flyTo(LINKVIEW.pos.clone(), LINKVIEW.target.clone());
 });
 $('#btnReset').addEventListener('click', ()=>{ setMode('panorama'); setTab('units'); onSelect3D(null); });
-/* 景點滾輪（教師 2026-12-06 定案）：景點名在中間那格就地上下滾動，不跳出方框；▾ 換下一個；按中間前往 */
-(()=>{ const box = $('#spotGo'), grp = $('#rgrp'), N = SPOTS.length, H = 35;
-  let rollT = 0; const rolling = ()=>{ grp.classList.add('rolling'); clearTimeout(rollT); rollT = setTimeout(()=>{ grp.classList.remove('rolling'); draw(); }, 1100); };
-  let p = 0, tgt = 0, raf = 0;
-  const its = SPOTS.map(sp=>{ const e = document.createElement('span'); e.className = 'sit'; e.textContent = sp.n; box.appendChild(e); return e; });
+/* 旋鈕（教師 2026-12-06 定案，景點與帶看共用）：字就地上下滾動（滑鼠滾輪／手指上下滑／鍵盤↑↓），不跳出方框；
+   滾動時下面隱約出現兩個半透明待選項，頭尾相接成一圈；滾到膠囊裡的就是選中的，按一下才執行 */
+function makeRoller(box, grp, items, opt){ const N = items.length, H = 35;
+  let p = opt.start||0, tgt = p, raf = 0, rollT = 0, last = -1;
+  const rolling = ()=>{ grp.classList.add('rolling'); clearTimeout(rollT); rollT = setTimeout(()=>{ grp.classList.remove('rolling'); draw(); }, 1100); };
+  const its = items.map(it=>{ const e = document.createElement('span'); e.className = 'sit'; e.innerHTML = it.html; box.appendChild(e); return e; });
   const md = x=>((x%N)+N)%N, cur = ()=>md(Math.round(tgt));
-  /* d＝離中間幾格：d<0 往上滾出去（被按鈕上緣切掉）；0＝選中；0<d≤2 是下面的待選項，只在滾動時半透明出現 */
-  const draw = ()=>{ const roll = grp.classList.contains('rolling'); its.forEach((e,j)=>{ let d = md(j-p); if(d>N/2) d -= N; const ad = Math.abs(d);
+  /* d＝離膠囊幾格：-1<d<0 往上滾出去（在膠囊裡淡掉）；0＝選中；0<d≤2 是下面的待選項，只在滾動時半透明出現 */
+  const draw = ()=>{ const roll = grp.classList.contains('rolling'); its.forEach((e,j)=>{ let d = md(j-p); if(d>N-0.6) d -= N;
       let op = d<0 ? 1+2.5*d : d<=1 ? 1-0.45*d : 0.55-0.25*(d-1); if(d>0.5 && !roll) op = 0; if(d<-1 || d>2.3) op = 0;
-      e.style.opacity = Math.max(0,op).toFixed(3); e.style.transform = `translateY(${(d<0 ? d*H*0.5 : d*H).toFixed(2)}px)`;   /* 往上滾出去的在膠囊裡淡掉，不會冒出按鈕上緣 */
-      e.style.background = `rgba(47,111,214,${(Math.min(1,Math.max(0,d)*2)*0.85).toFixed(3)})`; });
-    box.setAttribute('aria-label', '前往景點：'+SPOTS[cur()].n); };
+      e.style.opacity = Math.max(0,op).toFixed(3); e.style.transform = `translateY(${(d<0 ? d*H*0.5 : d*H).toFixed(2)}px)`;
+      e.style.background = `rgba(${items[j].rgb},${(Math.min(1,Math.max(0,d)*2)*0.85).toFixed(3)})`; });
+    const c = cur(); if(c!==last){ last = c; opt.onPick && opt.onPick(c); } };
   const loop = ()=>{ const dlt = tgt-p; if(Math.abs(dlt)<0.002){ p = tgt; draw(); raf = 0; return; } p += dlt*0.22; draw(); raf = requestAnimationFrame(loop); };
   const anim = ()=>{ if(!raf) raf = requestAnimationFrame(loop); };
   const stepTo = t=>{ tgt = t; anim(); };
-  const go = ()=>spotGo(cur());
   let wT = 0;
-  box.addEventListener('wheel', e=>{ e.preventDefault(); e.stopPropagation(); const dy = e.deltaMode===1 ? e.deltaY*16 : e.deltaY;
+  box.addEventListener('wheel', e=>{ e.preventDefault(); e.stopPropagation(); const dy = e.deltaMode===1 ? e.deltaY*16 : (e.deltaY || e.deltaX);
     rolling(); tgt += Math.max(-0.6, Math.min(0.6, dy/110)); anim(); clearTimeout(wT); wT = setTimeout(()=>stepTo(Math.round(tgt)), 150); }, {passive:false});
   let drag = null;
   box.addEventListener('pointerdown', e=>{ drag = {y0:e.clientY, p0:tgt, moved:false}; box.setPointerCapture(e.pointerId); });
   box.addEventListener('pointermove', e=>{ if(!drag) return; const dy = e.clientY-drag.y0; if(Math.abs(dy)>5) drag.moved = true;
     if(drag.moved){ rolling(); p = tgt = drag.p0 - dy/H; draw(); } });
-  box.addEventListener('pointerup', e=>{ if(!drag) return; const d0 = drag; drag = null; if(d0.moved){ stepTo(Math.round(p)); d0.cancelClick = true; box.dataset.dragged = '1'; } });
+  box.addEventListener('pointerup', ()=>{ if(!drag) return; const d0 = drag; drag = null; if(d0.moved){ stepTo(Math.round(p)); box.dataset.dragged = '1'; } });
   box.addEventListener('pointercancel', ()=>{ if(drag){ drag = null; stepTo(Math.round(p)); } });
-  box.addEventListener('click', e=>{ e.stopPropagation(); if(box.dataset.dragged){ delete box.dataset.dragged; return; } go(); });
-  box.addEventListener('keydown', e=>{ if(e.key==='ArrowDown'){ rolling(); stepTo(Math.round(tgt)+1); e.preventDefault(); e.stopPropagation(); } else if(e.key==='ArrowUp'){ rolling(); stepTo(Math.round(tgt)-1); e.preventDefault(); e.stopPropagation(); } });
-  window.spotWheelSync = i=>{ if(Math.round(tgt)===i) return; p = tgt = i; draw(); };   /* 點地圖上的名牌時，中間也跟著換成那個景點 */
+  box.addEventListener('click', e=>{ e.stopPropagation(); if(box.dataset.dragged){ delete box.dataset.dragged; return; } opt.onGo(cur()); });
+  box.addEventListener('keydown', e=>{ const k = e.key==='ArrowDown' ? 1 : e.key==='ArrowUp' ? -1 : 0; if(!k) return; rolling(); stepTo(Math.round(tgt)+k); e.preventDefault(); e.stopPropagation(); });
   draw();
-})();
+  return { set(i){ if(cur()===i) return; p = tgt = i; draw(); }, cur };
+}
+/* 景點旋鈕：左＝房子（回到全景）、右＝景點名 */
+{ const ro = makeRoller($('#spotGo'), $('#rgrp'), SPOTS.map(sp=>({html:escH(sp.n), rgb:'47,111,214'})),
+    {onPick:i=>$('#spotGo').setAttribute('aria-label', '前往景點：'+SPOTS[i].n), onGo:i=>spotGo(i)});
+  window.spotWheelSync = i=>ro.set(i); }   /* 點地圖上的名牌時，膠囊裡也跟著換成那個景點 */
 
 controls.addEventListener('start', ()=>{ if(eagle && eagle.phase!=='intro'){ eagleStop(); setMode('panorama'); setTab('units'); onSelect3D(null); } tween = null; $('#hint').hidden = true; if(tour){ tourStop(); setMode('panorama'); } if(dogTour){ dogTourStop(); setMode('panorama'); setTab('units'); onSelect3D(null); } });
 
