@@ -688,6 +688,8 @@ const hills = [], treeSpots = [], hillSpots = [];
 const solids = [];
 const solidD = rc=>{ const h = rc.intersectObjects(solids, true)[0]; return h ? h.distance : 1e9; };
 let bridgeFrame = null; /* 東安橋的座標軸，狗上橋用 */
+let roadPts = null;   /* 台三線路中心點（教師 2026-12-06：狗不能走到行車的路面，只能走路邊） */
+const onRoadLanes = (x,z)=>{ if(!roadPts || z<40) return false; for(let i=1;i<roadPts.length;i++){ const a = roadPts[i-1], b = roadPts[i], vx = b.x-a.x, vz = b.z-a.z, f = Math.max(0,Math.min(1,((x-a.x)*vx+(z-a.z)*vz)/(vx*vx+vz*vz))); if(Math.hypot(x-(a.x+vx*f), z-(a.z+vz*f))<1.95) return true; } return false; };
 const rnd = (seed => () => (seed = (seed*1664525 + 1013904223) >>> 0) / 4294967296)(20261024);
 function hillMat(hex){ const m = new THREE.MeshStandardMaterial({color:hex, flatShading:true, roughness:0.95}); hills.push({m, base:new THREE.Color(hex)}); return m; }
 const domeGeo = new THREE.SphereGeometry(1, 12, 7, 0, Math.PI*2, 0, Math.PI/2);
@@ -2013,6 +2015,7 @@ let dogApi = null, mouseNav = null, peopleNav = null;
     if(x<-50||x>76||z<-46.5||z>59.5) return false;
     if(!onBridge(x,z)){ const rz = riverZ(x); if(z>rz-5.4*RWK && z<rz+5.4*RWK) return false; }
     if(ell(x,z,-33,-5,7.4,6.4) || ell(x,z,68.5,10,14.0,11.6) || ell(x,z,23.5,3.4,2.2,3.0)) return false;
+    if(onRoadLanes(x,z)) return false;   /* 台三線行車的路面（路中心兩側 1.95 以內）狗不能走，只能走路邊（教師 2026-12-06） */
     if(x>-35.5&&x<-30.5&&z>-1&&z<riverZ(x)-5.4*RWK) return false;
     if(x>PIG.cx-PIG.hw-0.8&&x<PIG.cx+PIG.hw+0.8&&z>PIG.cz-PIG.hd-0.5&&z<PIG.cz+PIG.hd+0.8) return false; /* 豬圈 */
     if(x>-42.9&&x<42.9&&z>-30.4&&z<-14.8) return false;
@@ -2238,7 +2241,7 @@ let dogApi = null, mouseNav = null, peopleNav = null;
     G.mode = 'call'; G.t = 0; G.hold = 0; G.late = 0; fr = frA; SFX.beep2(); /* 集合期間地塊也能走 */
     ds.forEach((d,i)=>{ if(d.state==='init' || d.tour) return;
       if(d.pair){ d.pair.paired = false; d.pair = null; } d.paired = false; d.barkT = 0; d.flee = 0;
-      d.gat = true; d.arr = false; d.rush = false; d.gT = 0; d.slot = slotOf(i); d.path = []; d.replan = 0; d.state = 'gather'; d.run = true; d.mood = 0; }); }
+      d.gat = true; d.arr = false; d.rush = false; d.rpath = null; d.gT = 0; d.slot = slotOf(i); d.path = []; d.replan = 0; d.state = 'gather'; d.run = true; d.mood = 0; }); }
   function gatherEnd(quiet){
     G.mode = 'idle'; fr = frN; if(!quiet) SFX.whistle();   /* 教師 2026-12-06：到齊 3 秒後自動解散不放音效；集合中再點腳印提早解散才吹哨 */
     ds.forEach(d=>{ if(!d.gat) return; d.gat = false; d.arr = false; d.state = 'wait'; d.wait = 0.2+rnd()*1.6; d.path = []; d.paired = false; d.pair = null;
@@ -2314,7 +2317,9 @@ let dogApi = null, mouseNav = null, peopleNav = null;
         else { lotPaw.material.map = pawTex; lotPaw.material.opacity = 0.6+0.4*k; lotPaw.scale.setScalar(1+0.03*k); } }
       if(G.mode==='call'){ G.t += dt; const live = ds.filter(d=>d.gat), rest = live.filter(d=>!d.arr);
         /* 教師 2026-12-06：倒數第二隻到了以後，最後一隻要在 5 秒內跑到（不可瞬間出現）：依剩下距離算速度，直線跑過來，約 4.5 秒到 */
-        if(live.length>1 && rest.length===1){ G.late += dt; const L = rest[0]; if(!L.rush){ L.rush = true; L.path = []; L.rushV = Math.max(5.5, Math.hypot(L.slot.x-L.x, L.slot.z-L.z)/4.2); } }
+        if(live.length>1 && rest.length===1){ G.late += dt; const L = rest[0]; if(!L.rush){ L.rush = true; L.path = []; let pl = Math.hypot(L.slot.x-L.x, L.slot.z-L.z);
+          { const sc0 = startCell(L), gc = startCell(L.slot); if(sc0>=0 && gc>=0){ const b = bfs(sc0); if(b.dist[gc]>=0){ const rp = [{x:L.x, z:L.z}, ...withStart(L, sc0, pathTo(b,gc)), {x:L.slot.x, z:L.slot.z}]; pl = 0; for(let k=1;k<rp.length;k++) pl += Math.hypot(rp[k].x-rp[k-1].x, rp[k].z-rp[k-1].z); L.rpath = rp; L.rs = 0; } } }
+          L.rushV = Math.max(5.5, pl/4.3); } }   /* 沿著可走的路（過河走橋、不踩台三線路面）用固定速度跑，4.3 秒一定到 */
         if(live.every(d=>d.arr) || G.t>150){ G.mode = 'hold'; G.hold = 3; if(live.every(d=>d.arr)) SFX.ding(); } }
       else if(G.mode==='hold'){ G.hold -= dt; if(G.hold<=0) gatherEnd(true); } }
     /* 狗彼此不穿過身體（教師 2026-11-27）：太近的兩隻互相推開，稍微往側邊偏，迎面走來時才會錯身而過；推到不能走的地方就不推 */
@@ -2349,14 +2354,19 @@ let dogApi = null, mouseNav = null, peopleNav = null;
         const sd = Math.hypot(d.slot.x-d.x, d.slot.z-d.z); d.gT = (d.gT||0)+dt;
         if(!d.arr){
           if(sd<0.4) d.arr = true;
-          else if(d.gT>25 || d.rush){ /* 路走不通或太慢（或是最後一隻）：直接鑽過去（不管障礙）跑向位置 */
+          else if(d.rush && d.rpath){ d.rs += d.rushV*dt; let s = d.rs, k = 1; const rp = d.rpath;
+            while(k<rp.length){ const sl = Math.hypot(rp[k].x-rp[k-1].x, rp[k].z-rp[k-1].z); if(s<=sl){ const f = sl ? s/sl : 1; d.x = rp[k-1].x+(rp[k].x-rp[k-1].x)*f; d.z = rp[k-1].z+(rp[k].z-rp[k-1].z)*f;
+                const ty = Math.atan2(rp[k].x-rp[k-1].x, rp[k].z-rp[k-1].z), df = ((ty-d.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; d.yaw += Math.max(-12*dt,Math.min(12*dt,df)); break; } s -= sl; k++; }
+            d.sp = Math.min(d.rushV, 9); d.stuck = 0; d.path = [];
+            if(k>=rp.length){ d.x = d.slot.x; d.z = d.slot.z; d.arr = true; d.rpath = null; d.sp = 0; } }   /* 最後一隻：沿算好的路線等速跑（教師 2026-12-06：5 秒內到、不瞬移、不穿越台三線的車） */
+          else if(d.gT>25 || (d.rush && !d.rpath)){ /* 路走不通或太慢：直接鑽過去（不管障礙）跑向位置 */
             const ty = Math.atan2(d.slot.x-d.x, d.slot.z-d.z), df = ((ty-d.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; d.yaw += Math.max(-8*dt,Math.min(8*dt,df));
-            d.sp = d.rush ? Math.min(d.rushV, d.sp+40*dt) : Math.min(5.5, d.sp+10*dt); const st = Math.min(sd, d.sp*dt); d.x += (d.slot.x-d.x)/sd*st; d.z += (d.slot.z-d.z)/sd*st; }
-          else if(sd<2.4 && los(d,d.slot)){ d.path = []; steer(d, d.slot.x, d.slot.z, 3.0, dt, true); }
+            d.sp = d.rush ? Math.min(Math.max(d.rushV, 12), d.sp+40*dt) : Math.min(5.5, d.sp+10*dt); const st = Math.min(sd, d.sp*dt); d.x += (d.slot.x-d.x)/sd*st; d.z += (d.slot.z-d.z)/sd*st; }
+          else if(sd<2.4 && los(d,d.slot)){ d.path = []; steer(d, d.slot.x, d.slot.z, d.rush ? Math.max(3.0, d.rushV*0.6) : 3.0, dt, true); }
           else { d.replan -= dt;
             if(!d.path.length && d.replan<=0){ const sc0 = startCell(d), gc = startCell(d.slot); d.replan = 1.0;
               if(sc0>=0 && gc>=0){ const b = bfs(sc0); if(b.dist[gc]>=0) d.path = withStart(d, sc0, pathTo(b,gc)); } }
-            const wp = d.path[0]; if(wp){ const dist = steer(d, wp.x, wp.z, 4.6, dt, false); if(dist<0.6) d.path.shift(); } }
+            const wp = d.path[0]; if(wp){ const dist = steer(d, wp.x, wp.z, d.rush ? d.rushV : 4.6, dt, false); if(dist<0.6) d.path.shift(); } }
         } else { d.sp = Math.max(0, d.sp-6*dt); const ty = Math.atan2(LOT.x-d.x, LOT.z-d.z), df = ((ty-d.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; d.yaw += Math.max(-4*dt,Math.min(4*dt,df)); }
       } else if(d.state==='tour'){
         const wp = d.path[0], mt = d.meet; let hold = false;
@@ -2526,6 +2536,7 @@ function dodgeBank(t, off){
 (function(){
   const N = 90, RD = 9.4*(RWK-1)/2+0.7, off = t=>9.8 + 1.9*Math.sin(t*7.5+0.6) + 0.5*Math.sin(t*21+1.7); /* 路中心離河中線 7.4–12.2，近緣不壓到河岸 */
   const pts = []; for(let i=0;i<=N;i++){ const t = i/N; pts.push(riverPointRaw(t, off(t)+RD)); }
+  roadPts = pts;
   const ribbon = (w, y, hex)=>{ const pos = [], idx = [];
     for(let i=0;i<=N;i++){ const a = pts[Math.max(0,i-1)], b = pts[Math.min(N,i+1)], dx = b.x-a.x, dz = b.z-a.z, l = Math.hypot(dx,dz)||1, nx = -dz/l, nz = dx/l;
       pos.push(pts[i].x+nx*w/2, y, pts[i].z+nz*w/2, pts[i].x-nx*w/2, y, pts[i].z-nz*w/2); if(i<N){ const k = i*2; idx.push(k,k+1,k+2, k+1,k+3,k+2); } }
@@ -2682,7 +2693,7 @@ function dodgeBank(t, off){
       {g:makeEV('Y',0xF4F4F2),f:0.75, dir:-1, vmax:3.7, lane:1.1},   /* Model Y：珍珠白 */
       {g:makeEV('3',0xB3121B),f:0.88, dir:1,  vmax:3.9, lane:1.1},   /* Model 3：紅色 */
     ];
-    for(const v of traf){ v.v = v.vmax; v.g.traverse(o=>{ if(o.isMesh) o.raycast = ()=>{}; }); scene.add(v.g); }
+    for(const v of traf){ v.v = v.vmax; v.gp = 2.5+rnd()*7; v.k = 0.75+rnd()*0.4; v.kt = 3+rnd()*6; v.g.traverse(o=>{ if(o.isMesh) o.raycast = ()=>{}; }); scene.add(v.g); }   /* 教師 2026-12-06：每台車的跟車距離 gp 不一樣（2.5～9.5），巡航速度也每隔幾秒變快變慢，車距才不會一樣 */
     const ringS = v=>v.dir===1 ? v.f : 2-v.f;
     const ahead = (s0, half, skip)=>{ let gap = 1e9, vv = 0;   /* 環上前方最近一台車的間距（扣掉兩車半長）與它的速度 */
       const list = traf.filter(o=>o!==skip).map(o=>({s:ringS(o), v:o.v, h:o.g.userData.len/2}));
@@ -2693,8 +2704,9 @@ function dodgeBank(t, off){
     trafAt = (s0, r)=>traf.some(o=>{ const d = Math.abs((((ringS(o) - s0)%2)+3)%2-1)*len; return d < r + o.g.userData.len/2; });   /* 環上 s0 前後 r 以內有沒有車 */
     pondTick.push((dt)=>{ dt = Math.min(dt,0.1);
       for(const v of traf){
-        const a = ahead(ringS(v), v.g.userData.len/2, v); let want = v.vmax;
-        if(a.gap<1) want = 0; else if(a.gap<4) want = Math.min(want, a.v);   /* 前面 4 個單位內有車就跟著它的速度，1 個單位內停下 */
+        v.kt -= dt; if(v.kt<=0){ v.kt = 4+rnd()*6; v.k = 0.7+rnd()*0.45; v.gp = 2.5+rnd()*7; }
+        const a = ahead(ringS(v), v.g.userData.len/2, v); let want = v.vmax*v.k;
+        if(a.gap<Math.max(1, v.gp*0.35)) want = 0; else if(a.gap<v.gp) want = Math.min(want, a.v*(0.6+0.4*a.gap/v.gp));   /* 前面在自己的跟車距離內有車就放慢跟著，太近就停 */
         v.v += (want - v.v)*Math.min(1, dt*3); if(a.gap<0.6) v.v = 0;
         v.f += v.dir*v.v*dt/len;
         if(v.f>0.98){ v.f = 0.98; v.dir = -1; } else if(v.f<0.02){ v.f = 0.02; v.dir = 1; }   /* 路的盡頭（畫面外）：換到對面車道往回開（環上是連續的） */
@@ -4694,7 +4706,7 @@ const $dogCam = $('#dogCam'), $dogFade = $('#dogFade');
 const DOG_NAMES = ['羅威那','黃金獵犬','邊牧','法鬥','拉布拉多','伯恩山犬','薩摩耶'];
 const V3 = (x,z)=>new THREE.Vector3(x,0,z);
 const DOG_SPOTS = [
-  {n:'台三線', say:'「台三線」在牛欄河的南邊，從前是防禦的邊界，也是樟腦與茶葉的產業走廊', st:()=>riverPointRaw(0.32,10.2+9.4*(RWK-1)/2+0.7), lk:()=>riverPointRaw(0.5,10.2+9.4*(RWK-1)/2+0.7), ly:0.3, photo:'', u:''},
+  {n:'台三線', say:'「台三線」在牛欄河的南邊，從前是防禦的邊界，也是樟腦與茶葉的產業走廊', st:()=>riverPointRaw(0.32,8.2+9.4*(RWK-1)/2+0.7),   /* 狗站在路邊（不站在行車路面上，教師 2026-12-06） */ lk:()=>riverPointRaw(0.5,10.2+9.4*(RWK-1)/2+0.7), ly:0.3, photo:'', u:''},
   {n:'牛欄河', say:'這條是「牛欄河」', st:()=>riverPoint(0.58,6.4), lk:()=>riverPoint(0.5,-1.5), ly:0.1, photo:'assets/dongan-2.jpg', u:''},
   {n:'東安橋', say:'「東安橋」係五孔石砌拱橋，橫過牛欄河頂。', st:()=>riverPoint(BRIDGE_T,15), lk:()=>riverPoint(BRIDGE_T,0), ly:2.0, photo:'assets/dongan-1.jpg', u:''},
   {n:'陂塘', say:'蓄在陂塘肚个紅金鯉，看起來又大又靚', st:()=>V3(51.8,17.3), lk:()=>V3(68.5,10), ly:0.5, photo:'', u:''},
