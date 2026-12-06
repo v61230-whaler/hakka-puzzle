@@ -4451,7 +4451,7 @@ function feedKindAt(x,z){
         K.w = w; K.st = 'dive'; K.t = 0; K.yaw = yawTo(w.x-P.x, w.z-P.z); } }
     else if(K.st==='dive'){ const T = 0.8, k = Math.min(1, K.t/T);
       kf.position.set(P.x+(K.w.x-P.x)*k, P.y + 0.5*Math.sin(k*Math.PI)*(1-k) + (WY-0.05-P.y)*k*k, P.z+(K.w.z-P.z)*k); kf.rotation.y = K.yaw; kf.rotation.x = 0; kb.rotation.z = -1.1*k*k; flap(k<0.6);
-      if(k>=1){ addRipple(K.w.x, K.w.z, 0.6); SFX.splash(); K.st = 'under'; K.t = 0; kf.visible = false; } }
+      if(k>=1){ addRipple(K.w.x, K.w.z, 0.6); /* 教師 2026-12-06：沒人點就不出聲，汨洎鳥自己抓魚不放水聲 */ K.st = 'under'; K.t = 0; kf.visible = false; } }
     else if(K.st==='under'){ if(K.t>0.35){ kf.visible = true; kb.userData.fish.visible = true; addRipple(K.w.x, K.w.z, 0.4); K.st = 'rise'; K.t = 0; K.yaw = yawTo(P.x-K.w.x, P.z-K.w.z); } }
     else if(K.st==='rise'){ const T = 1.1, k = Math.min(1, K.t/T), e = k*k*(3-2*k);
       kf.position.set(K.w.x+(P.x-K.w.x)*e, WY + (P.y-WY)*Math.sin(e*Math.PI/2) + 0.4*Math.sin(k*Math.PI), K.w.z+(P.z-K.w.z)*e); kf.rotation.y = K.yaw; kb.rotation.z = 0.5*(1-k); flap(k<0.95);
