@@ -58,6 +58,9 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 #stage.spotview .tag{display:none}
 .skipcard{pointer-events:none;padding:5px 14px;border-radius:999px;background:#1B7F6B;color:#fff;border:2px solid #fff;font:700 15px/1.2 var(--f-body);white-space:nowrap;box-shadow:0 3px 0 rgba(42,63,99,.2);opacity:0;transition:opacity .15s}   /* 教師 2026-12-06：石頭堆字卡，滑鼠經過或點選才出現（景點視角也照常出現，所以不用 .tag） */
 .skipcard.on{opacity:1}
+.kfcard{pointer-events:none;padding:6px 16px 7px;border-radius:16px;background:#1E9BD7;color:#fff;border:2px solid #fff;text-align:center;white-space:nowrap;box-shadow:0 3px 0 rgba(42,63,99,.2);opacity:0;transition:opacity .2s}   /* 教師 2026-12-06：點汨洎鳥時標出客語拼音（拼音在上、字在下） */
+.kfcard b{display:block;font:700 17px/1.2 var(--f-body);letter-spacing:.02em}.kfcard span{display:block;font:700 13px/1.3 var(--f-body);opacity:.92}
+.kfcard.on{opacity:1}
 .mnav{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#1B7F6B;color:#fff;border:2px solid #fff;font:700 15px/1.2 var(--f-body);cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 rgba(42,63,99,.2);transition:transform .15s}
 .mnav:hover{transform:translateY(-2px)}
 .mnav[hidden]{display:none}
@@ -4511,7 +4514,11 @@ function feedKindAt(x,z){
   kf.scale.setScalar(1.7); scene.add(kf);
   const K = {st:'perch', t:0, go:false, w:null, yaw:2.3};
   const kfHit = new THREE.Mesh(new THREE.SphereGeometry(0.75,10,8), new THREE.MeshBasicMaterial({visible:false})); kfHit.position.set(STK.x, STH+0.2, STK.z); scene.add(kfHit);   /* 點選範圍：木樁頂上的汨洎鳥 */
-  window.__kfClick = ()=>{ if(K.st==='perch') K.go = true; };
+  /* 教師 2026-12-06：點選時標出名字的客語拼音（教育部臺灣客語辭典海陸：汨洎鳥 mi33 ci33 diau53 → mi+ ci+ diauˋ），跟著鳥飛，約 5 秒後淡出 */
+  const kfEl = document.createElement('div'); kfEl.className = 'kfcard'; kfEl.innerHTML = '<b>mi+ ci+ diauˋ</b><span>汨洎鳥</span>';
+  const kfCard = new CSS2DObject(kfEl); scene.add(kfCard); let kfCardT = 0;
+  pondTick.push(dt=>{ if(kfCardT>0){ kfCardT -= dt; if(kfCardT<=0) kfEl.classList.remove('on'); } kfCard.position.set(kf.position.x, Math.max(kf.position.y, 0.3)+1.2, kf.position.z); });
+  window.__kfClick = ()=>{ kfCardT = 5; kfEl.classList.add('on'); if(K.st==='perch') K.go = true; };
   const perchPos = ()=>({x:STK.x, y:STH-0.1+0.02, z:STK.z});
   const flap = on=>{ const a = on ? Math.sin(performance.now()*0.05)*0.9 : 0; kb.userData.wings[0].rotation.x = -a; kb.userData.wings[1].rotation.x = a; };
   pondTick.push((dt,t)=>{
