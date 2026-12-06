@@ -91,13 +91,15 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 .tools .rgrp #btnSpots[aria-expanded="true"]{filter:brightness(1.15)}
 .tools .rgrp #btnReset[aria-pressed="true"]{box-shadow:0 3px 0 rgba(20,30,50,.28)}
 .rgrp:has(#btnReset[aria-pressed="true"]){border-radius:999px;box-shadow:0 0 0 2px #fff,0 0 0 5px #2F6FD6} /* 外框圈住整顆「回到全景 ▾」 */
-.wheel{position:absolute;left:0;top:calc(100% + 8px);width:150px;height:126px;background:#fff;border:2px solid #2F6FD6;border-radius:16px;box-shadow:0 6px 18px rgba(20,30,50,.25);overflow:hidden;z-index:30;touch-action:none;user-select:none}
-.wheel[hidden]{display:none}
-.wlens{position:absolute;left:8px;right:8px;top:42px;height:42px;border-radius:11px;background:#FFF3C4;box-shadow:0 0 0 2px #F2B705,0 0 12px rgba(242,183,5,.55);pointer-events:none}
-.tools .wheel .wit{position:absolute;left:0;right:0;top:42px;height:42px;display:flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;border-radius:0;padding:0;color:#7A8597;font:700 14px/1 var(--f-body);transition:transform .22s,opacity .22s,color .22s;cursor:pointer}
-.tools .wheel .wit.c{color:#1E2A3D;font-size:19px}
-.tools .wheel .wit:hover{filter:none}
-@media (prefers-reduced-motion: reduce){.tools .wheel .wit{transition:none}}
+.wheel{position:absolute;left:-4px;top:calc(100% + 12px);width:168px;height:132px;border-radius:20px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 32px rgba(20,40,80,.22),0 2px 6px rgba(20,40,80,.12);z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;opacity:0;transform:translateY(-6px) scale(.96);transform-origin:24px 0;pointer-events:none;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.9,.3,1.2)}
+.wheel.show{opacity:1;transform:none;pointer-events:auto}
+.wheel:active{cursor:grabbing}
+.wheel::before{content:"";position:absolute;left:22px;top:-7px;width:12px;height:12px;background:inherit;border-left:1px solid rgba(255,255,255,.9);border-top:1px solid rgba(255,255,255,.9);transform:rotate(45deg);border-radius:3px 0 0 0}
+.wclip{position:absolute;inset:0;border-radius:20px;overflow:hidden;-webkit-mask-image:linear-gradient(rgba(0,0,0,.25),#000 30%,#000 70%,rgba(0,0,0,.25));mask-image:linear-gradient(rgba(0,0,0,.25),#000 30%,#000 70%,rgba(0,0,0,.25))}
+.wlens{position:absolute;left:8px;right:8px;top:46px;height:40px;border-radius:12px;background:linear-gradient(#FFF8D6,#FFEFB0);box-shadow:inset 0 0 0 1.5px #F2B705,0 0 14px rgba(242,183,5,.45),0 2px 6px rgba(160,110,0,.18);pointer-events:none}
+.wit{position:absolute;left:0;right:0;top:46px;height:40px;display:flex;align-items:center;justify-content:center;color:#5B6678;font:600 15px/1 var(--f-body);letter-spacing:.04em;white-space:nowrap;will-change:transform,opacity;pointer-events:none}
+.wit.c{color:#17233A;font-weight:800}
+
 .tools button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .tools button[hidden]{display:none}
 /* 摘草莓、仙草凍：摘下後畫面中央跳出嘴巴把它吃掉，3 秒後消失 */
@@ -249,7 +251,7 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
   <div id="stage" aria-label="課程拼圖 3D 地圖：中間是教室主地塊，周圍六個單元地塊；完整內容請用右側清單">
     <div class="tools">
       <button id="btnLinks" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="3" r="2"/><circle cx="13" cy="13" r="2"/><path d="M5 7.2L11 4M5 8.8L11 12"/></svg>關聯線</button>
-      <span class="rgrp" id="rgrp"><button id="btnReset" type="button" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 13.5h13M3 13.5V7.2L8 2.8l5 4.4v6.3"/></svg>回到全景</button><button id="btnSpots" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="景點選單">▾</button><div class="wheel" id="wheel" role="listbox" aria-label="景點：滾動選擇，按中間前往" hidden><div class="wlens" aria-hidden="true"></div></div></span>
+      <span class="rgrp" id="rgrp"><button id="btnReset" type="button" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 13.5h13M3 13.5V7.2L8 2.8l5 4.4v6.3"/></svg>回到全景</button><button id="btnSpots" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="景點選單">▾</button><div class="wheel" id="wheel" role="listbox" aria-label="景點：滾動選擇，按中間前往" tabindex="-1"><div class="wclip" id="wclip"><div class="wlens" aria-hidden="true"></div></div></div></span>
       <button id="btnTour" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M10.6 5.4L9 9 5.4 10.6 7 7z"/></svg>探險隊</button>
       <button id="btnDog" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="3.6" cy="6.4" r="1.5"/><circle class="f" cx="6.8" cy="3.8" r="1.5"/><circle class="f" cx="10.4" cy="3.8" r="1.5"/><circle class="f" cx="13.2" cy="6.4" r="1.5"/><path class="f" d="M4.6 12.2c0-2.3 1.7-3.8 3.4-3.8s3.4 1.5 3.4 3.8c0 1.7-1.5 1.9-3.4 1.9s-3.4-.2-3.4-1.9z"/></svg>狗狗視角</button>
       <button id="btnEagle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="8" cy="4.3" r="1.5"/><path class="f" d="M0.3 7.4L3 5.6L5.6 6.5L8 5.6L10.4 6.5L13 5.6L15.7 7.4L13.8 7.7L14.5 8.9L12.2 8.6L12.4 9.8L10.1 9.2L9.2 11.2L10.6 13.6L8 12.6L5.4 13.6L6.8 11.2L5.9 9.2L3.6 9.8L3.8 8.6L1.5 8.9L2.2 7.7Z"/></svg>鷂婆視角</button>
@@ -4986,25 +4988,43 @@ $('#btnLinks').addEventListener('click', ()=>{
   if(selected && selected!=='hub') onSelect3D(selected); else flyTo(LINKVIEW.pos.clone(), LINKVIEW.target.clone());
 });
 $('#btnReset').addEventListener('click', ()=>{ setMode('panorama'); setTab('units'); onSelect3D(null); });
-/* 景點滾輪（教師 2026-12-06）：所有地景收在「回到全景 ▾」；轉動只換亮框，按中間那個才飛過去 */
-(()=>{ const wb = $('#btnSpots'), wl = $('#wheel'), N = SPOTS.length, H = 42; let cur = 0;
-  const its = SPOTS.map((sp,j)=>{ const b = document.createElement('button'); b.type = 'button'; b.className = 'wit'; b.setAttribute('role','option'); b.textContent = sp.n; wl.appendChild(b);
-    b.addEventListener('click', e=>{ e.stopPropagation(); const d = off(j); if(d===0) go(); else if(Math.abs(d)===1) step(d); }); return b; });
-  const off = j=>{ let d = ((j-cur)%N+N)%N; if(d>N/2) d -= N; return d; };
-  const draw = ()=>its.forEach((b,j)=>{ const d = off(j); b.style.transform = `translateY(${d*H}px) scale(${d===0?1:0.9})`; b.style.opacity = Math.abs(d)<=1 ? 1 : 0; b.style.pointerEvents = Math.abs(d)<=1 ? '' : 'none'; b.classList.toggle('c', d===0); b.setAttribute('aria-selected', String(d===0)); b.tabIndex = -1; });
-  const step = d=>{ cur = ((cur+d)%N+N)%N; draw(); };
-  const open = v=>{ wl.hidden = !v; wb.setAttribute('aria-expanded', String(v)); if(v){ cur = spotView ? spotView.i : cur; draw(); wl.focus && wl.setAttribute('tabindex','-1'); wl.focus(); } };
-  const go = ()=>{ open(false); spotGo(cur); };
-  wb.addEventListener('click', e=>{ e.stopPropagation(); open(wl.hidden); });
-  let acc = 0, lastW = 0;
-  wl.addEventListener('wheel', e=>{ e.preventDefault(); e.stopPropagation(); acc += e.deltaY; const now = performance.now(); if(Math.abs(acc)>=30 && now-lastW>110){ step(acc>0?1:-1); acc = 0; lastW = now; } }, {passive:false});
-  let py = null, moved = false;
-  wl.addEventListener('pointerdown', e=>{ py = e.clientY; moved = false; });
-  wl.addEventListener('pointermove', e=>{ if(py===null || e.pointerType==='mouse') return; const dy = e.clientY-py; if(Math.abs(dy)>=26){ step(dy<0?1:-1); py = e.clientY; moved = true; } });
-  addEventListener('pointerup', ()=>{ py = null; });
-  wl.addEventListener('click', e=>{ if(moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
-  wl.addEventListener('keydown', e=>{ if(e.key==='ArrowDown'){ step(1); e.preventDefault(); e.stopPropagation(); } else if(e.key==='ArrowUp'){ step(-1); e.preventDefault(); e.stopPropagation(); } else if(e.key==='Enter'){ go(); e.preventDefault(); } else if(e.key==='Escape'){ open(false); wb.focus(); } });
-  document.addEventListener('pointerdown', e=>{ if(!wl.hidden && !$('#rgrp').contains(e.target)) open(false); });
+/* 景點滾輪（教師 2026-12-06）：所有地景收在「回到全景 ▾」。仿 iOS 滾筒（參考 react-wheel-picker）：
+   上下兩個像貼在圓筒上斜斜壓扁、往邊緣淡出；捲動是連續滑動、放手有慣性再吸到最近一格；轉動只換亮框，按中間那個才飛過去 */
+(()=>{ const wb = $('#btnSpots'), wl = $('#wheel'), clip = $('#wclip'), N = SPOTS.length, H = 40, A = 0.42; /* A：每格轉幾弧度 */
+  let p = 0, tgt = 0, raf = 0, isOpen = false;
+  const its = SPOTS.map(sp=>{ const e = document.createElement('div'); e.className = 'wit'; e.setAttribute('role','option'); e.textContent = sp.n; clip.appendChild(e); return e; });
+  const md = x=>((x%N)+N)%N, cur = ()=>md(Math.round(p));
+  const draw = ()=>{ const c = cur(); its.forEach((e,j)=>{ let d = md(j-p); if(d>N/2) d -= N; const ad = Math.abs(d);
+      if(ad>1.7){ e.style.opacity = 0; return; }
+      const a = Math.max(-1.45, Math.min(1.45, d*A)), R = H/Math.sin(A);
+      e.style.transform = `translateY(${(R*Math.sin(a)).toFixed(2)}px) scale(${(1+0.28*Math.max(0,1-ad)).toFixed(3)},${(Math.cos(a)*(1+0.28*Math.max(0,1-ad))).toFixed(3)})`;
+      e.style.opacity = (ad<=1 ? 1-0.3*ad : Math.max(0, 0.7*(1.7-ad)/0.7)).toFixed(3);
+      e.classList.toggle('c', j===c); e.setAttribute('aria-selected', String(j===c)); }); };
+  const loop = ()=>{ const dlt = tgt-p; if(Math.abs(dlt)<0.002){ p = tgt; draw(); raf = 0; return; } p += dlt*0.2; draw(); raf = requestAnimationFrame(loop); };
+  const anim = ()=>{ if(!raf) raf = requestAnimationFrame(loop); };
+  const stepTo = t=>{ tgt = t; anim(); };
+  const open = v=>{ isOpen = v; wl.classList.toggle('show', v); wb.setAttribute('aria-expanded', String(v));
+    if(v){ const i = spotView ? spotView.i : cur(); p = tgt = i; draw(); wl.focus({preventScroll:true}); } };
+  const go = ()=>{ const i = md(Math.round(tgt)); open(false); spotGo(i); };
+  wb.addEventListener('click', e=>{ e.stopPropagation(); open(!isOpen); });
+  /* 滑鼠滾輪：連續轉動，停 0.15 秒後吸到最近一格 */
+  let wT = 0;
+  wl.addEventListener('wheel', e=>{ e.preventDefault(); e.stopPropagation(); const dy = e.deltaMode===1 ? e.deltaY*16 : e.deltaY;
+    tgt += Math.max(-0.6, Math.min(0.6, dy/110)); anim(); clearTimeout(wT); wT = setTimeout(()=>stepTo(Math.round(tgt)), 150); }, {passive:false});
+  /* 拖曳（手指或滑鼠）：跟著手走，放手依速度多滑幾格；幾乎沒移動就當作點一下 */
+  let drag = null;
+  wl.addEventListener('pointerdown', e=>{ drag = {y0:e.clientY, p0:p, y:e.clientY, t:performance.now(), v:0, moved:false}; wl.setPointerCapture(e.pointerId); e.stopPropagation(); });
+  wl.addEventListener('pointermove', e=>{ if(!drag) return; const now = performance.now(), dy = e.clientY-drag.y0;
+    if(Math.abs(dy)>4) drag.moved = true;
+    if(drag.moved){ drag.v = 0.8*drag.v + 0.2*((drag.y-e.clientY)/H)/Math.max(8, now-drag.t)*1000; p = tgt = drag.p0 - dy/H; draw(); }
+    drag.y = e.clientY; drag.t = now; });
+  wl.addEventListener('pointerup', e=>{ if(!drag) return; const d0 = drag; drag = null; e.stopPropagation();
+    if(d0.moved){ stepTo(Math.round(p + Math.max(-4, Math.min(4, d0.v*0.18)))); return; }
+    const r = wl.getBoundingClientRect(), k = Math.round((e.clientY-(r.top+46+H/2))/H); /* 點到第幾格：0＝中間 */
+    if(k===0) go(); else if(Math.abs(k)===1) stepTo(Math.round(tgt)+k); });
+  wl.addEventListener('pointercancel', ()=>{ if(drag){ drag = null; stepTo(Math.round(p)); } });
+  wl.addEventListener('keydown', e=>{ if(e.key==='ArrowDown'){ stepTo(Math.round(tgt)+1); e.preventDefault(); e.stopPropagation(); } else if(e.key==='ArrowUp'){ stepTo(Math.round(tgt)-1); e.preventDefault(); e.stopPropagation(); } else if(e.key==='Enter'){ go(); e.preventDefault(); } else if(e.key==='Escape'){ open(false); wb.focus(); } });
+  document.addEventListener('pointerdown', e=>{ if(isOpen && !$('#rgrp').contains(e.target)) open(false); });
   draw();
 })();
 
