@@ -4493,7 +4493,7 @@ function feedKindAt(x,z){
       if(rnd() < dt*0.35) addRipple(x - Math.cos(d.userData.yaw)*0.5*(i?0.45:1.1), z + Math.sin(d.userData.yaw)*0.5*(i?0.45:1.1), i ? 0.15 : 0.3); });
   });
 
-  /* ── 汨洎鳥：停在水中木樁上，每 8～14 秒俯衝下水叼一尾小魚，飛回木樁吞下去 ── */
+  /* ── 汨洎鳥：停在水中木樁上；教師 2026-12-06 改為「點選才去抓魚」，俯衝下水叼一尾小魚（有水聲），飛回木樁吞下去 ── */
   const STK = {x:PX+9.1, z:PZ+3.3}, STH = 1.5;
   scene.add(S(new THREE.CylinderGeometry(0.09,0.12,STH+0.2,7), STK.x, (STH+0.2)/2-0.1, STK.z, 1,1,1, mat(0x7A5532)));
   const kf = new THREE.Group(), kb = new THREE.Group(); kf.add(kb); kf.rotation.order = 'YXZ';
@@ -4509,7 +4509,9 @@ function feedKindAt(x,z){
     const fish = new THREE.Group(); fish.add(S(new THREE.SphereGeometry(1,8,6),0,0,0,0.09,0.035,0.03,mat(0xC8D3DC))); fish.add(S(new THREE.ConeGeometry(0.03,0.06,4).rotateZ(Math.PI/2),-0.11,0,0,1,1,1,mat(0xC8D3DC)));
     fish.position.set(0.47,0.27,0); fish.rotation.y = Math.PI/2; fish.visible = false; kb.add(fish); kb.userData.fish = fish; }
   kf.scale.setScalar(1.7); scene.add(kf);
-  const K = {st:'perch', t:0, wait:5+rnd()*5, w:null, yaw:2.3};
+  const K = {st:'perch', t:0, go:false, w:null, yaw:2.3};
+  const kfHit = new THREE.Mesh(new THREE.SphereGeometry(0.75,10,8), new THREE.MeshBasicMaterial({visible:false})); kfHit.position.set(STK.x, STH+0.2, STK.z); scene.add(kfHit);   /* 點選範圍：木樁頂上的汨洎鳥 */
+  window.__kfClick = ()=>{ if(K.st==='perch') K.go = true; };
   const perchPos = ()=>({x:STK.x, y:STH-0.1+0.02, z:STK.z});
   const flap = on=>{ const a = on ? Math.sin(performance.now()*0.05)*0.9 : 0; kb.userData.wings[0].rotation.x = -a; kb.userData.wings[1].rotation.x = a; };
   pondTick.push((dt,t)=>{
@@ -4517,12 +4519,12 @@ function feedKindAt(x,z){
     if(K.st==='perch' || K.st==='eat'){
       kf.position.set(P.x, P.y, P.z); kf.rotation.x = 0; flap(false);
       kf.rotation.y = K.yaw + Math.sin(t*0.7)*0.25;
-      if(K.st==='eat' && K.t>1.6){ kb.userData.fish.visible = false; K.st = 'perch'; K.t = 0; K.wait = 8+rnd()*6; }
-      if(K.st==='perch' && K.t>K.wait){ let w; for(let n=0;n<20;n++){ const a = rnd()*Math.PI*2, d = 1.5+rnd()*2.5; w = {x:STK.x+Math.cos(a)*d-1.2, z:STK.z+Math.sin(a)*d*0.8-0.6}; if(inWater(w.x,w.z,0.85)) break; }
+      if(K.st==='eat' && K.t>1.6){ kb.userData.fish.visible = false; K.st = 'perch'; K.t = 0; }
+      if(K.st==='perch' && K.go){ K.go = false; let w; for(let n=0;n<20;n++){ const a = rnd()*Math.PI*2, d = 1.5+rnd()*2.5; w = {x:STK.x+Math.cos(a)*d-1.2, z:STK.z+Math.sin(a)*d*0.8-0.6}; if(inWater(w.x,w.z,0.85)) break; }
         K.w = w; K.st = 'dive'; K.t = 0; K.yaw = yawTo(w.x-P.x, w.z-P.z); } }
     else if(K.st==='dive'){ const T = 0.8, k = Math.min(1, K.t/T);
       kf.position.set(P.x+(K.w.x-P.x)*k, P.y + 0.5*Math.sin(k*Math.PI)*(1-k) + (WY-0.05-P.y)*k*k, P.z+(K.w.z-P.z)*k); kf.rotation.y = K.yaw; kf.rotation.x = 0; kb.rotation.z = -1.1*k*k; flap(k<0.6);
-      if(k>=1){ addRipple(K.w.x, K.w.z, 0.6); /* 教師 2026-12-06：沒人點就不出聲，汨洎鳥自己抓魚不放水聲 */ K.st = 'under'; K.t = 0; kf.visible = false; } }
+      if(k>=1){ addRipple(K.w.x, K.w.z, 0.6); SFX.splash(); /* 有人點才抓魚，所以下水放「噗通」水聲 */ K.st = 'under'; K.t = 0; kf.visible = false; } }
     else if(K.st==='under'){ if(K.t>0.35){ kf.visible = true; kb.userData.fish.visible = true; addRipple(K.w.x, K.w.z, 0.4); K.st = 'rise'; K.t = 0; K.yaw = yawTo(P.x-K.w.x, P.z-K.w.z); } }
     else if(K.st==='rise'){ const T = 1.1, k = Math.min(1, K.t/T), e = k*k*(3-2*k);
       kf.position.set(K.w.x+(P.x-K.w.x)*e, WY + (P.y-WY)*Math.sin(e*Math.PI/2) + 0.4*Math.sin(k*Math.PI), K.w.z+(P.z-K.w.z)*e); kf.rotation.y = K.yaw; kb.rotation.z = 0.5*(1-k); flap(k<0.95);
@@ -4565,9 +4567,10 @@ function feedKindAt(x,z){
   el.addEventListener('pointerdown', e=>{ pd = {x:e.clientX, y:e.clientY}; }, true);
   el.addEventListener('pointerup', e=>{ const d = pd; pd = null; if(!d || Math.hypot(e.clientX-d.x, e.clientY-d.y)>6) return;
     if(hitOf(e, duckHit)){ e.stopImmediatePropagation(); SFX.quack(); dQuack = 0.8; dFast = 4; return; }
-    if(hitOf(e, pileHit)){ e.stopImmediatePropagation(); cardT = 2.5; cardShow(); throwStone(); } }, true);
+    if(hitOf(e, pileHit)){ e.stopImmediatePropagation(); cardT = 2.5; cardShow(); throwStone(); return; }
+    if(hitOf(e, kfHit)){ e.stopImmediatePropagation(); __kfClick(); } }, true);
   el.addEventListener('pointermove', e=>{ if(e.buttons) return; const onPile = hitOf(e, pileHit); if(onPile!==cardHover){ cardHover = onPile; cardShow(); }
-    if(onPile || hitOf(e, duckHit)) setTimeout(()=>{ el.style.cursor = 'pointer'; }, 0); });
+    if(onPile || hitOf(e, duckHit) || hitOf(e, kfHit)) setTimeout(()=>{ el.style.cursor = 'pointer'; }, 0); });
   el.addEventListener('pointerleave', ()=>{ if(cardHover){ cardHover = false; cardShow(); } });
 }
 /* 稻草人與麻雀（教師 2026-11-11）：每個稻草人的雙臂與腳邊的稻穗上停著麻雀；點稻草人 → 稻草人搖一搖，麻雀嚇得飛走，繞一圈後飛回 */
