@@ -56,6 +56,8 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 .mkit{display:inline-block;margin:2px 10px 2px 0;white-space:nowrap}
 .mkp{font-size:.82em;opacity:.75}
 #stage.spotview .tag{display:none}
+.skipcard{pointer-events:none;padding:5px 14px;border-radius:999px;background:#1B7F6B;color:#fff;border:2px solid #fff;font:700 15px/1.2 var(--f-body);white-space:nowrap;box-shadow:0 3px 0 rgba(42,63,99,.2);opacity:0;transition:opacity .15s}   /* 教師 2026-12-06：石頭堆字卡，滑鼠經過或點選才出現（景點視角也照常出現，所以不用 .tag） */
+.skipcard.on{opacity:1}
 .mnav{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#1B7F6B;color:#fff;border:2px solid #fff;font:700 15px/1.2 var(--f-body);cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 rgba(42,63,99,.2);transition:transform .15s}
 .mnav:hover{transform:translateY(-2px)}
 .mnav[hidden]{display:none}
@@ -1096,7 +1098,7 @@ function groundTree(x, z, sc, R=rnd){
   g.position.set(x,0.02,z); g.scale.setScalar(sc); g.rotation.y = R()*6; scene.add(g); solids.push(g); return g;
 }
 /* 2026-11-27 搬家：右池水牛走的路（樹要讓開）、新的河道（樹不能長在水裡） */
-const BUFF_R = [[68,19.15],[60.5,19.5],[57.5,10],[55.5,-1],[51.5,-9],[46.5,-13.6],[40.5,-15.8],[36,-17.8]];
+const BUFF_R = [[68,22.55],[57.6,23.8],[52.5,10],[55.5,-1],[51.5,-9],[46.5,-13.6],[40.5,-15.8],[36,-17.8]];
 const buffNear = (x,z)=>{ for(let i=1;i<BUFF_R.length;i++){ const [ax,az] = BUFF_R[i-1], [bx,bz] = BUFF_R[i], vx = bx-ax, vz = bz-az, f = Math.max(0,Math.min(1,((x-ax)*vx+(z-az)*vz)/(vx*vx+vz*vz))); if(Math.hypot(x-(ax+vx*f), z-(az+vz*f))<2.6) return true; } return false; };
 const RIVP = riverCurve.getPoints(400);
 const riverNear = (x,z)=>{ let best = 1e9; for(const q of RIVP){ if(Math.abs(q.x-x)<3){ best = Math.min(best, Math.abs(q.z-z)); } } return best<5.5*RWK; };
@@ -1106,7 +1108,7 @@ function grove(cx, cz, n, radius, R=rnd){
     const a = R()*Math.PI*2, d = Math.sqrt(R())*radius, x = cx+Math.cos(a)*d, z = cz+Math.sin(a)*d;
     if(placed.some(q=>Math.hypot(q[0]-x,q[1]-z) < 2.2)) continue;
     placed.push([x,z]); const tr = groundTree(x,z,1.3+R()*0.9,R);
-    if((x>70.5&&x<83.5&&z>64&&z<76) || (((x-68.5)/10.8)**2+((z-10)/9.2)**2<1) || buffNear(x,z) || Math.hypot(x-TILE_OFF.x,z-TILE_OFF.z)<20 || (x>TAIHO.x-7&&x<TAIHO.x+7&&z>TAIHO.z-5.3&&z<TAIHO.z+10.2) || riverNear(x,z) || (x>-30.8&&x<-16.8&&z>0+MKT_DZ&&z<20+MKT_DZ) || (((x+33)/7.4)**2+((z+5)/6.4)**2<1) || (x>-38&&x<-34&&z>-17&&z<-8) || (x>-35.5&&x<-30.5&&z>-1&&z<17) || (x>TEA_POS.x-6.4&&x<TEA_POS.x+6.4&&z>TEA_POS.z-5.2&&z<TEA_POS.z+6.4)){ scene.remove(tr); treeSpots.pop(); solids.pop(); } /* 豬圈、右池塘與水牛東側通道、左側客家市集的空地：樹照常產生（亂數不變）再拿掉 */
+    if((x>70.5&&x<83.5&&z>64&&z<76) || (((x-68.5)/15.7)**2+((z-10)/13.3)**2<1) || buffNear(x,z) || Math.hypot(x-TILE_OFF.x,z-TILE_OFF.z)<20 || (x>TAIHO.x-7&&x<TAIHO.x+7&&z>TAIHO.z-5.3&&z<TAIHO.z+10.2) || riverNear(x,z) || (x>-30.8&&x<-16.8&&z>0+MKT_DZ&&z<20+MKT_DZ) || (((x+33)/7.4)**2+((z+5)/6.4)**2<1) || (x>-38&&x<-34&&z>-17&&z<-8) || (x>-35.5&&x<-30.5&&z>-1&&z<17) || (x>TEA_POS.x-6.4&&x<TEA_POS.x+6.4&&z>TEA_POS.z-5.2&&z<TEA_POS.z+6.4)){ scene.remove(tr); treeSpots.pop(); solids.pop(); } /* 豬圈、右池塘與水牛東側通道、左側客家市集的空地：樹照常產生（亂數不變）再拿掉 */
   }
 }
 /* 地塊後方：先是兩排稻田（中間有水圳），再往後才是樹林，最後是遠山；兩側也有幾叢樹 */
@@ -1264,7 +1266,7 @@ let buffApi = null;
   stream.scale.y = end.y-0.15; stream.position.set(end.x,(end.y+0.15)/2,end.z-0.15); scene.add(stream);
   pondTick.push((dt,t)=>{ dashAll.forEach(o=>{ o.d.position.z = ((o.i*o.L/o.n + t*1.6) % o.L); }); stream.material.opacity = 0.65+0.1*Math.sin(t*9); });
   /* 右邊池塘 + 兩尾錦鯉 */
-  const RX = 68.5, RZ = 10, RRX = 8.4, RRZ = 6.8;   /* 教師 2026-11-28：埤塘放大 100%（原 4.2 × 3.4） */   /* 教師 2026-11-27：埤塘往右移（原 30.5, 0.5） */ /* 右池原在 (24,-3)；教師 2026-11-10 要求往右下移（讓出豬圈的位置）；南邊「狗狗集合」空地不動 */
+  const RX = 68.5, RZ = 10, RRX = 12.6, RRZ = 10.2;   /* 教師 2026-12-06：陂塘再加大 50%（原 8.4 × 6.8）；水牛路線、狗與人的障礙、樹、餵魚範圍、景點鏡頭、陂塘生物一起改 */   /* 教師 2026-11-28：埤塘放大 100%（原 4.2 × 3.4） */   /* 教師 2026-11-27：埤塘往右移（原 30.5, 0.5） */ /* 右池原在 (24,-3)；教師 2026-11-10 要求往右下移（讓出豬圈的位置）；南邊「狗狗集合」空地不動 */
   pond(RX, RZ, RRX, RRZ);
   for(let i=0;i<2;i++){
     const k = makeKoi(i);
@@ -1365,7 +1367,7 @@ let buffApi = null;
   pondTick.push((dt,t)=>{ egretTick(bwL,dt,t); egretTick(bwR,dt,t); });
   const DRK = new THREE.Vector3(RX-0.5,0,RZ+RRZ+2.35), V = (x,z)=>new THREE.Vector3(RX+x,0,RZ+z);
   /* 右池水牛：喝完水走進稻田中央耕田——沿上排田中線往西、掉頭沿下排田中線往東、再掉頭走回來，走完一圈（途中 4 次低頭），出田回池邊喝一次水，再出發 */
-  const WP = [DRK, [60.5,19.5],[57.5,10],[55.5,-1],[51.5,-9],[46.5,-13.6],[40.5,-15.8],[36,-17.8],[33,-19.6],[24,-19.6],[15,-19.6],[13.4,-19.9],[12.7,-21.2],[12.7,-23.6],[13.4,-24.9],[15,-25.2],[24,-25.2],[33,-25.2],[36,-24.8],[37.3,-23],[37.6,-20],[39.5,-16.6],[45.8,-14.4],[51,-10.2],[55.2,-2],[56.8,8],[59.5,18.6],DRK].map(a=>a.isVector3 ? a : new THREE.Vector3(a[0],0,a[1]));
+  const WP = [DRK, [57.6,23.8],[52.5,10],[55.5,-1],[51.5,-9],[46.5,-13.6],[40.5,-15.8],[36,-17.8],[33,-19.6],[24,-19.6],[15,-19.6],[13.4,-19.9],[12.7,-21.2],[12.7,-23.6],[13.4,-24.9],[15,-25.2],[24,-25.2],[33,-25.2],[36,-24.8],[37.3,-23],[37.6,-20],[39.5,-16.6],[45.8,-14.4],[51,-10.2],[55.2,-2],[51.5,7.1],[55.45,22.47],DRK].map(a=>a.isVector3 ? a : new THREE.Vector3(a[0],0,a[1]));
   const loopC = new THREE.CatmullRomCurve3(WP, false, 'centripetal'), LL = loopC.getLength(), GRAZE = [0.3,0.45,0.6,0.75].map(f=>f*LL);
   const ease = x=>x*x*(3-2*x), bs = {yaw:Math.PI, wph:0, last:0, sp:0}, bm = {mode:'drink', tm:0, s:0, gi:0};
   const drinkRing = new THREE.Mesh(new THREE.RingGeometry(0.93,1,32).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:0xFFFFFF, transparent:true, opacity:0, depthWrite:false})); drinkRing.position.set(DRK.x,0.15,RZ+RRZ-0.2); scene.add(drinkRing);
@@ -2010,7 +2012,7 @@ let dogApi = null, mouseNav = null, peopleNav = null;
   const baseFree = (x,z)=>{
     if(x<-50||x>76||z<-46.5||z>59.5) return false;
     if(!onBridge(x,z)){ const rz = riverZ(x); if(z>rz-5.4*RWK && z<rz+5.4*RWK) return false; }
-    if(ell(x,z,-33,-5,7.4,6.4) || ell(x,z,68.5,10,9.8,8.2) || ell(x,z,23.5,3.4,2.2,3.0)) return false;
+    if(ell(x,z,-33,-5,7.4,6.4) || ell(x,z,68.5,10,14.0,11.6) || ell(x,z,23.5,3.4,2.2,3.0)) return false;
     if(x>-35.5&&x<-30.5&&z>-1&&z<riverZ(x)-5.4*RWK) return false;
     if(x>PIG.cx-PIG.hw-0.8&&x<PIG.cx+PIG.hw+0.8&&z>PIG.cz-PIG.hd-0.5&&z<PIG.cz+PIG.hd+0.8) return false; /* 豬圈 */
     if(x>-42.9&&x<42.9&&z>-30.4&&z<-14.8) return false;
@@ -2045,7 +2047,7 @@ let dogApi = null, mouseNav = null, peopleNav = null;
     if(x<-50||x>50||z<-46.5||z>riverZ(x)-4.9*RWK) return false;
     if((x-TILE_OFF.x)**2+(z-TILE_OFF.z)**2 < 400) return false;
     if(Math.hypot(x-15.4,z+8.9) < 4.5) return false;
-    if(ell(x,z,-33,-5,6.9,5.9) || ell(x,z,68.5,10,9.3,7.7)) return false;
+    if(ell(x,z,-33,-5,6.9,5.9) || ell(x,z,68.5,10,13.5,11.1)) return false;
     if(x>-35&&x<-31&&z>-1) return false;
     if(x>PIG.cx-PIG.hw-0.8&&x<PIG.cx+PIG.hw+0.8&&z>PIG.cz-PIG.hd-0.5&&z<PIG.cz+PIG.hd+0.8) return false;
     if(x>-38&&x<-34.5&&z>-17&&z<-8.5) return false;
@@ -4299,7 +4301,7 @@ renderer.domElement.addEventListener('pointermove', e=>{
 }
 /* 可投食的水面：右池（中心 30.5,0.5；教師 2026-11-10 搬家後這裡曾忘了跟著改）與牛欄河（橋上、橋頭不算）。滑鼠移過去變手指也用它 */
 function feedKindAt(x,z){
-  if(((x-68.5)/8.2)**2+((z-10)/6.6)**2 < 1) return 'pond';
+  if(((x-68.5)/12.4)**2+((z-10)/10.0)**2 < 1) return 'pond';
   const bf = bridgeFrame; if(bf){ const dx = x-bf.x, dz = z-bf.z, a = dx*bf.tx+dz*bf.tz, pp = dx*bf.tz-dz*bf.tx; if(Math.abs(a)<1.7 && Math.abs(pp)<8) return null; }
   const nr = nearestRiver(x,z); return (nr.dist<3.3*RWK && nr.u>0.03 && nr.u<0.97) ? 'river' : null;
 }
@@ -4343,7 +4345,7 @@ function feedKindAt(x,z){
 /* 陂塘生物（教師 2026-12-06 選）：汨洎鳥（翠鳥，mi ci diauˋ）停在水中木樁上，不時俯衝下水叼魚；鴨嫲（abˋ maˇ）帶三隻鴨仔游水，水面有薸仔（piauˇ er，浮萍）；
    岸邊一堆扁石頭，點一下就「打水漂仔」（daˊ shuiˊ piuˇ er），石頭在水面跳幾下再沉下去。用字讀音依教育部臺灣客語辭典（2026-12-06 查客語資料庫）。點鴨嫲：呱呱叫，鴨仔趕快跟緊。 */
 {
-  const PX = 68.5, PZ = 10, PRX = 8.4, PRZ = 6.8, WY = 0.125;
+  const PX = 68.5, PZ = 10, PRX = 12.6, PRZ = 10.2, WY = 0.125;
   const inWater = (x,z,k=0.92)=>((x-PX)/(PRX*k))**2+((z-PZ)/(PRZ*k))**2 < 1;
   const el = renderer.domElement, rc = new THREE.Raycaster(), p2 = new THREE.Vector2();
   const ray = e=>{ const r = el.getBoundingClientRect(); p2.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); rc.setFromCamera(p2, camera); return rc; };
@@ -4369,7 +4371,7 @@ function feedKindAt(x,z){
     for(const sz of [-1,1]) g.add(S(new THREE.SphereGeometry(0.035,6,5),0.54,0.68,sz*0.15,1,1,1,ey));
     const wings = []; for(const sz of [-1,1]){ const w = S(new THREE.SphereGeometry(1,8,6),-0.05,0.24,sz*0.3,0.32,0.13,0.06,bm); g.add(w); wings.push(w); }
     g.userData.wings = wings; return g; }
-  const DCX = PX-1.0, DCZ = PZ-0.8, DRX = PRX*0.5, DRZ = PRZ*0.45;
+  const DCX = PX-1.5, DCZ = PZ-1.2, DRX = PRX*0.5, DRZ = PRZ*0.45;
   const ducks = [makeDuck(0xF7F3EA, 0xF08A24), ...[0,1,2].map(()=>makeDuck(0xFFD54A, 0xF0A030))];
   ducks.forEach((d,i)=>{ d.scale.setScalar(i ? 0.45 : 1.1); scene.add(d); d.userData.yaw = 0; });
   const duckHit = new THREE.Mesh(new THREE.SphereGeometry(1.1,10,8), hitM); scene.add(duckHit);
@@ -4388,7 +4390,7 @@ function feedKindAt(x,z){
   });
 
   /* ── 汨洎鳥：停在水中木樁上，每 8～14 秒俯衝下水叼一尾小魚，飛回木樁吞下去 ── */
-  const STK = {x:PX+6.3, z:PZ+2.3}, STH = 1.5;
+  const STK = {x:PX+9.1, z:PZ+3.3}, STH = 1.5;
   scene.add(S(new THREE.CylinderGeometry(0.09,0.12,STH+0.2,7), STK.x, (STH+0.2)/2-0.1, STK.z, 1,1,1, mat(0x7A5532)));
   const kf = new THREE.Group(), kb = new THREE.Group(); kf.add(kb); kf.rotation.order = 'YXZ';
   { const blue = mat(0x1E9BD7), dk = mat(0x14628F), org = mat(0xE8782A), blk = mat(0x1E1E1E), wht = mat(0xFFFFFF);
@@ -4424,18 +4426,23 @@ function feedKindAt(x,z){
   });
 
   /* ── 打水漂仔：岸邊一堆扁石頭 ── */
-  const PILE = {x:PX-0.6, z:PZ+PRZ+0.55}, stM = mat(0x9AA0A6), stG = new THREE.CylinderGeometry(1,1,0.06,9);
+  const PILE = {x:PX+Math.cos(2.2)*(PRX+0.55), z:PZ+Math.sin(2.2)*(PRZ+0.55)},   /* 左前方岸邊（避開水牛喝水的位置） */ stM = mat(0x9AA0A6), stG = new THREE.CylinderGeometry(1,1,0.06,9);
   for(let i=0;i<6;i++){ const s = new THREE.Mesh(stG, stM), r = 0.17+rnd()*0.08; s.scale.set(r,1,r*0.8); s.position.set(PILE.x+(rnd()-0.5)*0.55, 0.1+(i>3?0.06:0), PILE.z+(rnd()-0.5)*0.35); s.rotation.set((rnd()-0.5)*0.3, rnd()*3, (rnd()-0.5)*0.3); scene.add(s); }
   const pileHit = new THREE.Mesh(new THREE.SphereGeometry(0.75,10,8), hitM); pileHit.position.set(PILE.x, 0.3, PILE.z); scene.add(pileHit);
+  /* 教師 2026-12-06：滑鼠經過或點選石頭堆，才在上方出現「打水漂仔」字卡（點選後顯示 2.5 秒） */
+  const cardEl = document.createElement('div'); cardEl.className = 'skipcard'; cardEl.textContent = '打水漂仔';
+  const card = new CSS2DObject(cardEl); card.position.set(PILE.x, 1.3, PILE.z); scene.add(card);
+  let cardHover = false, cardT = 0; const cardShow = ()=>cardEl.classList.toggle('on', cardHover || cardT>0);
   let skip = null;
   function throwStone(){
     if(skip) return;
-    const ang = -Math.PI/2 + (rnd()-0.5)*0.6, dx = Math.cos(ang), dz = Math.sin(ang), m = new THREE.Mesh(stG, mat(0x7E858D)); m.scale.set(0.28,1.5,0.22); scene.add(m);
+    const ang = Math.atan2(PZ-PILE.z, PX-PILE.x) + (rnd()-0.5)*0.6, dx = Math.cos(ang), dz = Math.sin(ang), m = new THREE.Mesh(stG, mat(0x7E858D)); m.scale.set(0.28,1.5,0.22); scene.add(m);
     const pts = [{x:PILE.x, z:PILE.z, y:0.5}]; let d = 2.6, L = 0;
     const n = 4+Math.floor(rnd()*3);
     for(let k=0;k<n;k++){ L += d; const x = PILE.x+dx*L, z = PILE.z+dz*L; if(!inWater(x,z,0.95)) break; pts.push({x, z, y:WY}); d *= 0.74; }
     skip = {m, pts, seg:0, t:0, sink:0}; SFX.whoosh(); }
   pondTick.push((dt,t)=>{
+    if(cardT>0){ cardT -= dt; if(cardT<=0) cardShow(); }
     if(!skip) return; const s = skip;
     if(s.seg >= s.pts.length-1){ s.sink += dt; s.m.position.y = WY - s.sink*0.4; if(s.sink>0.5){ scene.remove(s.m); skip = null; } return; }
     const a = s.pts[s.seg], b = s.pts[s.seg+1], len = Math.hypot(b.x-a.x, b.z-a.z), T = Math.max(0.16, 0.16*len), H = s.seg ? 0.22*len : 0.5;
@@ -4449,8 +4456,10 @@ function feedKindAt(x,z){
   el.addEventListener('pointerdown', e=>{ pd = {x:e.clientX, y:e.clientY}; }, true);
   el.addEventListener('pointerup', e=>{ const d = pd; pd = null; if(!d || Math.hypot(e.clientX-d.x, e.clientY-d.y)>6) return;
     if(hitOf(e, duckHit)){ e.stopImmediatePropagation(); SFX.quack(); dQuack = 0.8; dFast = 4; return; }
-    if(hitOf(e, pileHit)){ e.stopImmediatePropagation(); throwStone(); } }, true);
-  el.addEventListener('pointermove', e=>{ if(e.buttons) return; if(hitOf(e, duckHit) || hitOf(e, pileHit)) setTimeout(()=>{ el.style.cursor = 'pointer'; }, 0); });
+    if(hitOf(e, pileHit)){ e.stopImmediatePropagation(); cardT = 2.5; cardShow(); throwStone(); } }, true);
+  el.addEventListener('pointermove', e=>{ if(e.buttons) return; const onPile = hitOf(e, pileHit); if(onPile!==cardHover){ cardHover = onPile; cardShow(); }
+    if(onPile || hitOf(e, duckHit)) setTimeout(()=>{ el.style.cursor = 'pointer'; }, 0); });
+  el.addEventListener('pointerleave', ()=>{ if(cardHover){ cardHover = false; cardShow(); } });
 }
 /* 稻草人與麻雀（教師 2026-11-11）：每個稻草人的雙臂與腳邊的稻穗上停著麻雀；點稻草人 → 稻草人搖一搖，麻雀嚇得飛走，繞一圈後飛回 */
 {
@@ -4688,7 +4697,7 @@ const DOG_SPOTS = [
   {n:'台三線', say:'「台三線」在牛欄河的南邊，從前是防禦的邊界，也是樟腦與茶葉的產業走廊', st:()=>riverPointRaw(0.32,10.2+9.4*(RWK-1)/2+0.7), lk:()=>riverPointRaw(0.5,10.2+9.4*(RWK-1)/2+0.7), ly:0.3, photo:'', u:''},
   {n:'牛欄河', say:'這條是「牛欄河」', st:()=>riverPoint(0.58,6.4), lk:()=>riverPoint(0.5,-1.5), ly:0.1, photo:'assets/dongan-2.jpg', u:''},
   {n:'東安橋', say:'「東安橋」係五孔石砌拱橋，橫過牛欄河頂。', st:()=>riverPoint(BRIDGE_T,15), lk:()=>riverPoint(BRIDGE_T,0), ly:2.0, photo:'assets/dongan-1.jpg', u:''},
-  {n:'陂塘', say:'蓄在陂塘肚个紅金鯉，看起來又大又靚', st:()=>V3(57,15), lk:()=>V3(68.5,10), ly:0.5, photo:'', u:''},
+  {n:'陂塘', say:'蓄在陂塘肚个紅金鯉，看起來又大又靚', st:()=>V3(51.8,17.3), lk:()=>V3(68.5,10), ly:0.5, photo:'', u:''},
   {n:'田', say:'「田」在北邊，這裡友善耕作，歡迎石虎', st:()=>V3(22.5,-13.4), lk:()=>V3(10,-22), ly:0.4, photo:'', u:''},
   {n:'樹林', say:'「樹林」在後方', st:()=>V3(-8,-32.2), lk:()=>V3(-26,-38), ly:2.5, photo:'', u:''},
   {n:'半山區', say:'「半山區」在後面，一座座山丘', st:()=>V3(19,-32.5), lk:()=>V3(10,-54), ly:6.0, photo:'', u:''},
@@ -4872,7 +4881,7 @@ const SPOTS = (()=>{ const rp = (t,o)=>riverPoint(t,o), V = (x,y,z)=>new THREE.V
   const at = (p,y)=>V(p.x,y,p.z);
   return [
   {n:'台三線', say:'「遠方來个朋友」走的就是台三線：從前是防禦邊界（土牛溝、隘勇線），也是樟腦與茶葉的產業走廊。客家庄沿著丘陵與平原交界開墾，自然的地理走廊，就成了今日的台三線。', mk:at(rp(0.42,10.2),1.8), cam:at(rp(0.27,12.5),2.2), tg:at(rp(0.45,10.2),0.4)},
-  {n:'陂塘', say:'蓄在陂塘肚个紅金鯉，看起來又大又靚', mk:V(68.5,1.8,10), cam:V(56,6.5,24), tg:V(68.5,0.7,10)},
+  {n:'陂塘', say:'蓄在陂塘肚个紅金鯉，看起來又大又靚', mk:V(68.5,1.8,10), cam:V(50.4,8.5,30.3), tg:V(68.5,0.7,10)},
   {n:'水車', say:'「水車」摎陂塘个水送去田坵蔭田。陂塘囤水，除了蔭田，還做得畜魚仔', mk:V(-33,3.3,-9.1), cam:V(-25,3.2,0.5), tg:V(-33,1.4,-9)},
   {n:'河壩脣', say:'「牛欄河」个河壩脣有毛蟹、𧊅仔摎魚仔', mk:at(r1,1.8), cam:at(rp(0.7,10),2.0), tg:at(rp(0.55,0),0.4)},
   {n:'橋頭', say:'「東安橋」係五孔石砌拱橋，橫過牛欄河頂。', mk:at(r2,1.8), cam:at(rp(BRIDGE_T-0.09,12),2.6), tg:at(rp(BRIDGE_T,0),1.3)},
