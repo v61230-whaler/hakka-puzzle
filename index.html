@@ -344,6 +344,11 @@ const SFX = (()=>{ let ac = null, nb = null, wheelEnd = 0;
     eagle(){ go(t=>{ for(const st of [0,0.75]){ const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(2300,t+st); o.frequency.linearRampToValueAtTime(2900,t+st+0.12); o.frequency.exponentialRampToValueAtTime(1500,t+st+0.65);
       l.frequency.value = 38; lg.gain.value = 90; l.connect(lg); lg.connect(o.frequency); env(g,t+st,0.03,0.2,0.68); o.connect(g); g.connect(ac.destination); o.start(t+st); l.start(t+st); o.stop(t+st+0.7); l.stop(t+st+0.7); } }); },   /* 老鷹：「咿——呦」叫兩聲 */
     ding(){ go(t=>{ for(const [st,fq] of [[0,1319],[0.32,1047]]){ tone('sine',fq,null,t+st,0.9,0.22); tone('sine',fq*2,null,t+st,0.4,0.05); } }); },   /* 狗到齊：叮咚 */
+    quack(){ go(t=>{ for(const st of [0,0.2]){ const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(330,t+st); o.frequency.linearRampToValueAtTime(250,t+st+0.15); f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 2.5; env(g,t+st,0.015,0.5,0.16); o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t+st); o.stop(t+st+0.18); } }); },   /* 鴨嫲：呱呱（教師 2026-12-06） */
+    splash(){ go(t=>{ burst(t,0.22,0.35,'bandpass',1400,0.8,500); tone('sine',700,250,t,0.1,0.12); }); },   /* 汨洎鳥下水：噗通 */
+    whoosh(){ go(t=>burst(t,0.18,0.12,'bandpass',900,1.2,2600)); },   /* 丟石頭：咻 */
+    skip(){ go(t=>{ tone('sine',1500,600,t,0.06,0.12); burst(t,0.05,0.12,'bandpass',2500,2); }); },   /* 石頭點水：啵 */
+    plunk(){ go(t=>{ tone('sine',500,160,t,0.18,0.16); burst(t,0.12,0.15,'lowpass',900,0.7); }); },   /* 石頭沉下去：咚 */
   }; })();
 /* ---------- 資料：之後改課程只要改這一段 ---------- */
 const SITE = 'https://sites.google.com/view/sienpin/';
@@ -4334,6 +4339,118 @@ function feedKindAt(x,z){
       if(m.dead || !m.pel.length || m.age>9){ for(const q of m.pel) scene.remove(q.m); m.pel.length = 0; const l = FEED[m.kind], j = l.indexOf(m); if(j>=0) l.splice(j,1); meals.splice(i,1); }
     }
   });
+}
+/* 陂塘生物（教師 2026-12-06 選）：汨洎鳥（翠鳥，mi ci diauˋ）停在水中木樁上，不時俯衝下水叼魚；鴨嫲（abˋ maˇ）帶三隻鴨仔游水，水面有薸仔（piauˇ er，浮萍）；
+   岸邊一堆扁石頭，點一下就「打水漂仔」（daˊ shuiˊ piuˇ er），石頭在水面跳幾下再沉下去。用字讀音依教育部臺灣客語辭典（2026-12-06 查客語資料庫）。點鴨嫲：呱呱叫，鴨仔趕快跟緊。 */
+{
+  const PX = 68.5, PZ = 10, PRX = 8.4, PRZ = 6.8, WY = 0.125;
+  const inWater = (x,z,k=0.92)=>((x-PX)/(PRX*k))**2+((z-PZ)/(PRZ*k))**2 < 1;
+  const el = renderer.domElement, rc = new THREE.Raycaster(), p2 = new THREE.Vector2();
+  const ray = e=>{ const r = el.getBoundingClientRect(); p2.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); rc.setFromCamera(p2, camera); return rc; };
+  const hitOf = (e, obj)=>{ const r = ray(e), h = r.intersectObject(obj, false)[0]; return !!h && h.distance < solidD(r); };
+  const yawTo = (vx,vz)=>Math.atan2(-vz, vx);
+  const turn = (cur, tgt, mx)=>{ const df = ((tgt-cur+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return cur + Math.max(-mx, Math.min(mx, df)); };
+  const hitM = new THREE.MeshBasicMaterial({visible:false});
+
+  /* ── 薸仔：三片浮萍，貼在岸邊 ── */
+  const weedM = mat(0x7CC242), weedG = new THREE.CylinderGeometry(1,1,0.02,6);
+  for(const ca of [2.4, 3.3, 4.3]){ const cx = PX+Math.cos(ca)*PRX*0.78, cz = PZ+Math.sin(ca)*PRZ*0.78;
+    for(let i=0;i<70;i++){ const a = rnd()*Math.PI*2, d = Math.sqrt(rnd())*1.2, x = cx+Math.cos(a)*d, z = cz+Math.sin(a)*d*0.8; if(!inWater(x,z,0.97)) continue;
+      const s = 0.045+rnd()*0.045, w = new THREE.Mesh(weedG, weedM); w.scale.set(s,1,s); w.position.set(x, WY+0.01, z); scene.add(w); } }
+
+  /* ── 鴨嫲＋三隻鴨仔 ── */
+  function makeDuck(body, bill){
+    const g = new THREE.Group(), bm = mat(body), km = mat(bill), ey = mat(0x1E1E1E);
+    g.add(S(new THREE.SphereGeometry(1,12,9),0,0.16,0,0.5,0.3,0.33,bm));
+    g.add(S(new THREE.ConeGeometry(0.16,0.32,8).rotateZ(Math.PI/2+0.5),-0.5,0.3,0,1,1,1,bm));
+    g.add(S(new THREE.CylinderGeometry(0.11,0.15,0.3,8),0.33,0.42,0,1,1,1,bm));
+    const hd = S(new THREE.SphereGeometry(0.2,10,8),0.42,0.62,0,1,1,1,bm); g.add(hd);
+    g.add(S(new THREE.BoxGeometry(0.22,0.05,0.15),0.65,0.58,0,1,1,1,km));
+    for(const sz of [-1,1]) g.add(S(new THREE.SphereGeometry(0.035,6,5),0.54,0.68,sz*0.15,1,1,1,ey));
+    const wings = []; for(const sz of [-1,1]){ const w = S(new THREE.SphereGeometry(1,8,6),-0.05,0.24,sz*0.3,0.32,0.13,0.06,bm); g.add(w); wings.push(w); }
+    g.userData.wings = wings; return g; }
+  const DCX = PX-1.0, DCZ = PZ-0.8, DRX = PRX*0.5, DRZ = PRZ*0.45;
+  const ducks = [makeDuck(0xF7F3EA, 0xF08A24), ...[0,1,2].map(()=>makeDuck(0xFFD54A, 0xF0A030))];
+  ducks.forEach((d,i)=>{ d.scale.setScalar(i ? 0.45 : 1.1); scene.add(d); d.userData.yaw = 0; });
+  const duckHit = new THREE.Mesh(new THREE.SphereGeometry(1.1,10,8), hitM); scene.add(duckHit);
+  let dPh = 0, dFast = 0, dQuack = 0;
+  pondTick.push((dt,t)=>{
+    dFast = Math.max(0, dFast-dt); dQuack = Math.max(0, dQuack-dt);
+    dPh += dt*(0.05 + (dFast>0 ? 0.03 : 0));
+    const sp = dFast>0 ? 0.7 : 1;   /* 鴨仔跟在鴨嫲後面排成一列；被叫了就跟緊一點 */
+    ducks.forEach((d,i)=>{ const a = dPh*Math.PI*2 - (i ? (0.34 + (i-1)*0.24)*sp : 0), x = DCX+Math.cos(a)*DRX, z = DCZ+Math.sin(a)*DRZ;
+      const vx = -Math.sin(a)*DRX, vz = Math.cos(a)*DRZ;
+      d.userData.yaw = turn(d.userData.yaw, yawTo(vx,vz), 3*dt); d.rotation.y = d.userData.yaw;
+      d.position.set(x, WY-0.05+0.02*Math.sin(t*2.2+i), z);
+      const f = (i===0 && dQuack>0) ? Math.sin(t*22)*0.6 : 0; d.userData.wings[0].rotation.x = f; d.userData.wings[1].rotation.x = -f;
+      if(i===0) duckHit.position.set(x, 0.5, z);
+      if(rnd() < dt*0.35) addRipple(x - Math.cos(d.userData.yaw)*0.5*(i?0.45:1.1), z + Math.sin(d.userData.yaw)*0.5*(i?0.45:1.1), i ? 0.15 : 0.3); });
+  });
+
+  /* ── 汨洎鳥：停在水中木樁上，每 8～14 秒俯衝下水叼一尾小魚，飛回木樁吞下去 ── */
+  const STK = {x:PX+6.3, z:PZ+2.3}, STH = 1.5;
+  scene.add(S(new THREE.CylinderGeometry(0.09,0.12,STH+0.2,7), STK.x, (STH+0.2)/2-0.1, STK.z, 1,1,1, mat(0x7A5532)));
+  const kf = new THREE.Group(), kb = new THREE.Group(); kf.add(kb); kf.rotation.order = 'YXZ';
+  { const blue = mat(0x1E9BD7), dk = mat(0x14628F), org = mat(0xE8782A), blk = mat(0x1E1E1E), wht = mat(0xFFFFFF);
+    kb.add(S(new THREE.SphereGeometry(1,10,8),0,0.16,0,0.2,0.15,0.14,blue));
+    kb.add(S(new THREE.SphereGeometry(1,10,8),0.02,0.1,0,0.17,0.1,0.12,org));
+    kb.add(S(new THREE.SphereGeometry(0.13,10,8),0.17,0.3,0,1,1,1,blue));
+    kb.add(S(new THREE.SphereGeometry(0.05,6,5),0.2,0.26,0.1,1,1,1,wht)); kb.add(S(new THREE.SphereGeometry(0.05,6,5),0.2,0.26,-0.1,1,1,1,wht));
+    kb.add(S(new THREE.SphereGeometry(0.022,6,5),0.27,0.32,0.09,1,1,1,blk)); kb.add(S(new THREE.SphereGeometry(0.022,6,5),0.27,0.32,-0.09,1,1,1,blk));
+    kb.add(S(new THREE.ConeGeometry(0.035,0.26,6).rotateZ(-Math.PI/2),0.41,0.29,0,1,1,1,blk));
+    kb.add(S(new THREE.BoxGeometry(0.16,0.03,0.08),-0.24,0.13,0,1,1,1,dk));
+    kb.userData.wings = [-1,1].map(sz=>{ const w = new THREE.Group(); w.position.set(0,0.2,sz*0.1); w.add(S(new THREE.SphereGeometry(1,8,6),-0.04,0,sz*0.12,0.13,0.025,0.15,dk)); kb.add(w); return w; });
+    const fish = new THREE.Group(); fish.add(S(new THREE.SphereGeometry(1,8,6),0,0,0,0.09,0.035,0.03,mat(0xC8D3DC))); fish.add(S(new THREE.ConeGeometry(0.03,0.06,4).rotateZ(Math.PI/2),-0.11,0,0,1,1,1,mat(0xC8D3DC)));
+    fish.position.set(0.47,0.27,0); fish.rotation.y = Math.PI/2; fish.visible = false; kb.add(fish); kb.userData.fish = fish; }
+  kf.scale.setScalar(1.7); scene.add(kf);
+  const K = {st:'perch', t:0, wait:5+rnd()*5, w:null, yaw:2.3};
+  const perchPos = ()=>({x:STK.x, y:STH-0.1+0.02, z:STK.z});
+  const flap = on=>{ const a = on ? Math.sin(performance.now()*0.05)*0.9 : 0; kb.userData.wings[0].rotation.x = -a; kb.userData.wings[1].rotation.x = a; };
+  pondTick.push((dt,t)=>{
+    K.t += dt; const P = perchPos();
+    if(K.st==='perch' || K.st==='eat'){
+      kf.position.set(P.x, P.y, P.z); kf.rotation.x = 0; flap(false);
+      kf.rotation.y = K.yaw + Math.sin(t*0.7)*0.25;
+      if(K.st==='eat' && K.t>1.6){ kb.userData.fish.visible = false; K.st = 'perch'; K.t = 0; K.wait = 8+rnd()*6; }
+      if(K.st==='perch' && K.t>K.wait){ let w; for(let n=0;n<20;n++){ const a = rnd()*Math.PI*2, d = 1.5+rnd()*2.5; w = {x:STK.x+Math.cos(a)*d-1.2, z:STK.z+Math.sin(a)*d*0.8-0.6}; if(inWater(w.x,w.z,0.85)) break; }
+        K.w = w; K.st = 'dive'; K.t = 0; K.yaw = yawTo(w.x-P.x, w.z-P.z); } }
+    else if(K.st==='dive'){ const T = 0.8, k = Math.min(1, K.t/T);
+      kf.position.set(P.x+(K.w.x-P.x)*k, P.y + 0.5*Math.sin(k*Math.PI)*(1-k) + (WY-0.05-P.y)*k*k, P.z+(K.w.z-P.z)*k); kf.rotation.y = K.yaw; kf.rotation.x = 0; kb.rotation.z = -1.1*k*k; flap(k<0.6);
+      if(k>=1){ addRipple(K.w.x, K.w.z, 0.6); SFX.splash(); K.st = 'under'; K.t = 0; kf.visible = false; } }
+    else if(K.st==='under'){ if(K.t>0.35){ kf.visible = true; kb.userData.fish.visible = true; addRipple(K.w.x, K.w.z, 0.4); K.st = 'rise'; K.t = 0; K.yaw = yawTo(P.x-K.w.x, P.z-K.w.z); } }
+    else if(K.st==='rise'){ const T = 1.1, k = Math.min(1, K.t/T), e = k*k*(3-2*k);
+      kf.position.set(K.w.x+(P.x-K.w.x)*e, WY + (P.y-WY)*Math.sin(e*Math.PI/2) + 0.4*Math.sin(k*Math.PI), K.w.z+(P.z-K.w.z)*e); kf.rotation.y = K.yaw; kb.rotation.z = 0.5*(1-k); flap(k<0.95);
+      if(k>=1){ kb.rotation.z = 0; K.st = 'eat'; K.t = 0; K.yaw = 2.3; } }
+  });
+
+  /* ── 打水漂仔：岸邊一堆扁石頭 ── */
+  const PILE = {x:PX-0.6, z:PZ+PRZ+0.55}, stM = mat(0x9AA0A6), stG = new THREE.CylinderGeometry(1,1,0.06,9);
+  for(let i=0;i<6;i++){ const s = new THREE.Mesh(stG, stM), r = 0.17+rnd()*0.08; s.scale.set(r,1,r*0.8); s.position.set(PILE.x+(rnd()-0.5)*0.55, 0.1+(i>3?0.06:0), PILE.z+(rnd()-0.5)*0.35); s.rotation.set((rnd()-0.5)*0.3, rnd()*3, (rnd()-0.5)*0.3); scene.add(s); }
+  const pileHit = new THREE.Mesh(new THREE.SphereGeometry(0.75,10,8), hitM); pileHit.position.set(PILE.x, 0.3, PILE.z); scene.add(pileHit);
+  let skip = null;
+  function throwStone(){
+    if(skip) return;
+    const ang = -Math.PI/2 + (rnd()-0.5)*0.6, dx = Math.cos(ang), dz = Math.sin(ang), m = new THREE.Mesh(stG, mat(0x7E858D)); m.scale.set(0.28,1.5,0.22); scene.add(m);
+    const pts = [{x:PILE.x, z:PILE.z, y:0.5}]; let d = 2.6, L = 0;
+    const n = 4+Math.floor(rnd()*3);
+    for(let k=0;k<n;k++){ L += d; const x = PILE.x+dx*L, z = PILE.z+dz*L; if(!inWater(x,z,0.95)) break; pts.push({x, z, y:WY}); d *= 0.74; }
+    skip = {m, pts, seg:0, t:0, sink:0}; SFX.whoosh(); }
+  pondTick.push((dt,t)=>{
+    if(!skip) return; const s = skip;
+    if(s.seg >= s.pts.length-1){ s.sink += dt; s.m.position.y = WY - s.sink*0.4; if(s.sink>0.5){ scene.remove(s.m); skip = null; } return; }
+    const a = s.pts[s.seg], b = s.pts[s.seg+1], len = Math.hypot(b.x-a.x, b.z-a.z), T = Math.max(0.16, 0.16*len), H = s.seg ? 0.22*len : 0.5;
+    s.t += dt; const k = Math.min(1, s.t/T);
+    s.m.position.set(a.x+(b.x-a.x)*k, a.y+(b.y-a.y)*k + H*4*k*(1-k), a.z+(b.z-a.z)*k); s.m.rotation.y += dt*25;
+    if(k>=1){ s.seg++; s.t = 0; const last = s.seg >= s.pts.length-1; addRipple(b.x, b.z, last ? 0.5 : 0.3); if(last) SFX.plunk(); else SFX.skip(); }
+  });
+
+  /* 點擊：鴨嫲、石頭堆（捕獲階段，搶在投食之前） */
+  let pd = null;
+  el.addEventListener('pointerdown', e=>{ pd = {x:e.clientX, y:e.clientY}; }, true);
+  el.addEventListener('pointerup', e=>{ const d = pd; pd = null; if(!d || Math.hypot(e.clientX-d.x, e.clientY-d.y)>6) return;
+    if(hitOf(e, duckHit)){ e.stopImmediatePropagation(); SFX.quack(); dQuack = 0.8; dFast = 4; return; }
+    if(hitOf(e, pileHit)){ e.stopImmediatePropagation(); throwStone(); } }, true);
+  el.addEventListener('pointermove', e=>{ if(e.buttons) return; if(hitOf(e, duckHit) || hitOf(e, pileHit)) setTimeout(()=>{ el.style.cursor = 'pointer'; }, 0); });
 }
 /* 稻草人與麻雀（教師 2026-11-11）：每個稻草人的雙臂與腳邊的稻穗上停著麻雀；點稻草人 → 稻草人搖一搖，麻雀嚇得飛走，繞一圈後飛回 */
 {
