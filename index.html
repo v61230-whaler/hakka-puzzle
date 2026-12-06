@@ -339,8 +339,8 @@ const SFX = (()=>{ let ac = null, nb = null, wheelEnd = 0;
     clack(){ go(t=>{ for(let i=0;i<3;i++) burst(t+i*0.09,0.025,0.5,'bandpass',3200,5); }); },              /* 毛蟹：喀喀 */
     bell(){ go(t=>{ [[1,0.22,4],[2.0,0.08,2.5],[2.76,0.07,2],[5.4,0.03,1.2]].forEach(([m,pk,d])=>{ const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 196*m; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(pk,t+0.008); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+0.05); }); burst(t,0.05,0.15,'bandpass',1500,1); }); },   /* 太和宮：噹～ */
     shutter(){ go(t=>{ for(const st of [0,0.07]){ burst(t+st,0.012,0.6,'highpass',5000,0.7); tone('square',4200,2600,t+st,0.008,0.12); } burst(t+0.02,0.04,0.12,'bandpass',2500,1.5); }); },   /* 相片：喀嚓（教師：清脆一點） */
-    beep2(){ go(t=>{ for(const st of [0,0.95]){ const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 1000; f.type = 'lowpass'; f.frequency.value = 3000;
-      g.gain.setValueAtTime(0.0001,t+st); g.gain.exponentialRampToValueAtTime(0.13,t+st+0.02); g.gain.setValueAtTime(0.13,t+st+0.66); g.gain.exponentialRampToValueAtTime(0.0001,t+st+0.72); o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t+st); o.stop(t+st+0.75); } }); },   /* 教師 2026-12-06：狗狗集合改成「嗶～嗶～」兩長聲（取代警報聲） */
+    beep2(){ go(t=>{ for(const st of [0,0.95]){ const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 1600; f.type = 'lowpass'; f.frequency.value = 3000;
+      g.gain.setValueAtTime(0.0001,t+st); g.gain.exponentialRampToValueAtTime(0.13,t+st+0.02); g.gain.setValueAtTime(0.13,t+st+0.66); g.gain.exponentialRampToValueAtTime(0.0001,t+st+0.72); o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t+st); o.stop(t+st+0.75); } }); },   /* 教師 2026-12-06：狗狗集合改成「嗶～嗶～」兩長聲（取代警報聲）；同日要再高音：1000→1600 Hz */
     eagle(){ go(t=>{ for(const st of [0,0.75]){ const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(2300,t+st); o.frequency.linearRampToValueAtTime(2900,t+st+0.12); o.frequency.exponentialRampToValueAtTime(1500,t+st+0.65);
       l.frequency.value = 38; lg.gain.value = 90; l.connect(lg); lg.connect(o.frequency); env(g,t+st,0.03,0.2,0.68); o.connect(g); g.connect(ac.destination); o.start(t+st); l.start(t+st); o.stop(t+st+0.7); l.stop(t+st+0.7); } }); },   /* 老鷹：「咿——呦」叫兩聲 */
     ding(){ go(t=>{ for(const [st,fq] of [[0,1319],[0.32,1047]]){ tone('sine',fq,null,t+st,0.9,0.22); tone('sine',fq*2,null,t+st,0.4,0.05); } }); },   /* 狗到齊：叮咚 */
@@ -2231,7 +2231,7 @@ let dogApi = null, mouseNav = null, peopleNav = null;
     G.mode = 'call'; G.t = 0; G.hold = 0; G.late = 0; fr = frA; SFX.beep2(); /* 集合期間地塊也能走 */
     ds.forEach((d,i)=>{ if(d.state==='init' || d.tour) return;
       if(d.pair){ d.pair.paired = false; d.pair = null; } d.paired = false; d.barkT = 0; d.flee = 0;
-      d.gat = true; d.arr = false; d.gT = 0; d.slot = slotOf(i); d.path = []; d.replan = 0; d.state = 'gather'; d.run = true; d.mood = 0; }); }
+      d.gat = true; d.arr = false; d.rush = false; d.gT = 0; d.slot = slotOf(i); d.path = []; d.replan = 0; d.state = 'gather'; d.run = true; d.mood = 0; }); }
   function gatherEnd(quiet){
     G.mode = 'idle'; fr = frN; if(!quiet) SFX.whistle();   /* 教師 2026-12-06：到齊 3 秒後自動解散不放音效；集合中再點腳印提早解散才吹哨 */
     ds.forEach(d=>{ if(!d.gat) return; d.gat = false; d.arr = false; d.state = 'wait'; d.wait = 0.2+rnd()*1.6; d.path = []; d.paired = false; d.pair = null;
@@ -2306,8 +2306,8 @@ let dogApi = null, mouseNav = null, peopleNav = null;
         if(G.mode==='call'){ lotPaw.material.map = pawCall; lotPaw.material.opacity = 0.55+0.45*k; lotPaw.scale.setScalar(1+0.14*k); }
         else { lotPaw.material.map = pawTex; lotPaw.material.opacity = 0.6+0.4*k; lotPaw.scale.setScalar(1+0.03*k); } }
       if(G.mode==='call'){ G.t += dt; const live = ds.filter(d=>d.gat), rest = live.filter(d=>!d.arr);
-        /* 教師 2026-11-27：其他狗都到了，最後一隻 3 秒後一定出現（還沒到就直接跳進自己的位置） */
-        if(live.length>1 && rest.length===1){ G.late += dt; if(G.late>=3){ const L = rest[0]; L.x = L.slot.x; L.z = L.slot.z; L.arr = true; L.path = []; L.sp = 0; L.gy = heightAt(L.x,L.z); L.hop = {t:0, T:0.5, a:L.gy, H:1.0}; } }
+        /* 教師 2026-12-06：倒數第二隻到了以後，最後一隻要在 5 秒內跑到（不可瞬間出現）：依剩下距離算速度，直線跑過來，約 4.5 秒到 */
+        if(live.length>1 && rest.length===1){ G.late += dt; const L = rest[0]; if(!L.rush){ L.rush = true; L.path = []; L.rushV = Math.max(5.5, Math.hypot(L.slot.x-L.x, L.slot.z-L.z)/4.2); } }
         if(live.every(d=>d.arr) || G.t>150){ G.mode = 'hold'; G.hold = 3; if(live.every(d=>d.arr)) SFX.ding(); } }
       else if(G.mode==='hold'){ G.hold -= dt; if(G.hold<=0) gatherEnd(true); } }
     /* 狗彼此不穿過身體（教師 2026-11-27）：太近的兩隻互相推開，稍微往側邊偏，迎面走來時才會錯身而過；推到不能走的地方就不推 */
@@ -2342,9 +2342,9 @@ let dogApi = null, mouseNav = null, peopleNav = null;
         const sd = Math.hypot(d.slot.x-d.x, d.slot.z-d.z); d.gT = (d.gT||0)+dt;
         if(!d.arr){
           if(sd<0.4) d.arr = true;
-          else if(d.gT>25){ /* 路走不通或太慢：直接鑽過去（不管障礙）走向位置 */
+          else if(d.gT>25 || d.rush){ /* 路走不通或太慢（或是最後一隻）：直接鑽過去（不管障礙）跑向位置 */
             const ty = Math.atan2(d.slot.x-d.x, d.slot.z-d.z), df = ((ty-d.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; d.yaw += Math.max(-8*dt,Math.min(8*dt,df));
-            d.sp = Math.min(5.5, d.sp+10*dt); const st = Math.min(sd, d.sp*dt); d.x += (d.slot.x-d.x)/sd*st; d.z += (d.slot.z-d.z)/sd*st; }
+            d.sp = d.rush ? Math.min(d.rushV, d.sp+40*dt) : Math.min(5.5, d.sp+10*dt); const st = Math.min(sd, d.sp*dt); d.x += (d.slot.x-d.x)/sd*st; d.z += (d.slot.z-d.z)/sd*st; }
           else if(sd<2.4 && los(d,d.slot)){ d.path = []; steer(d, d.slot.x, d.slot.z, 3.0, dt, true); }
           else { d.replan -= dt;
             if(!d.path.length && d.replan<=0){ const sc0 = startCell(d), gc = startCell(d.slot); d.replan = 1.0;
