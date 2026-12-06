@@ -87,16 +87,16 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 /* 景點滾輪（教師 2026-12-06）：「回到全景 ▾」展開，一次露三個、中間放大加亮框，滾輪／上下滑／點上下一個轉動，按中間才飛過去 */
 .rgrp{position:relative;display:inline-flex}
 .tools .rgrp #btnReset{border-radius:999px 0 0 999px;padding-right:9px}
-.tools .rgrp #btnSpots{--c:#2F6FD6;border-radius:0 999px 999px 0;margin-left:-2px;padding:8px 11px 8px 8px;font-size:15px}
+.tools .rgrp #btnSpots{--c:#2F6FD6;border-radius:0 999px 999px 0;margin-left:-2px;padding:8px 10px;font-size:15px;justify-content:center}
 .tools .rgrp #btnSpots[aria-expanded="true"]{filter:brightness(1.15)}
 .tools .rgrp #btnReset[aria-pressed="true"]{box-shadow:0 3px 0 rgba(20,30,50,.28)}
 .rgrp:has(#btnReset[aria-pressed="true"]){border-radius:999px;box-shadow:0 0 0 2px #fff,0 0 0 5px #2F6FD6} /* 外框圈住整顆「回到全景 ▾」 */
 /* 教師 2026-12-06：滾輪要和上面的按鈕同一系列——同樣藍底、白邊、白色粗體字、平底陰影；中間那格是白色膠囊（像按鈕按下時的外框） */
-.wheel{position:absolute;left:0;top:calc(100% + 10px);width:100%;min-width:140px;height:120px;border-radius:22px;background:#2F6FD6;border:2px solid #fff;box-shadow:0 3px 0 rgba(20,30,50,.28);z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .16s ease,transform .18s ease}
+.wheel{position:absolute;left:0;top:calc(100% + 10px);width:100%;box-sizing:border-box;height:120px;border-radius:18px;background:#2F6FD6;border:2px solid #fff;box-shadow:0 3px 0 rgba(20,30,50,.28);z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .16s ease,transform .18s ease}
 .wheel.show{opacity:1;transform:none;pointer-events:auto}
 .wheel:active{cursor:grabbing}
-.wclip{position:absolute;inset:0;border-radius:20px;overflow:hidden}
-.wlens{position:absolute;left:7px;right:7px;top:40px;height:36px;border-radius:999px;background:#fff;box-shadow:0 2px 0 rgba(20,30,50,.22);pointer-events:none}
+.wclip{position:absolute;inset:0;border-radius:16px;overflow:hidden}
+.wlens{position:absolute;left:6px;right:6px;top:40px;height:36px;border-radius:999px;background:#fff;box-shadow:0 2px 0 rgba(20,30,50,.22);pointer-events:none}
 .wit{position:absolute;left:0;right:0;top:40px;height:36px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px/1 var(--f-body);white-space:nowrap;will-change:transform,opacity;pointer-events:none}
 .wit.c{color:#2F6FD6}
 
