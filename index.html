@@ -1989,7 +1989,7 @@ let dogApi = null, mouseNav = null, peopleNav = null;
       g.add(S(new THREE.SphereGeometry(1,9,7),0,by-0.1,0.02,0.22*bw,0.12,0.38*bl,FL));        /* fluffy belly skirt */
       if(o.chestK){ g.add(S(new THREE.SphereGeometry(1,8,6),0,by-0.09,0.3*bl+0.05,0.22*bw,0.14,0.2,fc)); g.add(S(new THREE.SphereGeometry(1,8,6),0,by+0.0,0.4*bl+0.09,0.12*bw,0.15,0.1,fc)); } else g.add(S(new THREE.SphereGeometry(1,8,6),0,by-0.03,0.3*bl,0.2*bw,0.2,0.16,fc));          /* chest */
       for(const sx of [-1,1]){ g.add(S(new THREE.SphereGeometry(1,7,5),sx*0.13*bw,by-0.07,-0.2*bl,0.09,0.16,0.14,FL)); g.add(S(new THREE.SphereGeometry(1,7,5),sx*0.12*bw,by-0.18,0.22*bl,0.07,0.12,0.07,fl2)); }
-      if(o.shoulderRust) for(const sx of [-1,1]) g.add(S(new THREE.SphereGeometry(1,7,5),sx*0.26*bw,by-0.1,0.2*bl+0.08,0.05,0.08,0.09,matBase(o.acc)));
+      if(o.shoulderRust) for(const sx of [-1,1]) g.add(S(new THREE.SphereGeometry(1,7,5),sx*0.17*bw,by-0.09,0.3*bl+0.08,0.045,0.07,0.08,matBase(o.acc)));   /* 教師 2026-12-06：鏽褐肩毛原本浮在身體外、中間透空，收回貼在胸口兩側 */
     }
     if(o.blaze){ head.add(S(new THREE.SphereGeometry(1,7,5),0,0.1,0.2,0.04,0.05,0.12,mat(0xFFFFFF))); if(o.blazeW) head.add(S(new THREE.SphereGeometry(1,7,5),0,0.07,0.29,0.055,0.05,0.08,mat(0xFFFFFF))); head.add(S(new THREE.SphereGeometry(1,7,5),0,-0.02,0.3,0.07,0.055,0.07,mat(0xFFFFFF))); }
     if(o.brow){ for(const sx of [-1,1]){ head.add(S(new THREE.SphereGeometry(0.025,6,5),sx*0.065,0.14,0.19,1,1,1,acc)); head.add(S(new THREE.SphereGeometry(1,6,5),sx*0.11,-0.03,0.17,0.04,0.06,0.07,acc)); } }
@@ -3515,7 +3515,7 @@ let highlightLessonSign = () => {};
     { const ap = new THREE.Group(); ap.position.set(-1.45,0.07,-2.51);   /* 教師 2026-12-06：腳不要陷進地塊 */ ap.rotation.y = 0.5236; ap.scale.setScalar(1.8); st.add(ap);
       const skin = mat(0xFFDDB8);
       /* 阿婆：坐在矮凳上，灰白頭髮挽髻，面向孫仔 */
-      const po = new THREE.Group(); po.position.set(-0.4,0,0); po.rotation.y = 0.3; ap.add(po);   /* 教師 2026-12-06：兩人並排坐，各看各的（阿婆看書、孫仔滑平板） */
+      const po = new THREE.Group(); po.position.set(-0.55,0,0); po.rotation.y = Math.PI/2; ap.add(po);   /* 教師 2026-12-06 再改：祖孫面對面坐 */   /* 教師 2026-12-06：兩人並排坐，各看各的（阿婆看書、孫仔滑平板） */
       add(po, new THREE.BoxGeometry(0.5,0.08,0.42), mat(0x9A6B43), 0,0.34,0);
       for(const [sx,sz] of [[-0.2,-0.16],[0.2,-0.16],[-0.2,0.16],[0.2,0.16]]) add(po, new THREE.CylinderGeometry(0.03,0.03,0.3,5), mat(0x7A5233), sx,0.15,sz);
       for(const sx of [-0.09,0.09]){ const th = add(po, new THREE.CylinderGeometry(0.065,0.065,0.34,6), mat(0x3E4A61), sx,0.45,0.13); th.rotation.x = Math.PI/2;
@@ -3524,19 +3524,19 @@ let highlightLessonSign = () => {};
       for(const sx of [-1,1]){ const a = add(po, new THREE.CylinderGeometry(0.045,0.045,0.32,5), mat(0x6C8EBF), sx*0.17,0.66,0.1); a.rotation.x = -1.1; a.rotation.z = sx*0.25; add(po, new THREE.SphereGeometry(0.05,6,5), skin, sx*0.14,0.66,0.24); }
       /* 教師 2026-12-02：阿婆手上拿客語課本（封面寫「客語」，兩面都貼，從哪邊看都看得到） */
       /* 教師 2026-12-06：書打開拿向自己在看（內頁朝阿婆、綠色封面朝外，封面寫「客語」） */
-      { const bk = new THREE.Group(); bk.position.set(0,0.74,0.27); bk.rotation.x = -0.95; po.add(bk);
+      { const bk = new THREE.Group(); bk.position.set(0,0.74,0.27); bk.rotation.x = 0.8; po.add(bk);   /* 教師 2026-12-06 再更正：書頁朝阿婆自己的臉（-z 面朝她），封面朝外 */
         const cov = canvasTex(170,220,(x,w,h)=>{ x.fillStyle = '#2E9E6B'; x.fillRect(0,0,w,h); x.fillStyle = '#FFFFFF'; x.font = FONT(64); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('客語', w/2, h*0.5); });
-        for(const sx of [-1,1]){ const hf = new THREE.Group(); hf.rotation.y = sx*0.35; bk.add(hf);
-          add(hf, new THREE.BoxGeometry(0.2,0.28,0.012), mat(0x2E9E6B), sx*0.1,0,-0.008);
-          add(hf, new THREE.BoxGeometry(0.19,0.27,0.012), mat(0xFBF8F0), sx*0.1,0,0.004);
-          for(const ly of [-0.08,-0.03,0.02,0.07]) add(hf, new THREE.BoxGeometry(0.13,0.008,0.002), mat(0x9AA3AE), sx*0.1,ly,0.011);   /* 內頁的字行 */
-          if(sx>0){ const c = textPlane(0.2,0.28,cov); c.material.side = THREE.FrontSide; c.position.set(0.1,0,-0.0145); c.rotation.y = Math.PI; hf.add(c); } } }
+        for(const sx of [-1,1]){ const hf = new THREE.Group(); hf.rotation.y = -sx*0.35; bk.add(hf);
+          add(hf, new THREE.BoxGeometry(0.2,0.28,0.012), mat(0x2E9E6B), sx*0.1,0,0.008);
+          add(hf, new THREE.BoxGeometry(0.19,0.27,0.012), mat(0xFBF8F0), sx*0.1,0,-0.004);
+          for(const ly of [-0.08,-0.03,0.02,0.07]) add(hf, new THREE.BoxGeometry(0.13,0.008,0.002), mat(0x9AA3AE), sx*0.1,ly,-0.011);   /* 內頁的字行 */
+          if(sx>0){ const c = textPlane(0.2,0.28,cov); c.material.side = THREE.FrontSide; c.position.set(0.1,0,0.0145); hf.add(c); } } }
       add(po, new THREE.SphereGeometry(0.15,10,8), skin, 0,1.0,0);
       add(po, new THREE.SphereGeometry(0.155,10,6,0,Math.PI*2,0,Math.PI*0.5), mat(0xD9D9D9), 0,1.02,-0.015);
       add(po, new THREE.SphereGeometry(0.075,8,6), mat(0xD9D9D9), 0,1.1,-0.14);   /* 髻 */
       for(const sx of [-0.05,0.05]) add(po, new THREE.SphereGeometry(0.018,5,4), mat(0x2B2B2B), sx,1.02,0.14);
       /* 孫仔：坐在阿婆旁邊的矮凳上，低頭滑平板（教師 2026-12-06） */
-      const ch = new THREE.Group(); ch.position.set(0.42,0,0.05); ch.rotation.y = -0.3; ch.scale.setScalar(0.88); ap.add(ch);
+      const ch = new THREE.Group(); ch.position.set(0.55,0,0); ch.rotation.y = -Math.PI/2; ch.scale.setScalar(0.88); ap.add(ch);
       add(ch, new THREE.BoxGeometry(0.46,0.08,0.4), mat(0x9A6B43), 0,0.34,0);
       for(const [sx,sz] of [[-0.18,-0.15],[0.18,-0.15],[-0.18,0.15],[0.18,0.15]]) add(ch, new THREE.CylinderGeometry(0.03,0.03,0.3,5), mat(0x7A5233), sx,0.15,sz);
       for(const sx of [-0.08,0.08]){ const th = add(ch, new THREE.CylinderGeometry(0.055,0.055,0.32,6), mat(0x3B5998), sx,0.44,0.12); th.rotation.x = Math.PI/2;
@@ -3544,9 +3544,9 @@ let highlightLessonSign = () => {};
       add(ch, new THREE.CylinderGeometry(0.12,0.14,0.38,8), mat(0xFFC83D), 0,0.6,-0.02);
       for(const sx of [-1,1]){ const a = add(ch, new THREE.CylinderGeometry(0.035,0.035,0.28,5), mat(0xFFC83D), sx*0.13,0.6,0.09); a.rotation.x = -1.15; a.rotation.z = sx*0.22; add(ch, new THREE.SphereGeometry(0.04,6,5), skin, sx*0.1,0.6,0.22); }
       /* 平板拿向自己：螢幕朝孫仔的臉 */
-      { const tb = new THREE.Group(); tb.position.set(0,0.66,0.24); tb.rotation.x = -1.0; ch.add(tb);
+      { const tb = new THREE.Group(); tb.position.set(0,0.66,0.24); tb.rotation.x = 0.85; ch.add(tb);   /* 教師 2026-12-06 再更正：螢幕（-z 面）朝孫仔自己的臉 */
         add(tb, new THREE.BoxGeometry(0.3,0.22,0.025), mat(0x2B2F36), 0,0,0);
-        add(tb, new THREE.BoxGeometry(0.26,0.18,0.01), new THREE.MeshStandardMaterial({color:0x7FD3FF, emissive:0x3FA9F5, emissiveIntensity:0.6}), 0,0,0.014); }
+        add(tb, new THREE.BoxGeometry(0.26,0.18,0.01), new THREE.MeshStandardMaterial({color:0x7FD3FF, emissive:0x3FA9F5, emissiveIntensity:0.6}), 0,0,-0.014); }
       const hd = new THREE.Group(); hd.position.set(0,0.92,0.02); hd.rotation.x = 0.35; ch.add(hd);   /* 低頭看平板 */
       add(hd, new THREE.SphereGeometry(0.13,10,8), skin, 0,0,0);
       add(hd, new THREE.SphereGeometry(0.135,10,6,0,Math.PI*2,0,Math.PI*0.55), mat(0x1E1B1B), 0,0.02,-0.01);
@@ -3892,6 +3892,11 @@ function wanderWalker(w, dt, tm){ const p = w.g.position;
     if(!pts || pts.length<2){ w.fw = 0.8; return; }
     w.fp = pts; w.fi = 1; }
   const q = w.fp[w.fi], dx = q[0]-p.x, dz = q[1]-p.z, L = Math.hypot(dx,dz), st = 0.85*dt;
+  /* 教師 2026-12-06：人跟人不能穿越、重疊——前方 0.95 內有人就停下讓一下；等太久（每人門檻不同，避免兩人互等）就換一個目的地繞開 */
+  if(L>1e-4 && walkers.some(o=>{ if(o===w || o.grab) return false; const ox = o.g.position.x-p.x, oz = o.g.position.z-p.z, od = Math.hypot(ox,oz); return od<0.95 && (ox*dx+oz*dz)/L > od*0.5; })){
+    w.blk = (w.blk||0)+dt; w.legs[0].rotation.x += (0-w.legs[0].rotation.x)*Math.min(1,dt*8); w.legs[1].rotation.x = -w.legs[0].rotation.x; p.y = w.baseY;
+    if(w.blk > 0.8 + walkers.indexOf(w)*0.35){ w.blk = 0; w.fp = null; w.fw = 0; } return; }
+  w.blk = 0;
   if(L<=st){ p.x = q[0]; p.z = q[1]; w.fi++; if(w.fi>=w.fp.length) w.fw = 1+Math.random()*3; }
   else { p.x += dx/L*st; p.z += dz/L*st; let dy = Math.atan2(dx,dz)-w.g.rotation.y; dy = ((dy+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; w.g.rotation.y += dy*Math.min(1,dt*8); }
   p.y = w.baseY + Math.abs(Math.sin(tm*7+w.ph))*0.03;
@@ -5120,6 +5125,10 @@ const frame = ()=>{
     for(const c of cars){ if(c.loop){ c.t = (c.t + dt*c.speed*c.dir + 1) % 1; } else { c.t += dt*c.speed*c.dir; if(c.t>1){ c.t=1; c.dir=-1; } if(c.t<0){ c.t=0; c.dir=1; } } placeCar(c); }
     updateLinkArrows(t);
     for(const w of walkers){ if(w.grab){ updateGrab(w,dt,t); w.fp = null; continue; } if(w.free){ wanderWalker(w, dt, t); continue; } if(w.loop && walkers.some(o=>o!==w && !o.grab && ((o.t-w.t+1)%1)*w.bp.len<1.1)){ placeWalker(w, t); continue; } if(w.loop){ w.t = (w.t + dt*w.speed*w.dir + 1) % 1; } else { w.t += dt*w.speed*w.dir; if(w.t>1){ w.t=1; w.dir=-1; } if(w.t<0){ w.t=0; w.dir=1; } } placeWalker(w, t); }
+    /* 教師 2026-12-06：保險——任兩位行人中心距離小於 0.62（身體寬）就各往外推開，絕不重疊 */
+    for(let i=0;i<walkers.length;i++){ const A = walkers[i]; if(A.grab || !A.free) continue; for(let j=i+1;j<walkers.length;j++){ const B = walkers[j]; if(B.grab || !B.free) continue;
+      const pa = A.g.position, pb = B.g.position; let ex = pb.x-pa.x, ez = pb.z-pa.z, d = Math.hypot(ex,ez); if(d>=0.62) continue; if(d<1e-4){ ex = 1; ez = 0; d = 1e-4; }
+      const k = (0.62-d)/2/d; pa.x -= ex*k; pa.z -= ez*k; pb.x += ex*k; pb.z += ez*k; } }
   } else {
     for(const c of cars) placeCar(c);
     updateLinkArrows(0);
