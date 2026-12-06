@@ -1274,7 +1274,11 @@ let buffApi = null;
     const k = makeKoi(i);
     k.position.y = 0.16; scene.add(k); FEED.koi.push(k);
     k.position.set(RX, 0.16, RZ); let fw = 0, yaw = 0;
-    pondTick.push((dt,t)=>{ const a = t*0.36+i*Math.PI, rx = RRX*(i?0.68:0.38), rz = RRZ*(i?0.68:0.38), m = FEED.pond[FEED.pond.length-1];
+    pondTick.push((dt,t)=>{ const U0 = k.userData;
+      if(U0.hit>0){ U0.hit -= dt; U0.toff = (U0.toff||0)+dt; if(!U0.bp) U0.bp = k.position.clone(); const q = Math.max(0,U0.hit);   /* 教師 2026-12-06：被打水漂的石頭打到 → 原地抖動 1 秒，再照原來的方向游 */
+        k.position.set(U0.bp.x+Math.sin(t*70)*0.09*q, U0.bp.y, U0.bp.z+Math.cos(t*63)*0.09*q); k.rotation.z = Math.sin(t*55)*0.35*q; return; }
+      if(U0.bp){ k.position.copy(U0.bp); U0.bp = null; k.rotation.z = 0; }
+      const a = (t-(U0.toff||0))*0.36+i*Math.PI, rx = RRX*(i?0.68:0.38), rz = RRZ*(i?0.68:0.38), m = FEED.pond[FEED.pond.length-1];
       fw += ((m?1:0)-fw)*Math.min(1,1.6*dt);
       { const sp = 5.5+fw*5, U = k.userData; U.tail.rotation.y = Math.sin(t*sp+i*2)*0.55; U.body.rotation.y = Math.sin(t*sp+i*2-0.8)*0.07; U.pecs[0].rotation.x = Math.sin(t*3+i)*0.25; U.pecs[1].rotation.x = -Math.sin(t*3+i)*0.25; }
       let tx = RX+Math.cos(a)*rx, tz = RZ+Math.sin(a)*rz;
@@ -4387,15 +4391,16 @@ function feedKindAt(x,z){
   const ducks = [makeDuck(0xF7F3EA, 0xF08A24), ...[0,1,2].map(()=>makeDuck(0xFFD54A, 0xF0A030))];
   ducks.forEach((d,i)=>{ d.scale.setScalar(i ? 0.45 : 1.1); scene.add(d); d.userData.yaw = 0; });
   const duckHit = new THREE.Mesh(new THREE.SphereGeometry(1.1,10,8), hitM); scene.add(duckHit);
-  let dPh = 0, dFast = 0, dQuack = 0;
+  let dPh = 0, dFast = 0, dQuack = 0, dHit = 0, dHitI = -1;   /* dHit：被石頭打到後停下的秒數；dHitI：被打到的是哪一隻 */
   pondTick.push((dt,t)=>{
     dFast = Math.max(0, dFast-dt); dQuack = Math.max(0, dQuack-dt);
-    dPh += dt*(0.05 + (dFast>0 ? 0.03 : 0));
+    if(dHit>0) dHit -= dt; else dPh += dt*(0.05 + (dFast>0 ? 0.03 : 0));   /* 有一隻被打到，全家停 1 秒再照原方向游 */
     const sp = dFast>0 ? 0.7 : 1;   /* 鴨仔跟在鴨嫲後面排成一列；被叫了就跟緊一點 */
     ducks.forEach((d,i)=>{ const a = dPh*Math.PI*2 - (i ? (0.34 + (i-1)*0.24)*sp : 0), x = DCX+Math.cos(a)*DRX, z = DCZ+Math.sin(a)*DRZ;
       const vx = -Math.sin(a)*DRX, vz = Math.cos(a)*DRZ;
       d.userData.yaw = turn(d.userData.yaw, yawTo(vx,vz), 3*dt); d.rotation.y = d.userData.yaw;
       d.position.set(x, WY-0.05+0.02*Math.sin(t*2.2+i), z);
+      if(dHit>0 && i===dHitI){ const q = dHit; d.position.x += Math.sin(t*70)*0.08*q; d.position.z += Math.cos(t*63)*0.08*q; d.rotation.z = Math.sin(t*55)*0.3*q; d.rotation.y += Math.sin(t*47)*0.25*q; } else d.rotation.z = 0;
       const f = (i===0 && dQuack>0) ? Math.sin(t*22)*0.6 : 0; d.userData.wings[0].rotation.x = f; d.userData.wings[1].rotation.x = -f;
       if(i===0) duckHit.position.set(x, 0.5, z);
       if(rnd() < dt*0.35) addRipple(x - Math.cos(d.userData.yaw)*0.5*(i?0.45:1.1), z + Math.sin(d.userData.yaw)*0.5*(i?0.45:1.1), i ? 0.15 : 0.3); });
@@ -4448,7 +4453,7 @@ function feedKindAt(x,z){
   let skip = null;
   function throwStone(){
     if(skip) return;
-    const ang = Math.atan2(PZ-PILE.z, PX-PILE.x) + (rnd()-0.5)*0.6, dx = Math.cos(ang), dz = Math.sin(ang), m = new THREE.Mesh(stG, mat(0x7E858D)); m.scale.set(0.28,1.5,0.22); scene.add(m);
+    const ang = Math.atan2(PZ-PILE.z, PX-PILE.x) + (rnd()-0.5)*0.6, dx = Math.cos(ang), dz = Math.sin(ang), m = new THREE.Mesh(stG, mat(0x7E858D)); m.scale.set(0.224,1.2,0.176); scene.add(m);   /* 教師 2026-12-06：再小 20% */
     const pts = [{x:PILE.x, z:PILE.z, y:0.5}]; let d = 2.6, L = 0;
     const n = 4+Math.floor(rnd()*3);
     for(let k=0;k<n;k++){ L += d; const x = PILE.x+dx*L, z = PILE.z+dz*L; if(!inWater(x,z,0.95)) break; pts.push({x, z, y:WY}); d *= 0.74; }
@@ -4460,6 +4465,11 @@ function feedKindAt(x,z){
     const a = s.pts[s.seg], b = s.pts[s.seg+1], len = Math.hypot(b.x-a.x, b.z-a.z), T = Math.max(0.16, 0.16*len), H = s.seg ? 0.22*len : 0.5;
     s.t += dt; const k = Math.min(1, s.t/T);
     s.m.position.set(a.x+(b.x-a.x)*k, a.y+(b.y-a.y)*k + H*4*k*(1-k), a.z+(b.z-a.z)*k); s.m.rotation.y += dt*25;
+    /* 教師 2026-12-06：石頭打到水裡的鴨子或紅金鯉 → 石頭直接落水沉下去，被打到的鴨子或魚抖動 1 秒，再照原來的方向繼續 */
+    if(s.seg>0 || k>0.5){ const sx = s.m.position.x, sz = s.m.position.z, sy = s.m.position.y; let hit = false;
+      if(sy<0.9) ducks.forEach((d,i)=>{ if(!hit && Math.hypot(d.position.x-sx, d.position.z-sz) < (i?0.32:0.62)){ hit = true; dHit = 1.0; dHitI = i; } });
+      if(!hit && sy<0.5) for(const f of FEED.koi){ if(Math.hypot(f.position.x-sx, f.position.z-sz) < 0.7){ hit = true; f.userData.hit = 1.0; break; } }
+      if(hit){ s.pts.length = s.seg+1; s.pts[s.seg] = {x:sx, z:sz, y:WY}; s.m.position.y = WY; addRipple(sx, sz, 0.55); SFX.plunk(); return; } }
     if(k>=1){ s.seg++; s.t = 0; const last = s.seg >= s.pts.length-1; addRipple(b.x, b.z, last ? 0.5 : 0.3); if(last) SFX.plunk(); else SFX.skip(); }
   });
 
