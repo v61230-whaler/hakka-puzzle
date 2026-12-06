@@ -3871,9 +3871,24 @@ const walkers = [];
     add(g, new THREE.SphereGeometry(0.125,10,6,0,Math.PI*2,0,Math.PI*0.55), mat(hairs[k%hairs.length]), 0, 0.77, -0.005);
     const legs = [-0.06,0.06].map(x=>{ const l = new THREE.Group(); l.position.set(x,0.26,0); g.add(l); add(l, new THREE.CylinderGeometry(0.04,0.04,0.24,6), mat(0x4B5D8A), 0,-0.12,0); return l; });
     g.scale.setScalar(1.65*1.2); scene.add(g);
-    walkers.push({g, legs, bp:loop, loop:true, t:(j/n + offset)%1, dir:1, lane:0, speed:0.85/loop.len, ph:Math.random()*6}); } };
+    walkers.push({g, legs, bp:loop, loop:true, free:true, t:(j/n + offset)%1, dir:1, lane:0, speed:0.85/loop.len, ph:Math.random()*6}); } };
   mkWalkers(traffic.inner, 7, 0.03); /* 16 位 → 8 位（教師 2026-11-07） */
 })();
+/* 行人自由走動（教師 2026-12-06：不要只在六七地塊繞圈）：每人隨機挑一個地塊上的地點，用避開物件的導航格子找路走過去，
+   到了停 1～4 秒再挑下一個；被拎起來放下後也從那裡接著走 */
+function wanderWalker(w, dt, tm){ const p = w.g.position;
+  if(w.baseY===undefined) w.baseY = p.y;
+  if(!w.fp || w.fi>=w.fp.length){
+    if((w.fw||0)>0){ w.fw -= dt; w.legs[0].rotation.x += (0-w.legs[0].rotation.x)*Math.min(1,dt*8); w.legs[1].rotation.x = -w.legs[0].rotation.x; p.y = w.baseY; return; }
+    const defs = [HUB, ...UNITS], d = defs[Math.floor(Math.random()*defs.length)], a = Math.random()*Math.PI*2, r = Math.sqrt(Math.random())*d.r*ISC*0.55;
+    let pts = null; for(const g of (traffic.tourGrids||[])){ pts = NAV.route(g, [p.x,p.z], [d.pos[0]+Math.cos(a)*r, d.pos[1]+Math.sin(a)*r]); if(pts) break; }
+    if(!pts || pts.length<2){ w.fw = 0.8; return; }
+    w.fp = pts; w.fi = 1; }
+  const q = w.fp[w.fi], dx = q[0]-p.x, dz = q[1]-p.z, L = Math.hypot(dx,dz), st = 0.85*dt;
+  if(L<=st){ p.x = q[0]; p.z = q[1]; w.fi++; if(w.fi>=w.fp.length) w.fw = 1+Math.random()*3; }
+  else { p.x += dx/L*st; p.z += dz/L*st; let dy = Math.atan2(dx,dz)-w.g.rotation.y; dy = ((dy+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; w.g.rotation.y += dy*Math.min(1,dt*8); }
+  p.y = w.baseY + Math.abs(Math.sin(tm*7+w.ph))*0.03;
+  const sw = Math.sin(tm*7+w.ph)*0.6; w.legs[0].rotation.x = sw; w.legs[1].rotation.x = -sw; }
 function placeWalker(w, tm){
   const t = w.loop ? ((w.t%1)+1)%1 : Math.min(1, Math.max(0, w.t));
   const p = w.bp.path.getPointAt(t), tan = w.bp.path.getTangentAt(t).multiplyScalar(w.dir);
@@ -5097,7 +5112,7 @@ const frame = ()=>{
     updateRipples(dt);
     for(const c of cars){ if(c.loop){ c.t = (c.t + dt*c.speed*c.dir + 1) % 1; } else { c.t += dt*c.speed*c.dir; if(c.t>1){ c.t=1; c.dir=-1; } if(c.t<0){ c.t=0; c.dir=1; } } placeCar(c); }
     updateLinkArrows(t);
-    for(const w of walkers){ if(w.grab){ updateGrab(w,dt,t); continue; } if(w.loop && walkers.some(o=>o!==w && !o.grab && ((o.t-w.t+1)%1)*w.bp.len<1.1)){ placeWalker(w, t); continue; } if(w.loop){ w.t = (w.t + dt*w.speed*w.dir + 1) % 1; } else { w.t += dt*w.speed*w.dir; if(w.t>1){ w.t=1; w.dir=-1; } if(w.t<0){ w.t=0; w.dir=1; } } placeWalker(w, t); }
+    for(const w of walkers){ if(w.grab){ updateGrab(w,dt,t); w.fp = null; continue; } if(w.free){ wanderWalker(w, dt, t); continue; } if(w.loop && walkers.some(o=>o!==w && !o.grab && ((o.t-w.t+1)%1)*w.bp.len<1.1)){ placeWalker(w, t); continue; } if(w.loop){ w.t = (w.t + dt*w.speed*w.dir + 1) % 1; } else { w.t += dt*w.speed*w.dir; if(w.t>1){ w.t=1; w.dir=-1; } if(w.t<0){ w.t=0; w.dir=1; } } placeWalker(w, t); }
   } else {
     for(const c of cars) placeCar(c);
     updateLinkArrows(0);
