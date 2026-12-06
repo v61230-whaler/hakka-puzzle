@@ -247,6 +247,7 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
       <span class="rgrp" id="rgrp" role="group" aria-label="回到全景與景點"><button id="btnReset" type="button" aria-pressed="true" aria-label="回到全景" title="回到全景"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 13.5h13M3 13.5V7.2L8 2.8l5 4.4v6.3"/></svg></button><button class="sgo" id="spotGo" type="button" title="上下滾動換景點，按一下前往"></button></span>
       <button id="btnTour" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M10.6 5.4L9 9 5.4 10.6 7 7z"/></svg>探險隊</button>
       <button id="btnDog" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="3.6" cy="6.4" r="1.5"/><circle class="f" cx="6.8" cy="3.8" r="1.5"/><circle class="f" cx="10.4" cy="3.8" r="1.5"/><circle class="f" cx="13.2" cy="6.4" r="1.5"/><path class="f" d="M4.6 12.2c0-2.3 1.7-3.8 3.4-3.8s3.4 1.5 3.4 3.8c0 1.7-1.5 1.9-3.4 1.9s-3.4-.2-3.4-1.9z"/></svg>狗狗視角</button>
+      <button id="btnBus" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="9.5" rx="2"/><path d="M2 7.5h12M5 12v1.5M11 12v1.5"/><circle class="f" cx="5" cy="10" r="0.9"/><circle class="f" cx="11" cy="10" r="0.9"/></svg>台三線坐車</button>
       <button id="btnEagle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="8" cy="4.3" r="1.5"/><path class="f" d="M0.3 7.4L3 5.6L5.6 6.5L8 5.6L10.4 6.5L13 5.6L15.7 7.4L13.8 7.7L14.5 8.9L12.2 8.6L12.4 9.8L10.1 9.2L9.2 11.2L10.6 13.6L8 12.6L5.4 13.6L6.8 11.2L5.9 9.2L3.6 9.8L3.8 8.6L1.5 8.9L2.2 7.7Z"/></svg>鷂婆視角</button>
       <div class="dial" id="dial" role="group" aria-label="帶看：在字上滾動選一種，按一下開始"><button class="dgo sgo" id="dialGo" type="button" aria-pressed="false"></button></div>
     </div>
@@ -340,7 +341,8 @@ const SFX = (()=>{ let ac = null, nb = null, wheelEnd = 0;
       const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 22; lg.gain.value = 35; l.connect(lg); lg.connect(o.frequency); env(g,t,0.03,0.25,0.42); o.connect(g); g.connect(ac.destination); o.start(t); l.start(t); o.stop(t+0.45); l.stop(t+0.45); }); },   /* 法鬥：嗚嗯！ */
     trapOpen(){ go(t=>{ burst(t,0.03,0.5,'bandpass',2600,5); burst(t+0.07,0.03,0.4,'bandpass',3400,6); tone('triangle',700,1250,t+0.02,0.18,0.06); }); },   /* 捕獸夾張開：喀、喀＋彈簧聲 */
     trapSnap(){ go(t=>{ burst(t,0.04,0.9,'highpass',3000,0.8); tone('square',1900,500,t,0.05,0.18); tone('sine',220,55,t+0.01,0.16,0.5); burst(t+0.05,0.12,0.2,'bandpass',4200,8); }); },   /* 捕獸夾合上：啪！ */
-    tick(){ go(t=>tone('square',1500,1500,t,0.035,0.07)); },   /* 倒數最後 3 秒：滴 */
+    tick(){ go(t=>tone('square',1500,1500,t,0.035,0.07)); },
+    busBell(){ go(t=>{ tone('sine',1320,1320,t,0.35,0.22); tone('sine',990,990,t+0.32,0.55,0.2); }); },   /* 客運下車鈴：叮－咚（坐車視角停站） */   /* 倒數最後 3 秒：滴 */
     hiss(){ go(t=>{ burst(t,0.75,0.32,'bandpass',3800,0.9,2600); const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(95,t); o.frequency.linearRampToValueAtTime(80,t+0.7); f.type = 'lowpass'; f.frequency.value = 420; env(g,t,0.05,0.22,0.75); o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+0.8); }); },   /* 石虎：哈——低吼 */
     squeak(){ go(t=>{ for(let i=0;i<3;i++){ const ti = t+i*0.09; tone('sine',5200,7400,ti,0.045,0.16); tone('triangle',7400,4800,ti+0.045,0.03,0.08); } }); },              /* 老鼠：吱吱（教師：要尖一點） */
     clack(){ go(t=>{ for(let i=0;i<3;i++) burst(t+i*0.09,0.025,0.5,'bandpass',3200,5); }); },              /* 毛蟹：喀喀 */
@@ -2602,6 +2604,7 @@ function dodgeBank(t, off){
     let busS = f, busV = 0, busBoth = false, trafAt = null, trafAhead = null;
     pondTick.push((dt)=>{ dt = Math.min(dt,0.1);
       const p = curve.getPointAt(f), tg = curve.getTangentAt(f).multiplyScalar(dir), nx = -tg.z, nz = tg.x;  /* 車道：行進方向的右側 */
+      if(window.busRide){ rideTick(dt); return; }
       if(hold>0){ hold -= dt; if(hold<=0){ if(trafAt && trafAt(2-busS, 4.5)) hold = 0.25; else { turn = 0; busBoth = true; } } busV = 0; return; }
       if(turn>=0){   /* 迴轉：從右車道往前繞半圈到對面車道，車頭跟著轉 180 度 */
         turn = Math.min(1, turn + dt/1.8); const k = turn*turn*(3-2*turn), a = Math.PI*k;
@@ -2614,6 +2617,58 @@ function dodgeBank(t, off){
       f += dir*bv*dt/len; if(f>0.97 || f<0.03){ f = Math.max(0.03, Math.min(0.97, f)); dir = -dir; wait = 2.5; }
       bus.position.set(p.x + nx*LANE, 0.06, p.z + nz*LANE); bus.rotation.y = Math.atan2(-tg.z, tg.x); if(wait<=0) busS = dir===1 ? f : 2-f;
       body.position.y = CL+H/2 + Math.sin(f*len*3)*0.012; });
+    /* ── 台三線坐車（教師 2026-12-06）：坐在新竹客運前排，沿牛欄河開一趟；中途停 3～4 站（下車鈴叮咚），停站時轉頭看河對岸的景點、
+       名牌發亮、底下說明用景點原本的文字；開頭從高處降到車上，最後一站開完升回全景，全程約 1 分鐘；拖曳畫面或再按一次就停 ── */
+    const rideStops = ()=>{ const out = [];
+      for(const sp of SPOTS){ if(sp.n==='台三線' || sp.stalls) continue; let bt = 0, bd = 1e9;
+        for(let i=0;i<=200;i++){ const t = i/200, q = curve.getPointAt(t), d = Math.hypot(q.x-sp.mk.x, q.z-sp.mk.z); if(d<bd){ bd = d; bt = t; } }
+        if(bt>0.15 && bt<0.95 && bd<72) out.push({sp, t:Math.max(0.12, bt-14/len), d:bd}); }   /* 在景點前一小段先停，轉頭時看得到全貌 */
+      out.sort((a,b)=>a.d-b.d); const pick = [];
+      for(const o of out){ if(pick.length<4 && pick.every(q=>Math.abs(q.t-o.t)>0.1)) pick.push(o); }
+      return pick.sort((a,b)=>a.t-b.t); };
+    const seat = new THREE.Vector3(), look = new THREE.Vector3(), tmpV = new THREE.Vector3();
+    const seatPose = (yaw)=>{ /* 前排座位：車身座標 +x 向前；yaw＝頭往左右轉幾度（弧度） */
+      bus.updateMatrixWorld(true); seat.set(L*0.32, CL+H*0.78, -0.1).applyMatrix4(bus.matrixWorld);
+      look.set(L*0.32+10*Math.cos(yaw), CL+H*0.55, -0.1-10*Math.sin(yaw)).applyMatrix4(bus.matrixWorld); };
+    const yawTo = (wx,wz)=>{ bus.updateMatrixWorld(true); tmpV.set(wx,0,wz); bus.worldToLocal(tmpV); return Math.atan2(-(tmpV.z+0.1), tmpV.x-L*0.32); };
+    window.busRideStart = ()=>{
+      if(reduce) return; { const bi = DIAL.findIndex(q=>q.id==='btnBus'); if(bi>=0) dialI = bi; } setMode('bus');
+      const stops = rideStops(); f = 0.03; dir = 1; wait = 0; turn = -1; hold = 0; busS = f;
+      const p0 = curve.getPointAt(f), tg0 = curve.getTangentAt(f); bus.position.set(p0.x - tg0.z*LANE, 0.06, p0.z + tg0.x*LANE); bus.rotation.y = Math.atan2(-tg0.z, tg0.x);
+      window.busRide = {phase:'intro', t:0, stops, k:0, v:0, yaw:0, from:camera.position.clone(), fromT:controls.target.clone(),
+        vmax:Math.max(SPD, len*0.94/36), saved:{fov:camera.fov, minD:controls.minDistance, maxD:controls.maxDistance, maxP:controls.maxPolarAngle, minP:controls.minPolarAngle}};
+      pendingLimits = null; tween = null; controls.minDistance = 0.01; controls.maxDistance = 400; controls.maxPolarAngle = Math.PI; controls.minPolarAngle = 0;
+      camera.fov = 62; camera.updateProjectionMatrix();
+      $dogCam.textContent = '台三線坐車'; $dogCam.hidden = false; $('#hint').hidden = true; $dogFade.style.opacity = 0;
+      dogSay(`坐新竹客運，沿台三線出發囉！中途會停 ${stops.length} 站。`); };
+    window.busRideStop = ()=>{ const B = window.busRide; if(!B) return; window.busRide = null;
+      for(const o of B.stops) o.sp.el.classList.remove('on');
+      camera.fov = B.saved.fov; camera.updateProjectionMatrix();
+      const d0 = new THREE.Vector3(); camera.getWorldDirection(d0); controls.target.copy(camera.position).addScaledVector(d0, 12.5);
+      pendingLimits = B.saved; $dogCam.hidden = true; $dogCam.textContent = '狗狗視角'; $dogFade.style.opacity = 0; dogSay(''); };
+    const rideTick = (dt)=>{ const B = window.busRide; { const now = performance.now()/1000; dt = Math.min(0.25, now-(B.last ?? now)); B.last = now; } B.t += dt; tween = null;
+      const p = curve.getPointAt(f), tg = curve.getTangentAt(f), nx = -tg.z, nz = tg.x;
+      const stop = B.stops[B.k];
+      if(B.phase==='drive'){
+        let want = B.vmax; const left = stop ? (stop.t-f)*len : (0.97-f)*len;
+        want = Math.min(want, Math.max(0.6, Math.sqrt(Math.max(0,left)*2*2.2)));   /* 快到站慢慢煞車 */
+        if(trafAhead){ const a = trafAhead(f, 1.8); if(a.gap<1.2) want = 0; else if(a.gap<4) want = Math.min(want, a.v); }
+        B.v += Math.max(-4, Math.min(1.6, (want-B.v)*3))*dt; B.v = Math.max(0, B.v);
+        f = Math.min(0.97, f + B.v*dt/len); busS = f;
+        if(stop && f>=stop.t-0.002){ B.phase = 'stop'; B.t = 0; B.v = 0; SFX.busBell(); stop.sp.el.classList.add('on'); dogSay(`第 ${B.k+1} 站：${stop.sp.n}　${stop.sp.say}`); }
+        else if(!stop && f>=0.97){ B.phase = 'end'; B.t = 0; $dogFade.style.opacity = 1; } }
+      else if(B.phase==='stop'){ if(B.t>5.5){ stop.sp.el.classList.remove('on'); dogSay(''); B.k++; B.phase = 'drive'; B.t = 0; } }
+      else if(B.phase==='end'){ if(B.t>=0.6){ busRideStop(); setMode('panorama'); setTab('units'); onSelect3D(null); } return; }
+      bus.position.set(p.x + nx*LANE, 0.06, p.z + nz*LANE); bus.rotation.y = Math.atan2(-tg.z, tg.x);
+      const sway = B.v>0.1 ? 1 : 0.25; body.position.y = CL+H/2 + Math.sin(f*len*3)*0.012;
+      /* 頭：停站時轉向景點，開車時看前方 */
+      const wantYaw = (B.phase==='stop' && stop) ? Math.max(-1.6, Math.min(1.6, yawTo(stop.sp.mk.x, stop.sp.mk.z))) : 0;
+      B.yaw += (wantYaw-B.yaw)*Math.min(1, dt*2.2);
+      seatPose(B.yaw); const bob = Math.sin(B.t*9)*0.025*sway + Math.sin(B.t*2.3)*0.015*sway; seat.y += bob;
+      if(B.phase==='intro'){ const k = Math.min(1, B.t/2.4), e = k*k*(3-2*k);
+        camera.position.lerpVectors(B.from, seat, e); tmpV.lerpVectors(B.fromT, look, e); controls.target.copy(tmpV); camera.lookAt(tmpV);
+        if(k>=1){ B.phase = 'drive'; B.t = 0; dogSay(''); } return; }
+      camera.position.copy(seat); controls.target.copy(look); camera.lookAt(look); camera.rotateZ(Math.sin(B.t*1.7)*0.006*sway); };
     const el = renderer.domElement, rcB = new THREE.Raycaster(), pB = new THREE.Vector2(); let bdn = null;
     const onBus = e=>{ const r = el.getBoundingClientRect(); pB.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); rcB.setFromCamera(pB, camera);
       const h = rcB.intersectObject(busHit, false)[0]; return !!h && h.distance < solidD(rcB); };
@@ -4867,10 +4922,11 @@ function updateEagle(dt){
   if(E.flapT<0) flap(0.4,6); else { W[0].rotation.z += (0.12-W[0].rotation.z)*Math.min(1,dt*4); W[1].rotation.z = -W[0].rotation.z; }
   if(E.a>=E.a0+EG.arc){ E.phase = 'end'; E.t = 0; $dogFade.style.opacity = 1; }
 }
+$('#btnBus').addEventListener('click', ()=>{ if(window.busRide){ busRideStop(); setMode('panorama'); setTab('units'); onSelect3D(null); return; } if(window.busRideStart) busRideStart(); });
 $('#btnEagle').addEventListener('click', ()=>{ if(eagle){ eagleStop(); setMode('panorama'); setTab('units'); onSelect3D(null); return; } eagleStart(); });
 
 /* 帶看轉盤：三種帶看收成一顆；◀ ▶ 或在上面滾滑鼠滾輪切換，按中間開始或停止 */
-var DIAL = [{id:'btnTour', n:'探險隊', c:'#C4521D'}, {id:'btnDog', n:'狗狗視角', c:'#1F8A5B'}, {id:'btnEagle', n:'鷂婆視角', c:'#8A5A2B'}];
+var DIAL = [{id:'btnTour', n:'探險隊', c:'#C4521D'}, {id:'btnDog', n:'狗狗視角', c:'#1F8A5B'}, {id:'btnEagle', n:'鷂婆視角', c:'#8A5A2B'}, {id:'btnBus', n:'台三線坐車', c:'#1D8F7E'}];   /* 教師 2026-12-06：加「台三線坐車」 */
 var dialI = 1; try{ const v = +localStorage.getItem('puzzleDial'); if(v>=0 && v<DIAL.length) dialI = v; }catch(_){}
 const hexRgb = h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)).join(',');
 let dialRo = null;
@@ -4893,6 +4949,7 @@ function setMode(m){
   if(m!=='tour') tourStop();
   if(m!=='dog') dogTourStop();
   if(m!=='eagle') eagleStop();
+  if(m!=='bus' && window.busRideStop) busRideStop();
   $tourDlg.hidden = true;
   linksOn = (m==='links');
   $('#btnLinks').setAttribute('aria-pressed', String(linksOn)); hubLinkSync();
@@ -4900,6 +4957,7 @@ function setMode(m){
   $('#btnTour').setAttribute('aria-pressed', String(m==='tour'));
   $('#btnDog').setAttribute('aria-pressed', String(m==='dog'));
   $('#btnEagle').setAttribute('aria-pressed', String(m==='eagle'));
+  $('#btnBus').setAttribute('aria-pressed', String(m==='bus'));
   refreshLinks(); dialSync();
 }
 
@@ -5013,7 +5071,7 @@ function makeRoller(box, grp, items, opt){ const N = items.length, H = 35;
     {onPick:i=>$('#spotGo').setAttribute('aria-label', '前往景點：'+SPOTS[i].n), onGo:i=>spotGo(i)});
   window.spotWheelSync = i=>ro.set(i); }   /* 點地圖上的名牌時，膠囊裡也跟著換成那個景點 */
 
-controls.addEventListener('start', ()=>{ if(eagle && eagle.phase!=='intro'){ eagleStop(); setMode('panorama'); setTab('units'); onSelect3D(null); } tween = null; $('#hint').hidden = true; if(tour){ tourStop(); setMode('panorama'); } if(dogTour){ dogTourStop(); setMode('panorama'); setTab('units'); onSelect3D(null); } });
+controls.addEventListener('start', ()=>{ if(window.busRide && busRide.phase!=='intro'){ busRideStop(); setMode('panorama'); setTab('units'); onSelect3D(null); } if(eagle && eagle.phase!=='intro'){ eagleStop(); setMode('panorama'); setTab('units'); onSelect3D(null); } tween = null; $('#hint').hidden = true; if(tour){ tourStop(); setMode('panorama'); } if(dogTour){ dogTourStop(); setMode('panorama'); setTab('units'); onSelect3D(null); } });
 
 { const _os = onSelect3D; onSelect3D = (...a)=>{ if(spotView) spotLeave(); return _os(...a); }; }
 if(UNITS.some(u=>u.id===initial)) onSelect3D(initial);
