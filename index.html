@@ -3884,7 +3884,7 @@ const walkers = [];
 /* 行人自由走動（教師 2026-12-06：不要只在六七地塊繞圈）：每人隨機挑一個地塊上的地點，用避開物件的導航格子找路走過去，
    到了停 1～4 秒再挑下一個；被拎起來放下後也從那裡接著走 */
 function wanderWalker(w, dt, tm){ const p = w.g.position;
-  if(w.baseY===undefined) w.baseY = p.y;
+  if(w.baseY===undefined) w.baseY = w.bp.path.getPointAt(0).y;   /* 地塊表面高度（原本取第一格畫面的 y，那時還是 0，人會陷進地塊） */
   if(!w.fp || w.fi>=w.fp.length){
     if((w.fw||0)>0){ w.fw -= dt; w.legs[0].rotation.x += (0-w.legs[0].rotation.x)*Math.min(1,dt*8); w.legs[1].rotation.x = -w.legs[0].rotation.x; p.y = w.baseY; return; }
     const defs = [HUB, ...UNITS], d = defs[Math.floor(Math.random()*defs.length)], a = Math.random()*Math.PI*2, r = Math.sqrt(Math.random())*d.r*ISC*0.55;
