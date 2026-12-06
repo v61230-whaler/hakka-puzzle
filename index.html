@@ -3484,9 +3484,9 @@ let highlightLessonSign = () => {};
       for(const sx of [-0.85,0.85]) add(rb, new THREE.CylinderGeometry(0.035,0.035,2.5,6), mat(0x8E9299), sx,1.25,-0.85);
       const sgn = textPlane(1.8,0.46, canvasTex(720,184,(x,w,h)=>{ x.fillStyle = '#1E5BB8'; x.fillRect(0,0,w,h); x.fillStyle = '#FFFFFF'; x.font = FONT(96); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('講客廣播電臺', w/2, h/2+4); }));
       sgn.position.set(0,2.05,-0.84); rb.add(sgn);
-      /* 教師 2026-12-05：一的名牌移到「講客廣播電臺」招牌的高度與位置，蓋住招牌 */
+      /* 教師 2026-12-05：一的名牌移到「講客廣播電臺」招牌的高度；12-06 再往左移，名牌右邊只遮住招牌一些些 */
       { const g1 = groups.u1, lb = g1.children.find(o=>o.isCSS2DObject && o.element===labelEls.u1);
-        if(lb){ g1.updateMatrixWorld(true); lb.position.copy(g1.worldToLocal(sgn.getWorldPosition(new THREE.Vector3()))); } }
+        if(lb){ g1.updateMatrixWorld(true); lb.position.copy(g1.worldToLocal(sgn.getWorldPosition(new THREE.Vector3()))); lb.position.x -= 2.0; } }
       const oa = textPlane(0.6,0.22, canvasTex(300,110,(x,w,h)=>{ x.fillStyle = '#E53935'; x.fillRect(0,0,w,h); x.fillStyle = '#FFFFFF'; x.font = FONT(64); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ON AIR', w/2, h/2+3); }));
       oa.material.emissive = new THREE.Color(0xE53935); oa.material.emissiveIntensity = 0.5; oa.position.set(0,2.45,-0.84); rb.add(oa);
       pick(rb); }
