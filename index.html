@@ -84,6 +84,20 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 .tools .dial .dar:hover{opacity:1;background:rgba(255,255,255,.18)}
 .dial .dgo span{display:inline-block;transition:transform .18s,opacity .18s}
 .dial.spin-l .dgo span{transform:translateX(-10px);opacity:0}.dial.spin-r .dgo span{transform:translateX(10px);opacity:0}
+/* 景點滾輪（教師 2026-12-06）：「回到全景 ▾」展開，一次露三個、中間放大加亮框，滾輪／上下滑／點上下一個轉動，按中間才飛過去 */
+.rgrp{position:relative;display:inline-flex}
+.tools .rgrp #btnReset{border-radius:999px 0 0 999px;padding-right:9px}
+.tools .rgrp #btnSpots{--c:#2F6FD6;border-radius:0 999px 999px 0;margin-left:-2px;padding:8px 11px 8px 8px;font-size:15px}
+.tools .rgrp #btnSpots[aria-expanded="true"]{filter:brightness(1.15)}
+.tools .rgrp #btnReset[aria-pressed="true"]{box-shadow:0 3px 0 rgba(20,30,50,.28)}
+.rgrp:has(#btnReset[aria-pressed="true"]){border-radius:999px;box-shadow:0 0 0 2px #fff,0 0 0 5px #2F6FD6} /* 外框圈住整顆「回到全景 ▾」 */
+.wheel{position:absolute;left:0;top:calc(100% + 8px);width:150px;height:126px;background:#fff;border:2px solid #2F6FD6;border-radius:16px;box-shadow:0 6px 18px rgba(20,30,50,.25);overflow:hidden;z-index:30;touch-action:none;user-select:none}
+.wheel[hidden]{display:none}
+.wlens{position:absolute;left:8px;right:8px;top:42px;height:42px;border-radius:11px;background:#FFF3C4;box-shadow:0 0 0 2px #F2B705,0 0 12px rgba(242,183,5,.55);pointer-events:none}
+.tools .wheel .wit{position:absolute;left:0;right:0;top:42px;height:42px;display:flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;border-radius:0;padding:0;color:#7A8597;font:700 14px/1 var(--f-body);transition:transform .22s,opacity .22s,color .22s;cursor:pointer}
+.tools .wheel .wit.c{color:#1E2A3D;font-size:19px}
+.tools .wheel .wit:hover{filter:none}
+@media (prefers-reduced-motion: reduce){.tools .wheel .wit{transition:none}}
 .tools button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .tools button[hidden]{display:none}
 /* 摘草莓、仙草凍：摘下後畫面中央跳出嘴巴把它吃掉，3 秒後消失 */
@@ -235,7 +249,7 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
   <div id="stage" aria-label="課程拼圖 3D 地圖：中間是教室主地塊，周圍六個單元地塊；完整內容請用右側清單">
     <div class="tools">
       <button id="btnLinks" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="3" r="2"/><circle cx="13" cy="13" r="2"/><path d="M5 7.2L11 4M5 8.8L11 12"/></svg>關聯線</button>
-      <button id="btnReset" type="button" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 13.5h13M3 13.5V7.2L8 2.8l5 4.4v6.3"/></svg>回到全景</button>
+      <span class="rgrp" id="rgrp"><button id="btnReset" type="button" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 13.5h13M3 13.5V7.2L8 2.8l5 4.4v6.3"/></svg>回到全景</button><button id="btnSpots" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="景點選單">▾</button><div class="wheel" id="wheel" role="listbox" aria-label="景點：滾動選擇，按中間前往" hidden><div class="wlens" aria-hidden="true"></div></div></span>
       <button id="btnTour" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M10.6 5.4L9 9 5.4 10.6 7 7z"/></svg>探險隊</button>
       <button id="btnDog" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="3.6" cy="6.4" r="1.5"/><circle class="f" cx="6.8" cy="3.8" r="1.5"/><circle class="f" cx="10.4" cy="3.8" r="1.5"/><circle class="f" cx="13.2" cy="6.4" r="1.5"/><path class="f" d="M4.6 12.2c0-2.3 1.7-3.8 3.4-3.8s3.4 1.5 3.4 3.8c0 1.7-1.5 1.9-3.4 1.9s-3.4-.2-3.4-1.9z"/></svg>狗狗視角</button>
       <button id="btnEagle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="8" cy="4.3" r="1.5"/><path class="f" d="M0.3 7.4L3 5.6L5.6 6.5L8 5.6L10.4 6.5L13 5.6L15.7 7.4L13.8 7.7L14.5 8.9L12.2 8.6L12.4 9.8L10.1 9.2L9.2 11.2L10.6 13.6L8 12.6L5.4 13.6L6.8 11.2L5.9 9.2L3.6 9.8L3.8 8.6L1.5 8.9L2.2 7.7Z"/></svg>鷂婆視角</button>
@@ -4972,6 +4986,28 @@ $('#btnLinks').addEventListener('click', ()=>{
   if(selected && selected!=='hub') onSelect3D(selected); else flyTo(LINKVIEW.pos.clone(), LINKVIEW.target.clone());
 });
 $('#btnReset').addEventListener('click', ()=>{ setMode('panorama'); setTab('units'); onSelect3D(null); });
+/* 景點滾輪（教師 2026-12-06）：所有地景收在「回到全景 ▾」；轉動只換亮框，按中間那個才飛過去 */
+(()=>{ const wb = $('#btnSpots'), wl = $('#wheel'), N = SPOTS.length, H = 42; let cur = 0;
+  const its = SPOTS.map((sp,j)=>{ const b = document.createElement('button'); b.type = 'button'; b.className = 'wit'; b.setAttribute('role','option'); b.textContent = sp.n; wl.appendChild(b);
+    b.addEventListener('click', e=>{ e.stopPropagation(); const d = off(j); if(d===0) go(); else if(Math.abs(d)===1) step(d); }); return b; });
+  const off = j=>{ let d = ((j-cur)%N+N)%N; if(d>N/2) d -= N; return d; };
+  const draw = ()=>its.forEach((b,j)=>{ const d = off(j); b.style.transform = `translateY(${d*H}px) scale(${d===0?1:0.9})`; b.style.opacity = Math.abs(d)<=1 ? 1 : 0; b.style.pointerEvents = Math.abs(d)<=1 ? '' : 'none'; b.classList.toggle('c', d===0); b.setAttribute('aria-selected', String(d===0)); b.tabIndex = -1; });
+  const step = d=>{ cur = ((cur+d)%N+N)%N; draw(); };
+  const open = v=>{ wl.hidden = !v; wb.setAttribute('aria-expanded', String(v)); if(v){ cur = spotView ? spotView.i : cur; draw(); wl.focus && wl.setAttribute('tabindex','-1'); wl.focus(); } };
+  const go = ()=>{ open(false); spotGo(cur); };
+  wb.addEventListener('click', e=>{ e.stopPropagation(); open(wl.hidden); });
+  let acc = 0, lastW = 0;
+  wl.addEventListener('wheel', e=>{ e.preventDefault(); e.stopPropagation(); acc += e.deltaY; const now = performance.now(); if(Math.abs(acc)>=30 && now-lastW>110){ step(acc>0?1:-1); acc = 0; lastW = now; } }, {passive:false});
+  let py = null, moved = false;
+  wl.addEventListener('pointerdown', e=>{ py = e.clientY; moved = false; });
+  wl.addEventListener('pointermove', e=>{ if(py===null || e.pointerType==='mouse') return; const dy = e.clientY-py; if(Math.abs(dy)>=26){ step(dy<0?1:-1); py = e.clientY; moved = true; } });
+  addEventListener('pointerup', ()=>{ py = null; });
+  wl.addEventListener('click', e=>{ if(moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  wl.addEventListener('keydown', e=>{ if(e.key==='ArrowDown'){ step(1); e.preventDefault(); e.stopPropagation(); } else if(e.key==='ArrowUp'){ step(-1); e.preventDefault(); e.stopPropagation(); } else if(e.key==='Enter'){ go(); e.preventDefault(); } else if(e.key==='Escape'){ open(false); wb.focus(); } });
+  document.addEventListener('pointerdown', e=>{ if(!wl.hidden && !$('#rgrp').contains(e.target)) open(false); });
+  draw();
+})();
+
 controls.addEventListener('start', ()=>{ if(eagle && eagle.phase!=='intro'){ eagleStop(); setMode('panorama'); setTab('units'); onSelect3D(null); } tween = null; $('#hint').hidden = true; if(tour){ tourStop(); setMode('panorama'); } if(dogTour){ dogTourStop(); setMode('panorama'); setTab('units'); onSelect3D(null); } });
 
 { const _os = onSelect3D; onSelect3D = (...a)=>{ if(spotView) spotLeave(); return _os(...a); }; }
