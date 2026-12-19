@@ -243,7 +243,7 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
 }
 @media (prefers-reduced-motion: reduce){.tag{transition:none}}
 /* 教師 2026-12-19：新同學引導——第一次進站三步驟小導覽、探索圖鑑（平常收起，左下角只顯示「發現 n／16」） */
-#coach{position:fixed;inset:0;z-index:60;cursor:pointer}
+#coach{position:fixed;inset:0;z-index:2000002;cursor:pointer}
 #coach[hidden]{display:none}
 #coach .ring{position:fixed;border-radius:18px;box-shadow:0 0 0 3px #fff,0 0 0 9999px rgba(20,30,50,.58);transition:all .35s ease;pointer-events:none}
 #coach .bub{position:fixed;max-width:290px;background:#fff;color:#22324f;border-radius:16px;padding:14px 16px 12px;box-shadow:0 8px 24px rgba(20,30,50,.3);font:600 15px/1.55 var(--f-body);cursor:default;transition:top .35s ease,left .35s ease}
@@ -258,7 +258,7 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
 .findbar button:hover{background:#fff}
 .findbar #btnFound.pulse{animation:fpulse .9s ease 2}
 @keyframes fpulse{50%{transform:scale(1.12);background:#FFE89A}}
-#findDlg{position:absolute;left:12px;bottom:52px;width:min(440px,calc(100% - 24px));background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(20,30,50,.28);padding:14px 14px 12px;z-index:6;color:#22324f}
+#findDlg{position:absolute;left:12px;bottom:52px;width:min(440px,calc(100% - 24px));background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(20,30,50,.28);padding:14px 14px 12px;z-index:2000001;color:#22324f}   /* 要高過景點說明卡 #tourCap（2000000） */
 #findDlg[hidden]{display:none}
 #findDlg h3{margin:0 0 10px;font:700 15px/1.2 var(--f-body);display:flex;justify-content:space-between;align-items:center}
 #findDlg h3 button{border:0;background:none;font-size:18px;color:#7a869a;cursor:pointer;padding:0 4px}
@@ -269,7 +269,7 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
 #findDlg .it.no{background:#F6F7F9;color:#9aa3b2}
 #findDlg .it.no span{font-size:20px;color:#c3c9d4}
 #findDlg .it.no small{display:block;font:500 10.5px/1.3 var(--f-body);margin-top:2px}
-#findToast{position:absolute;left:50%;bottom:58px;transform:translateX(-50%) translateY(10px);background:#fff;color:#22324f;border-radius:999px;padding:9px 18px;font:700 14px/1.3 var(--f-body);box-shadow:0 6px 18px rgba(20,30,50,.25);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:6}
+#findToast{position:absolute;left:50%;bottom:58px;transform:translateX(-50%) translateY(10px);background:#fff;color:#22324f;border-radius:999px;padding:9px 18px;font:700 14px/1.3 var(--f-body);box-shadow:0 6px 18px rgba(20,30,50,.25);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:2000001}
 #findToast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 #findToast b{color:#2F6FD6;margin:0 4px}
 @media (prefers-reduced-motion: reduce){#coach .ring,#coach .bub{transition:none}.findbar #btnFound.pulse{animation:none}}
@@ -370,6 +370,11 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
     ['eagle','rhau+ po','鷂婆','帶看選鷂婆視角'],
     ['bus','coˋ chaˋ','坐車','帶看選台三線坐車'],
     ['photo','siongˇ pienˊ','相片','地圖上的相片牌'],
+    /* 教師 2026-12-19 補四項：豬欄、市場、相借問（狗狗打招呼）、貓仔（賓士貓）；讀音查教育部辭典海陸（豬欄 zhu53 lan55、市場 shi33 chong55、相借問 siong53 zia11 mun11、貓 ngiau11 ＋ 仔 er55） */
+    ['pig','zhuˋ lan','豬欄','點豬欄裡的豬'],
+    ['market','shi+ chong','市場','景點選市場，逛逛客家市集'],
+    ['greet','siongˋ ziaˇ munˇ','相借問','狗狗視角裡，狗狗會打招呼'],
+    ['cat','ngiauˇ er','貓仔','市集棚頂上的賓士貓'],
   ];
   const KEY = 'puzzleFound';
   let got = []; try{ got = JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(_){}
@@ -1611,7 +1616,7 @@ let pigApi = null;
   pigApi = { groups: pigs.map(p=>p.g) };
   function poke(x, z, hit){
     initA();
-    if(hit){
+    if(hit){ window.found && found('pig');
       if(hit.big){ if(hit.st==='lie'){ hit.st = 'idle'; hit.wait = 2.5+Math.random()*2; hit.path = []; hit.str = 1.4; oink(0.55,0.5,0.45); setTimeout(()=>oink(0.5,0.35,0.35),420); }
         else { oink(0.6,0.3,0.4); hopP(hit, 0.4, 0.07); } }
       else { oink(1.5+Math.random()*0.2,0.2,0.35); hopP(hit, 0.45, 0.16); } }
@@ -2485,7 +2490,7 @@ let dogApi = null, mouseNav = null, peopleNav = null;
       } else if(d.state==='tour'){
         const wp = d.path[0], mt = d.meet; let hold = false;
         if(mt && wp){
-          if(mt.st==='go' && Math.hypot(mt.o.x-d.x, mt.o.z-d.z)<mt.gap){ mt.st = 'stay'; mt.t = 0; dogApi.tourBark(mt.o, true); } /* 對到臉就叫一聲打招呼 */
+          if(mt.st==='go' && Math.hypot(mt.o.x-d.x, mt.o.z-d.z)<mt.gap){ mt.st = 'stay'; mt.t = 0; dogApi.tourBark(mt.o, true); window.found && found('greet'); } /* 對到臉就叫一聲打招呼 */
           if(mt.st==='stay'){ hold = true; mt.t += dt; d.sp = Math.max(0, d.sp-6*dt);
             const ty = Math.atan2(mt.o.x-d.x, mt.o.z-d.z), df = ((ty-d.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; d.yaw += Math.max(-3*dt, Math.min(3*dt, df));
             if(mt.t>=2) dogApi.meetEnd(d); }
@@ -4489,7 +4494,7 @@ renderer.domElement.addEventListener('pointermove', e=>{
   el.addEventListener('pointerup', letGo); el.addEventListener('pointercancel', letGo);
   el.addEventListener('pointerdown', e=>{
     aimAt(e);
-    for(const cat of [marketCat, roofKitten]){ const hm = rc.intersectObject(cat.g, true)[0]; if(hm && hm.distance < solidD(rc)){ cat.meow(); down = null; return; } } /* 點貓：喵一聲，不切到攤位 */
+    for(const cat of [marketCat, roofKitten]){ const hm = rc.intersectObject(cat.g, true)[0]; if(hm && hm.distance < solidD(rc)){ cat.meow(); window.found && found('cat'); down = null; return; } } /* 點貓：喵一聲，不切到攤位 */
     if(dogApi){ const h = rc.intersectObjects(dogApi.groups, true)[0]; if(h && h.distance < solidD(rc)){ let o = h.object; while(o && !o.userData.dog) o = o.parent; if(o){ const dd = o.userData.dog; if(dd.shy) dogApi.scare(dd, h.point.x, h.point.z); else dogApi.trigger(dd); return; } } }
     if(dogApi && dogApi.lot){ const hl = rc.intersectObjects(dogApi.lot,false)[0]; if(hl && hl.distance < solidD(rc)){ dogApi.toggleGather(); return; } }
     const hc = rc.intersectObjects(chase.cats, true)[0];
@@ -5144,6 +5149,7 @@ function spotGo(i, k0){
   const saved = keep || {minD:controls.minDistance, maxD:controls.maxDistance, maxP:controls.maxPolarAngle, minP:controls.minPolarAngle};
   spotView = {i, saved}; pendingLimits = null;
   if(dogApi && dogApi.market) dogApi.market(sp.n==='市場', sp.cam, sp.tg);
+  if(sp.n==='市場') window.found && found('market');
   controls.minDistance = 2.5; controls.maxDistance = 70; controls.maxPolarAngle = Math.PI/2-0.03; controls.minPolarAngle = 0.2;
   stage.classList.add('spotview'); SPOTS.forEach((o,j)=>o.el.classList.toggle('on', j===i));
   const c = $('#tourCap'); c.dataset.spot = '1'; c.hidden = false;
