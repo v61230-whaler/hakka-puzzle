@@ -254,6 +254,7 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
 #coach .bub .next{background:#2F6FD6;color:#fff}
 .findbar{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));bottom:12px;display:flex;gap:6px;z-index:5}
 .findbar button{display:inline-flex;align-items:center;gap:6px;height:30px;border-radius:999px;border:0;background:rgba(255,255,255,.88);color:#2F6FD6;font:700 12.5px/1 var(--f-body);padding:0 12px;cursor:pointer;box-shadow:0 2px 0 rgba(20,30,50,.18)}
+.findbar button[hidden]{display:none}
 .findbar #btnHelp{width:30px;padding:0;justify-content:center;font-size:14px}
 .findbar button:hover{background:#fff}
 .findbar #btnFound.pulse{animation:fpulse .9s ease 2}
@@ -376,6 +377,8 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
     ['greet','siongˋ ziaˇ munˇ','相借問','狗狗視角裡，狗狗會打招呼'],
     ['cat','ngiauˇ er','貓仔','市集棚頂上的賓士貓'],
   ];
+  /* 教師 2026-12-19：探索圖鑑先保留、不上線，等下學期當學生期末報告。要開啟時把 FIND_ON 改成 true 即可（程式與 20 項內容都保留） */
+  const FIND_ON = false;
   const KEY = 'puzzleFound';
   let got = []; try{ got = JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(_){}
   const $ = s=>document.querySelector(s), esc = t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -386,7 +389,7 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
       : `<div class="it no"><span>？</span><small>${esc(hint)}</small></div>`).join('');
   }
   let toastT = 0;
-  window.found = k=>{ if(got.includes(k)) return; const it = ITEMS.find(i=>i[0]===k); if(!it) return;
+  window.found = k=>{ if(!FIND_ON || got.includes(k)) return; const it = ITEMS.find(i=>i[0]===k); if(!it) return;
     got.push(k); try{ localStorage.setItem(KEY, JSON.stringify(got)); }catch(_){}
     render(); const n = got.filter(x=>ITEMS.some(i=>i[0]===x)).length;
     const t = $('#findToast'); t.innerHTML = `發現了！<b>${esc(it[1])}</b>${esc(it[2])}（${n}／${ITEMS.length}）`; t.classList.add('on');
@@ -394,6 +397,7 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
     const b = $('#btnFound'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); };
   const dlg = ()=>$('#findDlg');
   document.addEventListener('DOMContentLoaded', ()=>{
+    if(!FIND_ON){ $('#btnFound').hidden = true; dlg().hidden = true; }
     render();
     $('#btnFound').addEventListener('click', e=>{ e.stopPropagation(); dlg().hidden = !dlg().hidden; $('#btnFound').setAttribute('aria-expanded', String(!dlg().hidden)); });
     $('#findX').addEventListener('click', ()=>{ dlg().hidden = true; });
