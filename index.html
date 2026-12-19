@@ -380,7 +380,7 @@ const UNITS = [
     reading:true },
   { id:'u2', no:'二', w:'How', title:'客語拼音', pos:[5.1,8.9], r:3.9, tiers:2, decor:'board',
     q:'客語怎麼寫、怎麼讀？',
-    desc:'學會海陸腔拼音，能看、能讀、能標音。聽力遊戲以課程主題進行，用 padlet、wordwall、Slido 練習字詞標音。',
+    desc:'學會海陸腔拼音，能看、能讀、能標音。聽力遊戲以課程主題進行，用 Padlet、閃卡、排行榜遊戲練習字詞發音。',
     links:[{t:'4-1 拼音',u:page('4-教室/4-1-拼音')}],
     score:'聽力遊戲占總成績 25%' },
   { id:'u3', no:'三', w:'Where', title:'課文賞析', pos:[-10.3,0], r:3.9, tiers:2, decor:'persimmon',
@@ -494,43 +494,22 @@ function linkList(arr){
     ? `<li><a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}${l.s?`<small>${esc(l.s)}</small>`:''}</a></li>`
     : `<li><div class="nolink">${esc(l.t)}${l.s?`<small>${esc(l.s)}</small>`:''}</div></li>`).join('') + '</ul>';
 }
+/* 教師 2026-12-19：每個單元標出對應網站上方導覽的頁碼，避免島的編號與導覽列分不清 */
+const NAV_OF = {u1:'1 客家摎𠊎、3-2 客家專題', u2:'4-1 拼音摎變調', u3:'3-1 共下來講客', u4:'4-2 AI摎客家、4-3 期末報告', u5:'3-2 客家專題、3-3 非同步線上課', u6:'4 教室工具箱'};
 function unitRow(u){
-  return `<li><button class="row" data-unit="${u.id}"><span class="no${u.no.length>1?' n2':''}">${u.no}</span><span><span class="t">${esc(u.title)}</span><span class="s">${esc(u.q)}</span></span><span class="w ${u.adv?'adv':''}">${u.w}${u.adv?'+':''}</span></button></li>`;
+  return `<li><button class="row" data-unit="${u.id}"><span class="no${u.no.length>1?' n2':''}">${u.no}</span><span><span class="t">${esc(u.title)}</span><span class="s">${esc(u.q)}</span><span class="s">→ 上方導覽：${esc(NAV_OF[u.id]||'')}</span></span><span class="w ${u.adv?'adv':''}">${u.w}${u.adv?'+':''}</span></button></li>`;
 }
 function lessonRow(l){
   return `<li><button class="row" data-lesson="${l.id}"><span class="no" style="font-size:13px;font-family:var(--f-mono)">${esc(l.code||'走讀')}</span><span><span class="t">${esc(l.title)}</span><span class="s">${esc(l.place)}</span></span><span></span></button></li>`;
 }
 function renderUnits(){ view.innerHTML = '<ul class="list">' + UNITS.map(unitRow).join('') + '</ul>'; }
 function renderPlaces(){ view.innerHTML = '<p class="note" style="margin:0 0 8px">點擊「三 課文賞析」地塊上的柿餅架、石虎、海螺館、老人共餐，或點選下方課文，右側就會顯示對應介紹與 3-1 連結。</p><ul class="list">' + LESSONS.map(lessonRow).join('') + '</ul>'; }
+/* 教師 2026-12-19：上課須知與「2 仰般上課」重複且字句不一，島上只放一句話加連結，以 2 仰般上課為準 */
 function renderGuide(){
   view.innerHTML = `<div class="detail">
-    <h3 style="margin-top:0">𠊎個課堂「沒」這兜事</h3>
-    <div class="three">
-      <div><b>無負擔</b><br>上課一定愛開嘴講</div>
-      <div><b>無壓力</b><br>轉到屋下乜愛講</div>
-      <div><b>無作業</b><br>愛交生趣个報告</div>
-    </div>
-    <h3>得分方式</h3>
-    <div class="score">${SCORE.map(s=>`<div><div class="lab"><span>${esc(s.t)}</span><b>${s.p}%</b></div><div class="bar"><i style="width:${s.p}%"></i></div><small>${esc(s.d)}</small></div>`).join('')}</div>
-    <h3>聘好勢（課堂規範）</h3>
-    <ol class="plain">${RULES.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>
-    <p class="note" style="margin-top:6px">以上若摎校規不同樣个，斯照校規來行。</p>
-    <h3>班項大小事</h3>
-    <ol class="plain">${CLASS.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>
-    <h3>W1 課堂指南</h3>
-    ${linkList([{t:'W1 課堂指南（YouTube）',u:'https://www.youtube.com/watch?v=7Ap43WCKfDE'}])}
-    <h3>先生</h3>
-    <p style="margin-bottom:4px"><b style="font-family:var(--f-display);font-size:19px">鄭仙平</b> <span class="roman">chang+ sienˋ pin</span></p>
-    <ul class="plain" style="margin:0;padding-left:1.2em">
-      <li>中央大學客家研究 博士生</li>
-      <li>客語中高級認證（海陸腔、四縣腔）</li>
-      <li>薪傳師（語言類）</li>
-      <li>幼幼客語闖通關 檢定人員</li>
-      <li>中華民國柔術協會 黑帶、教練、裁判</li>
-    </ul>
-    <p class="note" style="margin-top:6px">興趣：柔術、重機、桌球、潛水</p>
-    <p class="motto">麼个毋會 學麼个<br>麼个好搞 搞麼个</p>
-    <p class="roman">maˊ gaiˇ m voi⁺ hogˋ maˊ gaiˇ<br>maˊ gaiˇ hoˊ gauˊ gauˊ maˊ gaiˇ</p>
+    <h3 style="margin-top:0">上課須知</h3>
+    <p>課堂約定、怎麼得分、班代做什麼，都寫在「2 仰般上課」這一頁。</p>
+    ${linkList([{t:'2 仰般上課',s:'課堂約定・得分方式・班項大小事',u:page('2-仰般上課')}])}
   </div>`;
 }
 function renderUnit(id){
