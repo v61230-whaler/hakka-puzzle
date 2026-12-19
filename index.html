@@ -242,8 +242,40 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
   .tag .w{display:none}
 }
 @media (prefers-reduced-motion: reduce){.tag{transition:none}}
+/* 教師 2026-12-19：新同學引導——第一次進站三步驟小導覽、探索圖鑑（平常收起，左下角只顯示「發現 n／16」） */
+#coach{position:fixed;inset:0;z-index:60;cursor:pointer}
+#coach[hidden]{display:none}
+#coach .ring{position:fixed;border-radius:18px;box-shadow:0 0 0 3px #fff,0 0 0 9999px rgba(20,30,50,.58);transition:all .35s ease;pointer-events:none}
+#coach .bub{position:fixed;max-width:290px;background:#fff;color:#22324f;border-radius:16px;padding:14px 16px 12px;box-shadow:0 8px 24px rgba(20,30,50,.3);font:600 15px/1.55 var(--f-body);cursor:default;transition:top .35s ease,left .35s ease}
+#coach .bub .n{display:block;font:700 12px/1 var(--f-body);color:#2F6FD6;margin-bottom:6px;letter-spacing:.06em}
+#coach .bub .row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+#coach .bub button{font:700 13px/1 var(--f-body);border-radius:999px;padding:8px 14px;cursor:pointer;border:0}
+#coach .bub .skip{background:none;color:#7a869a;padding-left:0}
+#coach .bub .next{background:#2F6FD6;color:#fff}
+.findbar{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));bottom:12px;display:flex;gap:6px;z-index:5}
+.findbar button{display:inline-flex;align-items:center;gap:6px;height:30px;border-radius:999px;border:0;background:rgba(255,255,255,.88);color:#2F6FD6;font:700 12.5px/1 var(--f-body);padding:0 12px;cursor:pointer;box-shadow:0 2px 0 rgba(20,30,50,.18)}
+.findbar #btnHelp{width:30px;padding:0;justify-content:center;font-size:14px}
+.findbar button:hover{background:#fff}
+.findbar #btnFound.pulse{animation:fpulse .9s ease 2}
+@keyframes fpulse{50%{transform:scale(1.12);background:#FFE89A}}
+#findDlg{position:absolute;left:12px;bottom:52px;width:min(440px,calc(100% - 24px));background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(20,30,50,.28);padding:14px 14px 12px;z-index:6;color:#22324f}
+#findDlg[hidden]{display:none}
+#findDlg h3{margin:0 0 10px;font:700 15px/1.2 var(--f-body);display:flex;justify-content:space-between;align-items:center}
+#findDlg h3 button{border:0;background:none;font-size:18px;color:#7a869a;cursor:pointer;padding:0 4px}
+#findDlg .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#findDlg .it{border-radius:12px;background:#F1F4F9;padding:8px 4px 7px;text-align:center;min-height:58px;display:flex;flex-direction:column;justify-content:center}
+#findDlg .it b{display:block;font:700 12.5px/1.25 var(--f-body);color:#2F6FD6}
+#findDlg .it span{display:block;font:700 15px/1.3 var(--f-body)}
+#findDlg .it.no{background:#F6F7F9;color:#9aa3b2}
+#findDlg .it.no span{font-size:20px;color:#c3c9d4}
+#findDlg .it.no small{display:block;font:500 10.5px/1.3 var(--f-body);margin-top:2px}
+#findToast{position:absolute;left:50%;bottom:58px;transform:translateX(-50%) translateY(10px);background:#fff;color:#22324f;border-radius:999px;padding:9px 18px;font:700 14px/1.3 var(--f-body);box-shadow:0 6px 18px rgba(20,30,50,.25);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:6}
+#findToast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#findToast b{color:#2F6FD6;margin:0 4px}
+@media (prefers-reduced-motion: reduce){#coach .ring,#coach .bub{transition:none}.findbar #btnFound.pulse{animation:none}}
 </style>
 
+<div id="coach" hidden><div class="ring"></div><div class="bub" role="dialog" aria-live="polite"><span class="n"></span><span class="t"></span><div class="row"><button type="button" class="skip">略過</button><button type="button" class="next">下一步</button></div></div></div>
 <div id="app">
   <div id="stage" aria-label="課程拼圖 3D 地圖：中間是教室主地塊，周圍六個單元地塊；完整內容請用右側清單">
     <div class="tools">
@@ -255,6 +287,9 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
       <button id="btnEagle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="8" cy="4.3" r="1.5"/><path class="f" d="M0.3 7.4L3 5.6L5.6 6.5L8 5.6L10.4 6.5L13 5.6L15.7 7.4L13.8 7.7L14.5 8.9L12.2 8.6L12.4 9.8L10.1 9.2L9.2 11.2L10.6 13.6L8 12.6L5.4 13.6L6.8 11.2L5.9 9.2L3.6 9.8L3.8 8.6L1.5 8.9L2.2 7.7Z"/></svg>鷂婆視角</button>
       <div class="dial" id="dial" role="group" aria-label="帶看：在字上滾動選一種，按一下開始"><button class="dgo sgo" id="dialGo" type="button" aria-pressed="false"></button></div>
     </div>
+    <div class="findbar"><button id="btnFound" type="button" aria-haspopup="dialog" aria-controls="findDlg" title="探索圖鑑">發現 <span id="foundN">0</span>／<span id="foundT">16</span></button><button id="btnHelp" type="button" aria-label="再看一次怎麼用" title="再看一次怎麼用">？</button></div>
+    <div id="findDlg" role="dialog" aria-label="探索圖鑑" hidden><h3>探索圖鑑<button type="button" id="findX" aria-label="關閉">×</button></h3><div class="grid" id="findGrid"></div></div>
+    <div id="findToast" role="status" aria-live="polite"></div>
     <div class="dogcam" id="dogCam" hidden>狗狗視角</div>
     <div class="dogfade" id="dogFade"></div>
     <div class="tour-dialog" id="tourDialog" role="dialog" aria-modal="true" aria-labelledby="tourMsg" hidden>
@@ -314,6 +349,91 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
   </aside>
 </div>
 
+<script>
+/* 教師 2026-12-19：探索圖鑑——學生觸發一個巧思就亮一格，顯示客語名稱（拼音在上、字在下）。
+   讀音依客語資料庫（教育部臺灣客語辭典海陸），調號：53ˋ 24ˊ 11ˇ 33+ 55 不標、陰入不標、陽入ˋ。記錄只存在這台裝置（localStorage），不用登入。 */
+(function(){
+  const ITEMS = [
+    ['wheel','shuiˊ chaˋ','水車','河邊轉不停的輪子'],
+    ['buffalo','shuiˊ ngiu','水牛','田裡的大動物'],
+    ['sparrow','ma ziog','麻雀','稻田裡站著的人'],
+    ['crab','moˋ haiˊ','毛蟹','河邊爬的，可以拖'],
+    ['trap','loˊ chuˊ','老鼠','地上的夾子'],
+    ['gather','giog rhinˇ','腳印','地上的腳印'],
+    ['feed','ng er','魚仔','點一下水面'],
+    ['duck','ab ma','鴨嫲','陂塘裡帶小孩的'],
+    ['skip','daˊ shuiˊ piuˇ er','打水漂仔','岸邊一堆扁石頭'],
+    ['kingfisher','mi+ ci+ diauˋ','汨洎鳥','水中木樁上的鳥'],
+    ['scold','tai+ ngongˇ guˊ','大戇牯','把行人丟進水裡'],
+    ['bell','zhungˋ','鐘','景點選太和宮'],
+    ['dog','gieuˊ','狗','帶看選狗狗視角'],
+    ['eagle','rhau+ po','鷂婆','帶看選鷂婆視角'],
+    ['bus','coˋ chaˋ','坐車','帶看選台三線坐車'],
+    ['photo','siongˇ pienˊ','相片','地圖上的相片牌'],
+  ];
+  const KEY = 'puzzleFound';
+  let got = []; try{ got = JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(_){}
+  const $ = s=>document.querySelector(s), esc = t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function render(){
+    $('#foundN').textContent = ITEMS.filter(i=>got.includes(i[0])).length; $('#foundT').textContent = ITEMS.length;
+    $('#findGrid').innerHTML = ITEMS.map(([k,py,hz,hint])=> got.includes(k)
+      ? `<div class="it"><b>${esc(py)}</b><span>${esc(hz)}</span></div>`
+      : `<div class="it no"><span>？</span><small>${esc(hint)}</small></div>`).join('');
+  }
+  let toastT = 0;
+  window.found = k=>{ if(got.includes(k)) return; const it = ITEMS.find(i=>i[0]===k); if(!it) return;
+    got.push(k); try{ localStorage.setItem(KEY, JSON.stringify(got)); }catch(_){}
+    render(); const n = got.filter(x=>ITEMS.some(i=>i[0]===x)).length;
+    const t = $('#findToast'); t.innerHTML = `發現了！<b>${esc(it[1])}</b>${esc(it[2])}（${n}／${ITEMS.length}）`; t.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 2800);
+    const b = $('#btnFound'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); };
+  const dlg = ()=>$('#findDlg');
+  document.addEventListener('DOMContentLoaded', ()=>{
+    render();
+    $('#btnFound').addEventListener('click', e=>{ e.stopPropagation(); dlg().hidden = !dlg().hidden; $('#btnFound').setAttribute('aria-expanded', String(!dlg().hidden)); });
+    $('#findX').addEventListener('click', ()=>{ dlg().hidden = true; });
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape') dlg().hidden = true; });
+    document.getElementById('stage').addEventListener('pointerdown', e=>{ if(!dlg().hidden && !e.target.closest('#findDlg,.findbar')) dlg().hidden = true; });
+  });
+
+  /* 教師 2026-12-19：第一次進站三步驟小導覽——依序亮三處，每處一句；看完或略過就記在這台裝置，不再出現；左下角「？」可重看 */
+  const STEPS = [
+    {t:'用手指或滑鼠<b>拖曳</b>，地圖就會轉；兩指或滾輪可以<b>放大縮小</b>。', at:()=>{ const r = $('#stage').getBoundingClientRect(); const w = Math.min(320, r.width*0.5), h = Math.min(220, r.height*0.42); return {x:r.left+r.width/2-w/2, y:r.top+r.height/2-h/2, w, h, round:true}; }},
+    {t:'點一塊<b>地塊</b>，就會打開這個單元的介紹。', at:()=>{ const el = [...document.querySelectorAll('.tag')].find(e=>/認識客家/.test(e.textContent) && e.offsetParent); return el ? box(el, 8) : null; }},
+    {t:'找不到東西？在這裡<b>搜尋</b>單元、課文、地點。', at:()=>{ const el = document.getElementById('q'); return (el && el.offsetParent) ? box(el, 6) : null; }},
+  ];
+  function box(el, pad){ const r = el.getBoundingClientRect(); return {x:r.left-pad, y:r.top-pad, w:r.width+pad*2, h:r.height+pad*2}; }
+  let si = -1;
+  function show(i){
+    const C = $('#coach'), steps = STEPS.map(s=>s).filter((s,k)=>k===0 || s.at());
+    if(i>=steps.length){ end(); return; } si = i; const st = steps[i], b = st.at() || STEPS[0].at();
+    const ring = C.querySelector('.ring'), bub = C.querySelector('.bub');
+    Object.assign(ring.style, {left:b.x+'px', top:b.y+'px', width:b.w+'px', height:b.h+'px', borderRadius: b.round ? '50%' : '14px'});
+    bub.querySelector('.n').textContent = `${i+1}／${steps.length}`; bub.querySelector('.t').innerHTML = st.t;
+    bub.querySelector('.next').textContent = i===steps.length-1 ? '開始探索' : '下一步';
+    C.hidden = false;
+    const W = innerWidth, H = innerHeight; bub.style.maxWidth = Math.min(290, W-24)+'px';
+    const ghost = bub.cloneNode(true); ghost.style.cssText += ';visibility:hidden;left:0;top:0;transition:none'; C.appendChild(ghost); const bw = ghost.offsetWidth, bh = ghost.offsetHeight; ghost.remove();   /* 先在左上角量好大小，避免貼在邊緣時被擠窄 */
+    let top = b.y+b.h+14; if(top+bh > H-10) top = Math.max(10, b.y-bh-14);
+    let left = Math.min(Math.max(10, b.x+b.w/2-bw/2), W-bw-10);
+    bub.style.top = top+'px'; bub.style.left = left+'px';
+    bub.querySelector('.next').focus({preventScroll:true});
+  }
+  function end(){ $('#coach').hidden = true; si = -1; try{ localStorage.setItem('puzzleCoach','1'); }catch(_){} }
+  window.coachStart = ()=>{ dlg().hidden = true; show(0); };
+  document.addEventListener('DOMContentLoaded', ()=>{
+    const C = $('#coach');
+    C.addEventListener('click', e=>{ if(e.target.closest('.skip')){ end(); return; } if(e.target.closest('.bub') && !e.target.closest('.next')) return; show(si+1); });
+    document.addEventListener('keydown', e=>{ if(C.hidden) return; if(e.key==='Escape') end(); else if(e.key==='ArrowRight'||e.key==='Enter'){ e.preventDefault(); show(si+1); } });
+    addEventListener('resize', ()=>{ if(!C.hidden) show(si); });
+    $('#btnHelp').addEventListener('click', e=>{ e.stopPropagation(); coachStart(); });
+    let seen = null; try{ seen = localStorage.getItem('puzzleCoach'); }catch(_){}
+    /* 等 3D 地圖畫好、地塊標籤出現後再開始（太早出現時畫面還是空白） */
+    if(!seen){ const t0 = Date.now(); const wait = ()=>{ const ok = [...document.querySelectorAll('.tag')].some(e=>/認識客家/.test(e.textContent) && e.offsetParent);
+      if(ok || Date.now()-t0>15000) setTimeout(()=>{ if($('#coach').hidden && si<0) coachStart(); }, 1800); else setTimeout(wait, 400); }; setTimeout(wait, 800); }
+  });
+})();
+</script>
 <script type="module">
 /* 教師 2026-12-03：暫停機制——記下每個 AudioContext，收到 sienpin:pause 或分頁切到背景時停動畫、讓聲音全部暫停；sienpin:resume 或切回來時恢復 */
 const AUDIO_CTXS = [];
@@ -1237,7 +1357,7 @@ let buffApi = null;
       const h = rcW.intersectObject(wHit, false)[0]; return !!h && h.distance < solidD(rcW); };
     el.addEventListener('pointerdown', e=>{ wd = {x:e.clientX, y:e.clientY}; }, true);
     el.addEventListener('pointerup', e=>{ const d = wd; wd = null; if(!d || Math.hypot(e.clientX-d.x, e.clientY-d.y)>6 || !onWheel(e)) return;
-      e.stopImmediatePropagation(); wBoost = 6; SFX.wheel(); }, true);   /* 6 = 快轉 5 秒＋減速 1 秒 */
+      e.stopImmediatePropagation(); wBoost = 6; SFX.wheel(); window.found && found('wheel'); }, true);   /* 6 = 快轉 5 秒＋減速 1 秒 */
     el.addEventListener('pointermove', e=>{ if(onWheel(e)) setTimeout(()=>{ el.style.cursor = 'pointer'; }, 0); }); }   /* 滑鼠移到水車變手指；等別的 pointermove 都跑完再設，才不會被蓋掉（模組腳本跑起來時 load 早已發生，不能等 load） */
   /* 引水槽：水車轉面朝向畫面，水從水車側邊（頂端往旁邊）流出，先橫向一小段、再轉向北斜下到稻田前緣；槽下有木柱撐著，槽裡有水在流 */
   const dashAll = [];
@@ -1355,7 +1475,7 @@ let buffApi = null;
   /* 右池：每 17 秒一輪——低頭喝水約 5 秒，抬頭離開，走到附近一處停下來吃草，再繞另一條路走回池邊 */
   const bwR = makeBuffalo(BS); scene.add(bwR);
   for(const b of [bwL,bwR]){ b.userData.egret = makeEgret(); perchEgret(b); }
-  buffApi = { groups:[bwL,bwR], poke(b){ b.userData.poke = true; flyOff(b); SFX.moo(); SFX.flap(6,0.25); } };
+  buffApi = { groups:[bwL,bwR], poke(b){ b.userData.poke = true; flyOff(b); SFX.moo(); SFX.flap(6,0.25); window.found && found('buffalo'); } };
   /* 抓白鶴（牛背鷺）：拎起來時翅膀拍動；放開後從手上飛走、繞回原來那頭牛的背上（接 egretTick 的「飛回」段） */
   buffApi.egrets = [bwL,bwR].map(b=>({b, e:b.userData.egret}));
   buffApi.hold = q=>{ const e = q.e; if(e.mode==='perch'){ const wp = new THREE.Vector3(); e.g.getWorldPosition(wp); scene.add(e.g); e.g.position.copy(wp); e.g.scale.setScalar(q.b.scale.x*0.9); } e.mode = 'held'; egretFold(e,0); e.g.rotation.x = 0; };
@@ -2232,7 +2352,7 @@ let dogApi = null, mouseNav = null, peopleNav = null;
   const lotDisc = new THREE.Mesh(new THREE.CircleGeometry(LOT.r+0.4,48).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({transparent:true, opacity:0, depthWrite:false})); lotDisc.position.set(LOT.x,0.15,LOT.z); scene.add(lotDisc); /* 看不見，只用來接點擊 */
   const slotOf = i=>{ const a = i/ds.length*Math.PI*2 + 0.3; return {x:LOT.x+Math.cos(a)*1.9, z:LOT.z+Math.sin(a)*1.9}; };
   function gatherStart(){
-    G.mode = 'call'; G.t = 0; G.hold = 0; G.late = 0; fr = frA; SFX.beep2(); /* 集合期間地塊也能走 */
+    G.mode = 'call'; G.t = 0; G.hold = 0; G.late = 0; fr = frA; SFX.beep2(); window.found && found('gather'); /* 集合期間地塊也能走 */
     ds.forEach((d,i)=>{ if(d.state==='init' || d.tour) return;
       if(d.pair){ d.pair.paired = false; d.pair = null; } d.paired = false; d.barkT = 0; d.flee = 0;
       d.gat = true; d.arr = false; d.rush = false; d.rpath = null; d.gT = 0; d.slot = slotOf(i); d.path = []; d.replan = 0; d.state = 'gather'; d.run = true; d.mood = 0; }); }
@@ -2614,7 +2734,7 @@ function dodgeBank(t, off){
       bus.updateMatrixWorld(true); seat.set(L*0.32, CL+H*0.78, -0.1).applyMatrix4(bus.matrixWorld);
       look.set(L*0.32+10*Math.cos(yaw), CL+H*0.55, -0.1-10*Math.sin(yaw)).applyMatrix4(bus.matrixWorld); };
     const yawTo = (wx,wz)=>{ bus.updateMatrixWorld(true); tmpV.set(wx,0,wz); bus.worldToLocal(tmpV); return Math.atan2(-(tmpV.z+0.1), tmpV.x-L*0.32); };
-    window.busRideStart = ()=>{
+    window.busRideStart = ()=>{ window.found && found('bus');
       if(reduce) return; { const bi = DIAL.findIndex(q=>q.id==='btnBus'); if(bi>=0) dialI = bi; } setMode('bus');
       const stops = rideStops(); f = 0.03; dir = 1; wait = 0; turn = -1; hold = 0; busS = f;
       const p0 = curve.getPointAt(f), tg0 = curve.getTangentAt(f); bus.position.set(p0.x - tg0.z*LANE, 0.06, p0.z + tg0.x*LANE); bus.rotation.y = Math.atan2(-tg0.z, tg0.x);
@@ -4014,7 +4134,7 @@ renderer.domElement.addEventListener('pointermove', e=>{
     const hit = ray.intersectObjects([...damPickables, ...crabPickables], false)[0];
     if(!hit) return;
     const cr = hit.object.userData.crab;
-    if(cr){ SFX.clack(); cdrag = cr; cr.mode = 'drag'; cr.pos.copy(cr.g.position); controls.enabled = false; try{ el.setPointerCapture(e.pointerId); }catch(_){} el.style.cursor = 'grabbing'; down = null; return; }
+    if(cr){ SFX.clack(); window.found && found('crab'); cdrag = cr; cr.mode = 'drag'; cr.pos.copy(cr.g.position); controls.enabled = false; try{ el.setPointerCapture(e.pointerId); }catch(_){} el.style.cursor = 'grabbing'; down = null; return; }
     drag = dams.find(d=>{ let o = hit.object; while(o){ if(o===d.g) return true; o = o.parent; } return false; });
     if(drag){ controls.enabled = false; try{ el.setPointerCapture(e.pointerId); }catch(_){} el.style.cursor = 'ew-resize'; down = null; }
   }, true);
@@ -4203,7 +4323,7 @@ renderer.domElement.addEventListener('pointermove', e=>{
     if(G.st==='fall'){ p.x += (G.fx-p.x)*Math.min(1,dt*6); p.z += (G.fz-p.z)*Math.min(1,dt*6); G.vy -= 18*dt; p.y += G.vy*dt; const hy = G.water ? -0.25 : H(p.x,p.z);
       if(p.y<=hy){ p.y = hy; G.st = 'go'; const D = dest(G.k||0), gx = D.x+(D.stall ? (Math.random()-0.5)*0.8 : 0), gz = D.z+(D.stall ? (Math.random()-0.5)*1.2 : 0);   /* 走到他說要去的地方 */
         if(!G.water && Math.hypot((G.rx ?? p.x)-D.x, (G.rz ?? p.z)-D.z) < D.r){ shout(THX); bub.material.map = bubTex[THX]; bub.material.needsUpdate = true; bubW = w; bubT = 2.2; }   /* 放對地方：「承蒙你！」 */
-        if(G.water){ splash(p.x,p.z); SFX.splash(); { const sk = SCOLD[Math.floor(Math.random()*SCOLD.length)]; setTimeout(()=>shout(sk), 450); bub.material.map = bubTex[sk]; bub.material.needsUpdate = true; bubW = w; bubT = 2.6; }   /* 被丟進水裡：大聲罵「你係大戇牯／大戇嫲！」或「還孤盲！」 */ /* 先直直涉水走到最近的河岸，再走去點心店 */
+        if(G.water){ splash(p.x,p.z); SFX.splash(); window.found && found('scold'); { const sk = SCOLD[Math.floor(Math.random()*SCOLD.length)]; setTimeout(()=>shout(sk), 450); bub.material.map = bubTex[sk]; bub.material.needsUpdate = true; bubW = w; bubT = 2.6; }   /* 被丟進水裡：大聲罵「你係大戇牯／大戇嫲！」或「還孤盲！」 */ /* 先直直涉水走到最近的河岸，再走去點心店 */
           const nr = nearestRiver(p.x,p.z), tg = riverCurve.getTangentAt(nr.u), nx = -tg.z, nz = tg.x, sd = Math.sign((p.x-nr.p.x)*nx+(p.z-nr.p.z)*nz) || 1, bk = {x:nr.p.x+nx*sd*5.0*RWK, z:nr.p.z+nz*sd*5.0*RWK};
           const rest = peopleNav ? peopleNav.path(bk.x,bk.z,gx,gz) : null; G.path = rest ? [bk, ...rest] : [bk]; }
         else G.path = peopleNav ? peopleNav.path(p.x,p.z,gx,gz) : null;
@@ -4300,7 +4420,7 @@ renderer.domElement.addEventListener('pointermove', e=>{
         if(n!==t.shown){ t.shown = n; t.num.draw(n, red); if(n>0 && n<=3) SFX.tick(); }
         t.numSp.scale.setScalar(2.4*(red ? 1+0.12*Math.max(0, Math.sin((t.left%1)*Math.PI)) : 1));
         if(!t.an && t.left <= 3.2) spawn(t);
-        if(t.left <= 0){ t.st = 'caught'; t.openTo = 0; t.open = Math.min(t.open, 0.15); t.numSp.visible = false; SFX.trapSnap(); const a = t.an; a.mode = 'caught'; a.mt = 0; a.x = a.ex; a.z = a.ez; a.yaw = 0; a.sign.visible = true; a.sndT = 0.35; }
+        if(t.left <= 0){ t.st = 'caught'; t.openTo = 0; t.open = Math.min(t.open, 0.15); t.numSp.visible = false; SFX.trapSnap(); window.found && found('trap'); const a = t.an; a.mode = 'caught'; a.mt = 0; a.x = a.ex; a.z = a.ez; a.yaw = 0; a.sign.visible = true; a.sndT = 0.35; }
       }
       const a = t.an; if(!a) continue; a.mt += dt; const g = a.g;
       let y = 0.14, rz = 0, ry = 0, sy = 1, bob = 0;
@@ -4414,7 +4534,7 @@ function feedKindAt(x,z){
     const list = FEED[kind]; while(list.length>=2){ const o = list.shift(); o.dead = true; }
     const m = {kind, x, z, u, off, age:0, eatT:0, pel:[], dead:false}; 
     for(let i=0;i<7;i++){ const a = rnd()*Math.PI*2, rr = Math.sqrt(rnd())*0.7, mesh = new THREE.Mesh(pelG, pelM); mesh.position.set(x+Math.cos(a)*rr, 1.4, z+Math.sin(a)*rr); scene.add(mesh); m.pel.push({m:mesh, dly:i*0.05, ph:rnd()*6}); }
-    meals.push(m); list.push(m); addRipple(x, z, 0.7); SFX.plop();
+    meals.push(m); list.push(m); addRipple(x, z, 0.7); SFX.plop(); window.found && found('feed');
   });
   pondTick.push((dt,t)=>{
     for(let i=meals.length-1;i>=0;i--){ const m = meals[i]; m.age += dt;
@@ -4498,7 +4618,7 @@ function feedKindAt(x,z){
   const kfEl = document.createElement('div'); kfEl.className = 'kfcard'; kfEl.innerHTML = '<b>mi+ ci+ diauˋ</b><span>汨洎鳥</span>';
   const kfCard = new CSS2DObject(kfEl); scene.add(kfCard); let kfCardT = 0;
   pondTick.push(dt=>{ if(kfCardT>0){ kfCardT -= dt; if(kfCardT<=0) kfEl.classList.remove('on'); } kfCard.position.set(kf.position.x, Math.max(kf.position.y, 0.3)+1.2, kf.position.z); });
-  window.__kfClick = ()=>{ kfCardT = 5; kfEl.classList.add('on'); if(K.st==='perch') K.go = true; };
+  window.__kfClick = ()=>{ window.found && found('kingfisher'); kfCardT = 5; kfEl.classList.add('on'); if(K.st==='perch') K.go = true; };
   const perchPos = ()=>({x:STK.x, y:STH-0.1+0.02, z:STK.z});
   const flap = on=>{ const a = on ? Math.sin(performance.now()*0.05)*0.9 : 0; kb.userData.wings[0].rotation.x = -a; kb.userData.wings[1].rotation.x = a; };
   pondTick.push((dt,t)=>{
@@ -4553,8 +4673,8 @@ function feedKindAt(x,z){
   let pd = null;
   el.addEventListener('pointerdown', e=>{ pd = {x:e.clientX, y:e.clientY}; }, true);
   el.addEventListener('pointerup', e=>{ const d = pd; pd = null; if(!d || Math.hypot(e.clientX-d.x, e.clientY-d.y)>6) return;
-    if(hitOf(e, duckHit)){ e.stopImmediatePropagation(); SFX.quack(); dQuack = 0.8; dFast = 4; return; }
-    if(hitOf(e, pileHit)){ e.stopImmediatePropagation(); cardT = 2.5; cardShow(); throwStone(); return; }
+    if(hitOf(e, duckHit)){ e.stopImmediatePropagation(); SFX.quack(); window.found && found('duck'); dQuack = 0.8; dFast = 4; return; }
+    if(hitOf(e, pileHit)){ e.stopImmediatePropagation(); cardT = 2.5; cardShow(); throwStone(); window.found && found('skip'); return; }
     if(hitOf(e, kfHit)){ e.stopImmediatePropagation(); __kfClick(); } }, true);
   el.addEventListener('pointermove', e=>{ if(e.buttons) return; const onPile = hitOf(e, pileHit); if(onPile!==cardHover){ cardHover = onPile; cardShow(); }
     if(onPile || hitOf(e, duckHit) || hitOf(e, kfHit)) setTimeout(()=>{ el.style.cursor = 'pointer'; }, 0); });
@@ -4578,7 +4698,7 @@ function feedKindAt(x,z){
   const land = b=>{ b.g.position.copy(b.perch); b.g.rotation.set(0,b.yaw,0); b.body.rotation.set(0,0,0); fold(b,1); b.mode = 'perch'; };
   SC.forEach((sc,si)=>{ const x = sc.position.x, z = sc.position.z, spots = [[x-1.04,2.24,z],[x+1.04,2.24,z],[x+0.8,0.72,z+1.4]];
     sc.userData.birds = spots.map((q,i)=>{ const b = makeSparrow(); b.perch = new THREE.Vector3(q[0],q[1],q[2]); b.yaw = (i===2 ? 0.6 : (i?1.4:-1.4)) + si; b.ph = i*1.7+si; b.sc = sc; b.mode = 'perch'; scene.add(b.g); land(b); birds.push(b); return b; }); });
-  const scare = sc=>{ sc.userData.poke = true; SFX.flap(9,0.05); SFX.chirp(); for(const b of sc.userData.birds||[]){ if(b.mode!=='perch') continue;
+  const scare = sc=>{ sc.userData.poke = true; SFX.flap(9,0.05); SFX.chirp(); window.found && found('sparrow'); for(const b of sc.userData.birds||[]){ if(b.mode!=='perch') continue;
     b.mode = 'fly'; b.t = 0; b.p0 = b.g.position.clone(); b.prev = b.p0.clone(); fold(b,0);
     const d = b.p0.clone().sub(sc.position); d.y = 0; if(d.length()<0.1) d.set(1,0,0); d.normalize(); const a = (Math.random()-0.5)*1.6, c = Math.cos(a), sn = Math.sin(a);
     b.dir = new THREE.Vector3(d.x*c-d.z*sn,0,d.x*sn+d.z*c); b.side = Math.random()<0.5?-1:1; b.T2 = 8+Math.random()*3; } };
@@ -4765,7 +4885,7 @@ const GALS = {
 let GAL = GALS.dongan.p, galI = 0;
 function galShow(i){ galI = (i+GAL.length)%GAL.length; $('#galImg').src = GAL[galI]; $('#galImg').alt = `${$('#galT').textContent}相片 第 ${galI+1} 張，共 ${GAL.length} 張`;
   [...$('#galDots').children].forEach((b,k)=>b.setAttribute('aria-current', k===galI ? 'true' : 'false')); }
-function openGallery(key, i=0){ SFX.shutter(); const d = $('#gal'), G = GALS[key]; GAL = G.p; $('#galT').textContent = G.t;
+function openGallery(key, i=0){ SFX.shutter(); window.found && found('photo'); const d = $('#gal'), G = GALS[key]; GAL = G.p; $('#galT').textContent = G.t;
   if(!d.dataset.ready){ d.dataset.ready = 1;
     $('#galL').onclick = ()=>galShow(galI-1); $('#galR').onclick = ()=>galShow(galI+1); $('#galX').onclick = closeGallery;
     d.addEventListener('click', e=>{ if(e.target===d) closeGallery(); });
@@ -4811,7 +4931,7 @@ function dogSay(txt, sp){
 }
 let dogTour = null, pendingLimits = null;
 const dogLead = (()=>{ const g = new THREE.Group(); scene.add(g); const el = makeLabel('', 'tag spot on lead', 1.9, g, ()=>{}); el.hidden = true; return {g, el}; /* CSS2D 標籤不吃 group.visible，要用 el.hidden */ })(); /* 開場時浮在帶路狗頭上的名牌 */
-function dogTourStart(){
+function dogTourStart(){ window.found && found('dog');
   if(reduce || !dogApi || !dogApi.tourAcquire) return;
   const d = dogApi.tourAcquire(); if(!d) return;
   setMode('dog');
@@ -4903,7 +5023,7 @@ const EG = {cx:19, cz:16, R:42, H:44, w:(150/14.5)*Math.PI/180, arc:150*Math.PI/
 function eaglePose(a){ const f = new THREE.Vector3(-Math.sin(a),0,Math.cos(a)), p = new THREE.Vector3(EG.cx+EG.R*Math.cos(a), EG.H, EG.cz+EG.R*Math.sin(a));
   return {p, f, cam:p.clone().addScaledVector(f,-12).setY(EG.H+12), tg:new THREE.Vector3(p.x+f.x*23, 0, p.z+f.z*23)}; }   /* 鏡頭在鷂婆後上方，鷂婆在畫面中上方，看前下方的地面 */
 var eagleBag = [], eagleOff = 0, eagleLast = -1;   /* 2026-11-30 教師：三段隨機播放，連續點也不要像接著播：每輪三段順序打亂、下一段不會是上一段的接續；每輪整圈起點也換 */
-function eagleStart(){
+function eagleStart(){ window.found && found('eagle');
   if(reduce) return;
   setMode('eagle');
   if(!eagleBag.length){ const orders = [[0,2,1],[1,0,2],[2,1,0]].filter(o=>eagleLast<0 || o[0]!==(eagleLast+1)%3 && o[0]!==eagleLast); eagleBag = orders[Math.floor(Math.random()*orders.length)].slice(); eagleOff = eagleLast<0 ? Math.random()*Math.PI*2 : eagleOff; }
@@ -5016,7 +5136,7 @@ function spotLeave(){
 }
 function spotGo(i, k0){
   if(window.spotWheelSync) spotWheelSync(i);
-  const sp = SPOTS[i], keep = spotView ? spotView.saved : null; if(sp && sp.n==='太和宮') SFX.bell();
+  const sp = SPOTS[i], keep = spotView ? spotView.saved : null; if(sp && sp.n==='太和宮'){ SFX.bell(); window.found && found('bell'); }
   spotBusy = true; setMode('panorama'); spotBusy = false;
   if(selected && labelEls[selected]) labelEls[selected].classList.remove('on');
   selected = null; flagLabels.forEach(o=>o.visible = false); refreshLinks(); setTab('units');
