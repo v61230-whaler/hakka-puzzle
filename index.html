@@ -89,12 +89,14 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 /* 景點滾輪（教師 2026-12-06 定案）：和「帶看轉盤」同一系列的一顆膠囊：左＝房子（回到全景）、右＝景點名就地上下滾動（滑鼠滾輪／手指上下滑）；滾動時下面隱約出現兩個半透明待選項，頭尾相接成一圈；
    不另外跳出方框。滾到中間的就是選中的，按中間飛過去 */
 .rgrp{display:inline-flex;align-items:stretch;background:#2F6FD6;border:2px solid #fff;border-radius:999px;box-shadow:0 3px 0 rgba(20,30,50,.28)}
-.rgrp:has(#btnReset[aria-pressed="true"]){box-shadow:0 0 0 2px #fff,0 0 0 5px #2F6FD6}
+/* 教師 2026-12-19：Home 鍵獨立成白底圓鈕（藍色房子），不和右邊的景點滾輪連在一起，一眼找得到「家」 */
+.tools #btnReset.home{width:37px;height:37px;padding:0;justify-content:center;background:#fff;border:2px solid #2F6FD6;margin-right:6px;align-self:center}
+.tools #btnReset.home svg{width:19px;height:19px;stroke:#2F6FD6;stroke-width:1.9}
+.tools #btnReset.home[aria-pressed="true"]{box-shadow:0 0 0 2px #fff,0 0 0 5px #2F6FD6}
 .tools .rgrp button{background:transparent;border:0;box-shadow:none;border-radius:999px;padding:8px 9px;height:31px}
 .tools .rgrp button:hover{background:rgba(255,255,255,.18);filter:none}
-.tools .rgrp #btnReset{width:36px;padding:0 0 0 3px;justify-content:center}
-.tools .rgrp .sgo{position:relative;width:72px;padding:0 4px 0 0;overflow:visible;clip-path:inset(0 -6px -90px -6px);touch-action:none;cursor:ns-resize;z-index:2}
-.sit{position:absolute;left:2px;right:6px;top:0;bottom:0;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px/1 var(--f-body);white-space:nowrap;will-change:transform,opacity;pointer-events:none}
+.tools .rgrp .sgo{position:relative;width:84px;padding:0;overflow:visible;clip-path:inset(0 -6px -90px -6px);touch-action:none;cursor:ns-resize;z-index:2}
+.sit{position:absolute;left:4px;right:4px;top:0;bottom:0;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px/1 var(--f-body);white-space:nowrap;will-change:transform,opacity;pointer-events:none}
 
 .tools button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .tools button[hidden]{display:none}
@@ -247,7 +249,7 @@ footer.src{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
   <div id="stage" aria-label="課程拼圖 3D 地圖：中間是教室主地塊，周圍六個單元地塊；完整內容請用右側清單">
     <div class="tools">
       <button id="btnLinks" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="3" r="2"/><circle cx="13" cy="13" r="2"/><path d="M5 7.2L11 4M5 8.8L11 12"/></svg>關聯線</button>
-      <span class="rgrp" id="rgrp" role="group" aria-label="回到全景與景點"><button id="btnReset" type="button" aria-pressed="true" aria-label="回到全景" title="回到全景"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 13.5h13M3 13.5V7.2L8 2.8l5 4.4v6.3"/></svg></button><button class="sgo" id="spotGo" type="button" title="上下滾動換景點，按一下前往"></button></span>
+      <button id="btnReset" class="home" type="button" aria-pressed="true" aria-label="回到全景" title="回到全景"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 13.5h13M3 13.5V7.2L8 2.8l5 4.4v6.3"/><path d="M6.6 13.5v-3.6h2.8v3.6"/></svg></button><span class="rgrp" id="rgrp" role="group" aria-label="景點"><button class="sgo" id="spotGo" type="button" title="上下滾動換景點，按一下前往"></button></span>
       <button id="btnTour" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M10.6 5.4L9 9 5.4 10.6 7 7z"/></svg>探險隊</button>
       <button id="btnDog" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="3.6" cy="6.4" r="1.5"/><circle class="f" cx="6.8" cy="3.8" r="1.5"/><circle class="f" cx="10.4" cy="3.8" r="1.5"/><circle class="f" cx="13.2" cy="6.4" r="1.5"/><path class="f" d="M4.6 12.2c0-2.3 1.7-3.8 3.4-3.8s3.4 1.5 3.4 3.8c0 1.7-1.5 1.9-3.4 1.9s-3.4-.2-3.4-1.9z"/></svg>狗狗視角</button>
       <button id="btnBus" type="button" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="9.5" rx="2"/><path d="M2 7.5h12M5 12v1.5M11 12v1.5"/><circle class="f" cx="5" cy="10" r="0.9"/><circle class="f" cx="11" cy="10" r="0.9"/></svg>台三線坐車</button>
