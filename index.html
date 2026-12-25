@@ -493,10 +493,18 @@ const SFX = (()=>{ let ac = null, nb = null, wheelEnd = 0;
     plunk(){ go(t=>{ tone('sine',500,160,t,0.18,0.16); burst(t,0.12,0.15,'lowpass',900,0.7); }); },   /* 石頭沉下去：咚 */
   }; })();
 /* ---------- 資料：之後改課程只要改這一段 ---------- */
+/* 教師 2026-12-25：右側連結全部改連新網站 sienpin.pages.dev（舊 Google Sites 保留不動）。
+   NEW2LEGACY 記下對應的舊網址，嵌在新網站時仍交給母站同視窗切換（母站只認舊網址）。 */
 const SITE = 'https://sites.google.com/view/sienpin/';
-const page = p => SITE + encodeURI(p);
+const NEW_SITE = 'https://sienpin.pages.dev/#';
+const NEW_ROUTE = {'1-客家摎':'/1','2-仰般上課':'/2','3-客家摎你/3-1-共下來講客':'/3-1','3-客家摎你/3-2-客家專題':'/3-2',
+  '3-客家摎你/3-2-客家專題/非同步線上課':'/3-3','4-教室':'/4','4-教室/4-1-拼音':'/4-1','4-教室/4-2-ai摎客家':'/4-2','4-教室/4-3-期末報告':'/4-3'};
+const LESSON_SLUG = {'h.k9iwvz2t8vxq_l':'1-rhid','h.c2coy35f6ror_l':'2-ngi','h.85lgyybj604e_l':'3-sam','h.36ab43z36o5t_l':'4-si',
+  'h.4io2yz64tytw_l':'5-ng','h.bb2uedvuhy9j_l':'6-liug','h.9bxx7lvzo8ib_l':'7-cid','h.wnxp8udeodfl_l':'9-giu'};
+const NEW2LEGACY = window.NEW2LEGACY = {};
+const page = p => { const u = NEW_SITE + NEW_ROUTE[p]; NEW2LEGACY[u] = SITE + encodeURI(p); return u; };
 const LESSON_PAGE = page('3-客家摎你/3-1-共下來講客');
-const lessonUrl = anchor => LESSON_PAGE + (anchor ? '#' + anchor : '');
+const lessonUrl = anchor => { if(!anchor || !LESSON_SLUG[anchor]) return LESSON_PAGE; const u = LESSON_PAGE + '/' + LESSON_SLUG[anchor]; NEW2LEGACY[u] = SITE + encodeURI('3-客家摎你/3-1-共下來講客') + '#' + anchor; return u; };
 const maps = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 
 const HUB = { id:'hub', title:'仙平先生个教室', pos:[1.5,2.5], r:5.0, tiers:3 };   /* 教師 2026-11-28 拖拉示意圖：地塊（關西國小）搬到 (1.5, 2.5) */   /* 教師 2026-11-27：地塊整組搬到原本埤塘的位置（原在 0,0） */
@@ -5309,10 +5317,11 @@ applyPause();
     if (!inSienpinHost) return;
     const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a) return;
-    if (a.href.startsWith(LEGACY_PREFIX)) {
+    const legacy = a.href.startsWith(LEGACY_PREFIX) ? a.href : (window.NEW2LEGACY && window.NEW2LEGACY[a.href]);
+    if (legacy) {
       e.preventDefault();
       e.stopPropagation();
-      window.parent.postMessage({ type: 'sienpin:navigate', url: a.href }, '*');
+      window.parent.postMessage({ type: 'sienpin:navigate', url: legacy }, '*');
     }
   }, true);
 
