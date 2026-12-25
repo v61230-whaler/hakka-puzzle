@@ -645,7 +645,9 @@ function renderPlaces(){ view.innerHTML = '<p class="note" style="margin:0 0 8px
 /* 教師 2026-12-19：上課須知與「2 仰般上課」重複且字句不一，島上只放一句話加連結，以 2 仰般上課為準 */
 function renderGuide(){
   view.innerHTML = `<div class="detail">
-    <h3 style="margin-top:0">上課須知</h3>
+    <h3 style="margin-top:0">交作業區</h3>
+    ${linkList([{t:'交作業區',s:'期末報告・貼上 Canva 連結',u:'https://v61230-whaler.github.io/hakka-homework/'}])}
+    <h3>上課須知</h3>
     <p>課堂約定、怎麼得分、班代做什麼，都寫在「2 仰般上課」這一頁。</p>
     ${linkList([{t:'2 仰般上課',s:'課堂約定・得分方式・班項大小事',u:page('2-仰般上課')}])}
   </div>`;
