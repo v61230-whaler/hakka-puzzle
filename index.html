@@ -35,7 +35,9 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 .tag .w{font:500 10px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--card);background:var(--indigo);padding:3px 5px;border-radius:999px}
 .tag b{font-family:var(--f-display);font-weight:700;font-size:15px}
 .tag.adv .w{background:var(--tea)}
-.tag.hub{padding:6px 14px;border-color:var(--persimmon)}
+.tag.hub{padding:6px 14px;border:4px solid #1B3F8B}   /* 教師 2026-12-28：教室名牌改深藍色粗框線 */
+:root[data-theme="dark"] .tag.hub{border-color:#8CCBFF}   /* 教師 2026-12-28：深色模式的框線再亮一些 */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.hub{border-color:#8CCBFF}}
 .tag.hub b{font-size:17px}
 .linkbtn{pointer-events:auto;margin-top:44px;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:#6B5BD2;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 rgba(20,30,50,.28);padding:0}   /* 進到教室地塊才出現的 link 鈕（教師 2026-11-27） */
 .linkbtn svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -707,14 +709,23 @@ function renderLesson(id){
     ${l.rel?`<h3>相關單元</h3><div class="chips"><button class="chip" data-unit="${l.rel}">${esc(unitById(l.rel).no)} ${esc(unitById(l.rel).title)}</button></div>`:''}
   </div>`;
 }
+let siteHits = {q:null, items:[]};
+window.addEventListener('message', e=>{ const d = e.data; if(e.source!==window.parent || !d || d.type!=='sienpin:results' || !Array.isArray(d.items)) return;
+  if(d.q!==$('#q').value) return; siteHits = {q:d.q, items:d.items.filter(p=>p && typeof p.title==='string' && (/^\//.test(p.route||'') || /^https:\/\//.test(p.url||'')))}; renderSearch(d.q); });
+view.addEventListener('click', e=>{ const a = e.target.closest('a[data-route]'); if(!a || window.parent===window) return; e.preventDefault(); window.parent.postMessage({type:'sienpin:open', route:a.dataset.route}, '*'); });
 function renderSearch(q){
   const k = q.trim().toLowerCase();
-  const hit = s => String(s||'').toLowerCase().includes(k);
-  const us = UNITS.filter(u=>hit(u.title)||hit(u.q)||hit(u.desc)||hit(u.w));
-  const ls = LESSONS.filter(l=>hit(l.title)||hit(l.place)||hit(l.code)||hit(l.keywords));
+  const toks = k.split(/\s+/).filter(Boolean), hit = (...s) => { const h = s.join(' ').toLowerCase(); return toks.every(t=>h.includes(t)); };
+  const us = UNITS.filter(u=>hit(u.title, u.q, u.desc, u.w, (NAV_OF[u.id]||[]).map(n=>n[0]).join(' ')));
+  const ls = LESSONS.filter(l=>hit(l.title, l.place, l.code, l.keywords));
   const rs = READING.filter(r=>hit(r.t));
+  /* 教師 2026-12-28：嵌在教學網站時，跟網站上方的搜尋要同一份結果，兩個搜尋才不會找到不一樣的東西；已經列出的課文和頁面不重複 */
+  if(q!==siteHits.q && window.parent!==window) window.parent.postMessage({type:'sienpin:search', q}, '*');
+  const shown = new Set([...us.flatMap(u=>(NAV_OF[u.id]||[]).map(n=>page(n[1]))), ...ls.map(l=>lessonUrl(l.anchor))].map(u=>u.split('#')[1]));
+  const ps = q===siteHits.q ? siteHits.items.filter(p=>p.route!=='/' && !shown.has(p.route)) : [];
   view.innerHTML = (us.length?'<h3 class="note">單元</h3><ul class="list">'+us.map(unitRow).join('')+'</ul>':'')
     + (ls.length?'<h3 class="note">課文地點</h3><ul class="list">'+ls.map(lessonRow).join('')+'</ul>':'')
+    + (ps.length?'<h3 class="note">網站頁面</h3><ul class="links">'+ps.map(p=>'<li>'+(p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">`:`<a href="${esc(NEW_SITE.split('#')[0]+'#'+p.route)}" data-route="${esc(p.route)}">`)+`${esc(p.title)}${p.sub?`<small>${esc(p.sub)}</small>`:''}</a></li>`).join('')+'</ul>':'')
     + (rs.length?'<h3 class="note">延伸閱讀</h3>'+linkList(rs):'')
     || `<p class="note">找不到「${esc(q)}」。試試「柿餅」「永安」「拼音」「關西」。</p>`;
 }
@@ -5379,6 +5390,9 @@ if(pendingSel){ const a = pendingSel; pendingSel = null; if(a[0]) onSelect3D(...
     const t = e.data && e.data.type;
     if (typeof t === 'string' && t.startsWith('sienpin:')) {
       inSienpinHost = true;
+      /* 教師 2026-12-28：嵌在教學網站時說明入口只留網站的「仰般用？」，左下角「？」收起；三步導覽由那邊叫出來 */
+      if (e.source === window.parent && t === 'sienpin:hello') document.getElementById('btnHelp').style.display = 'none';
+      if (e.source === window.parent && t === 'sienpin:coach' && window.coachStart) window.coachStart();
       if (t === 'sienpin:theme') {
         document.documentElement.dataset.theme = e.data.theme === 'dark' ? 'dark' : 'light';
       }
